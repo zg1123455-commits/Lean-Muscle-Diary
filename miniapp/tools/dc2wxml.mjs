@@ -494,6 +494,10 @@ const PATCHES = [
   ['照片对比兜底', /const H = PH_HIST, nH = H\.length,/, 'const H = PH_HIST.length ? PH_HIST : Data.phFallback(s.body), nH = H.length,'],
   // 第一次练：直接用起始重量（原型是按示例的「上次重量」打六折）
   ['首练重量', /return \{ w: Math\.max\(0, r25\(\(w \|\| 0\) \* 0\.6\)\), r: e\.hi,/, 'return { w: w || 0, r: e.hi,'],
+  // 打卡庆祝：按周一到周日排，只给真正打过卡的日子打勾（原型写死成最近 7 天全勾）
+  ['打卡本周', /week: \['二', '三', '四', '五', '六', '日', '一'\]\.map\(\(l, i\) => \(\{ l, today: i === 6 \}\)\)/, 'week: Data.ckWeek(next)'],
+  ['打卡未勾', /background: 'var\(--color-accent\)', color: 'var\(--color-on-accent\)', fontSize: 13, fontWeight: 600, boxShadow: d\.today \? ('[^']*') : 'none', animation: d\.today \? ('[^']*') : 'none' \} \}, '✓'\)/,
+    "background: d.on ? 'var(--color-accent)' : 'var(--color-neutral-800)', color: 'var(--color-on-accent)', fontSize: 13, fontWeight: 600, boxShadow: d.today ? $1 : 'none', animation: d.today ? $2 : 'none' } }, d.on ? '✓' : '')"],
   // 识别失败不再塞示例结果，避免假数据进记录
   ['拍照失败', /await new Promise\(r => setTimeout\(r, 900\)\); const k = PHOTO_S\[this\.state\.mealId % PHOTO_S\.length\];\n\s*this\.addMeal\(k\[0\], k\[1\], k\[2\], this\.aiOk\(\) \? '识图失败 · 示例结果（模型需支持识图）' : '拍照识别 · 示例结果'\);/,
     "this.note('没认出来', this.aiOk() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');"],

@@ -49,6 +49,11 @@ const Data = {
   setNow(fn) { nowFn = fn; },
   todayIso: () => iso(today()),
   todayWd: () => (today().getDay() + 6) % 7,
+  /** 打卡庆祝里的本周一到周日：连续打卡覆盖到的日子打勾，今天高亮 */
+  ckWeek(streak) {
+    const wd = Data.todayWd();
+    return ['一', '二', '三', '四', '五', '六', '日'].map((l, i) => ({ l, today: i === wd, on: i <= wd && wd - i < streak }));
+  },
   todayLabel: () => { const d = today(); return `${lbl(d)} ${WDN[d.getDay()]}`; },
   rEnd: () => iso(today()),
   rStart() { return this.firstDay && this.firstDay < iso(today()) ? this.firstDay : iso(today()); },
