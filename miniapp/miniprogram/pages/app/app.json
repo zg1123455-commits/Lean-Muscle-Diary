@@ -4,6 +4,7 @@
   "backgroundColor": "#0d1013",
   "backgroundTextStyle": "light",
   "usingComponents": {
-    "vnode": "/components/vnode/vnode"
+    "vnode": "/components/vnode/vnode",
+    "rings": "/components/rings/rings"
   }
 }

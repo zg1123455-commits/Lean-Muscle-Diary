@@ -54,7 +54,12 @@ async function refresh(): Promise<void> {
 // 传输层：云托管走 callContainer，自建服务器走 wx.request；返回 { statusCode, data }
 function transport(method: string, path: string, body: string, header: Record<string, string>): Promise<{ statusCode: number; data: any }> {
   return new Promise((resolve, reject) => {
-    const fail = (e: any) => reject(new ApiError(-1, /timeout/.test((e && e.errMsg) || '') ? '网络超时' : '网络断开', ''));
+    // 把微信返回的原因带出来（如云托管服务未部署、环境 ID 不对），方便定位
+    const fail = (e: any) => {
+      const m = (e && e.errMsg) || '';
+      console.error('请求失败', path, m);
+      reject(new ApiError(-1, /timeout/.test(m) ? '网络超时' : /-50\d{4}|service|env/i.test(m) ? '服务暂时不可用（' + m.replace(/^.*?:fail\s*/, '').slice(0, 40) + '）' : '网络断开', ''));
+    };
     if (config.cloud) {
       wx.cloud.callContainer({
         config: { env: config.cloud.env }, path, method: method as any, data: body || undefined, timeout: config.timeoutMs,

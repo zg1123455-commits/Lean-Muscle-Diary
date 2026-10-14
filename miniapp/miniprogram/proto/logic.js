@@ -864,7 +864,7 @@ class Component extends DCLogic {
       tbN: nT, tbPos: pos.toFixed(4), tbScale: '1', tbTr: dr && dr.moved ? 'none' : 'left .28s cubic-bezier(.2,.8,.2,1)',
       tbDown: ev => { const el = ev.currentTarget, r = el.getBoundingClientRect(); this._tb = { r, sc: r.width / (el.offsetWidth || r.width), n: nT, keys: TB.map(x => x[0]) }; try { el.setPointerCapture(ev.pointerId); } catch (e2) {} this.setState({ tbDrag: { pos: this.tbFrac(ev.clientX), moved: false, x0: ev.clientX } }); },
       tbMove: ev => { const d = this.state.tbDrag; if (!this._tb || !d) return; this.setState({ tbDrag: { ...d, pos: this.tbFrac(ev.clientX), moved: d.moved || Math.abs(ev.clientX - d.x0) > 6 } }); },
-      tbUp: () => { const d = this.state.tbDrag, t = this._tb; if (!d || !t) return; const i = Math.min(t.n - 1, Math.max(0, Math.round(d.pos * t.n))); this._tb = null; this._tbAt = Date.now(); this.setState({ tbDrag: null }); if (t.keys[i] !== this.state.screen) this.go(t.keys[i]); try { navigator.vibrate && navigator.vibrate(8); } catch (e2) {} }
+      tbUp: () => { const d = this.state.tbDrag, t = this._tb; if (!d || !t) return; const i = Math.min(t.n - 1, Math.max(0, Math.round(d.pos * t.n))); this._tb = null; this._tbAt = Date.now(); this.setState({ tbDrag: null }); if (t.keys[i] !== this.state.screen) this.go(t.keys[i]); }
     });
     return out;
   }

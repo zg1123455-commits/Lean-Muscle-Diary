@@ -181,6 +181,8 @@ function svgRootAttrs(svg) {
 }
 
 function svgToWxml(svg, colorExpr) {
+  const ringLoop = find(svg, n => n.name === 'sc-for' && onlyBinding(n.attribs.list) === 'rings');
+  if (ringLoop) return `<rings list="{{rings}}" size="${svg.attribs.width || 124}" style="flex:none"/>`;
   const a = svg.attribs, { head, vb, pct, dynRootAttrs } = svgRootAttrs(svg);
   const { lines, free } = compileSvg(svg, colorExpr);
   let headExpr = jsStr(head);
@@ -445,7 +447,9 @@ const PATCHES = [
   ['AI_FREE', /const AI_FREE = 20;/, 'const AI_FREE = Shim.aiFree();'],
   // 只用 DeepSeek：默认模型 deepseek-flash（文字和图片都支持），可选 deepseek-v4-pro
   ['默认模型', /model: 'deepseek-chat' \}/, "model: 'deepseek-flash' }"],
-  ['模型列表', /\['deepseek-chat', 'deepseek-reasoner'\]/, "['deepseek-flash', 'deepseek-v4-pro']"]
+  ['模型列表', /\['deepseek-chat', 'deepseek-reasoner'\]/, "['deepseek-flash', 'deepseek-v4-pro']"],
+  // 点底部导航不振动（产品要求）
+  ['导航振动', / try \{ navigator\.vibrate && navigator\.vibrate\(8\); \} catch \(e2\) \{\}/, '']
 ];
 for (const [name, re, rep] of PATCHES) {
   if (!re.test(logic)) throw new Error(`补丁 ${name} 没匹配到设计稿脚本，需要更新 tools/dc2wxml.mjs`);

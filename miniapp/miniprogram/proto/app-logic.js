@@ -137,7 +137,21 @@ class AppLogic extends Component {
     }));
   }
 
-  // ── 相机：原型从 <video> 截帧，真机用 camera 组件拍照
+  // ── 拍照记餐：调用微信原生相机 / 相册（wx.chooseMedia），选好后直接进入原型的「上传 → AI 识别 → 结果」流程
+  camOpen = nx => {
+    this.capKill();
+    this.setState({ mealSlot: nx });
+    wx.chooseMedia({
+      count: 1, mediaType: ['image'], sourceType: ['camera', 'album'], sizeType: ['compressed'], camera: 'back',
+      success: r => {
+        const img = Shim.persistImage(r.tempFiles[0].tempFilePath);
+        this.setState({ cam: { stage: 'upload', img, up: 0 } }, () => this.camUpload(img));
+      },
+      fail: e => { if (!/cancel/.test((e && e.errMsg) || '')) this.note('打不开相机', '请在设置里允许使用相机'); }
+    });
+  };
+
+  // 页面内相机预览已不再使用（保留以防原型状态里残留 shoot 阶段）
   camShot = () => {
     this.cap('cam', { flash: Date.now() });
     wx.createCameraContext().takePhoto({
@@ -199,6 +213,7 @@ class AppLogic extends Component {
       });
       return r;
     });
+    if (s.cam) R.resRetry = () => this.camOpen(s.mealSlot);
     R.uLogin = () => {
       if (s.loginBusy) return;
       this.setState({ loginBusy: true });

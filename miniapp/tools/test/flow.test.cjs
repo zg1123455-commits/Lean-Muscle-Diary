@@ -143,3 +143,31 @@ test('WXML 里的绑定都能在数据里找到', async () => {
   assert.deepEqual(missing, [], '模板里引用了数据中不存在的字段');
   logic.unmount();
 });
+
+test('点底部导航不振动', async () => {
+  const { page, logic, bridge } = boot();
+  logic.setState({ privacy: true, onboarded: true, screen: 'home' });
+  await tick(5);
+  const before = wx.__calls.filter(c => /^vibrate/.test(c[0])).length;
+  const ev = x => ({ currentTarget: { dataset: { pd: page.data.tbDown, pm: page.data.tbMove, pu: page.data.tbUp } }, touches: [{ clientX: x }], changedTouches: [{ clientX: x }] });
+  bridge.handlers.evPd(ev(50)); await tick(5);
+  bridge.handlers.evPd(ev(50)); await tick(5);
+  bridge.handlers.evPm(ev(300)); await tick(5);
+  bridge.handlers.evPu(ev(300)); await tick(20);
+  assert.notEqual(logic.state.screen, 'home', '拖动导航切换了页面');
+  assert.equal(wx.__calls.filter(c => /^vibrate/.test(c[0])).length, before, '没有振动');
+  logic.unmount();
+});
+
+test('拍照记餐：调用微信相机，选图后进入识别流程', async () => {
+  const { page, logic } = boot();
+  logic.setState({ privacy: true, onboarded: true, screen: 'diet' });
+  await tick(5);
+  logic.camOpen('晚餐');
+  await tick(5);
+  assert.equal(logic.state.cam.stage, 'upload', '选图后直接进入上传');
+  assert.equal(logic.state.mealSlot, '晚餐');
+  assert.ok(!page.data.camView, '不再渲染页面内相机');
+  logic.capKill();
+  logic.unmount();
+});
