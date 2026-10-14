@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <!-- AI 健身助手后端：模块化单体。每个业务模块只通过 api 包（接口 + DTO + 领域事件）对外，
+       其他模块不能访问它的 internal 包（表、Mapper、实现），由 fit-app 里的 ArchUnit 测试强制。 -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.3.5</version>
+    <relativePath/>
+  </parent>
+  <groupId>com.fit</groupId>
+  <artifactId>fit-server</artifactId>
+  <version>0.1.0</version>
+  <packaging>pom</packaging>
+
+  <modules>
+    <module>fit-common</module>
+    <module>fit-config</module>
+    <module>fit-wx</module>
+    <module>fit-user</module>
+    <module>fit-privacy</module>
+    <module>fit-auth</module>
+    <module>fit-file</module>
+    <module>fit-ai</module>
+    <module>fit-sync</module>
+    <module>fit-notice</module>
+    <module>fit-admin</module>
+    <module>fit-app</module>
+  </modules>
+
+  <properties>
+    <java.version>17</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <mybatis-plus.version>3.5.9</mybatis-plus.version>
+    <jjwt.version>0.12.6</jjwt.version>
+    <minio.version>8.5.12</minio.version>
+    <logstash-encoder.version>8.0</logstash-encoder.version>
+    <archunit.version>1.3.0</archunit.version>
+    <springdoc.version>2.6.0</springdoc.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-common</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-config</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-wx</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-user</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-privacy</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-auth</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-file</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-ai</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-sync</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-notice</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-admin</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.baomidou</groupId><artifactId>mybatis-plus-spring-boot3-starter</artifactId><version>${mybatis-plus.version}</version></dependency>
+      <dependency><groupId>com.baomidou</groupId><artifactId>mybatis-plus-jsqlparser</artifactId><version>${mybatis-plus.version}</version></dependency>
+      <dependency><groupId>io.jsonwebtoken</groupId><artifactId>jjwt-api</artifactId><version>${jjwt.version}</version></dependency>
+      <dependency><groupId>io.jsonwebtoken</groupId><artifactId>jjwt-impl</artifactId><version>${jjwt.version}</version></dependency>
+      <dependency><groupId>io.jsonwebtoken</groupId><artifactId>jjwt-jackson</artifactId><version>${jjwt.version}</version></dependency>
+      <dependency><groupId>io.minio</groupId><artifactId>minio</artifactId><version>${minio.version}</version></dependency>
+      <dependency><groupId>net.logstash.logback</groupId><artifactId>logstash-logback-encoder</artifactId><version>${logstash-encoder.version}</version></dependency>
+      <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5</artifactId><version>${archunit.version}</version></dependency>
+      <dependency><groupId>org.springdoc</groupId><artifactId>springdoc-openapi-starter-webmvc-ui</artifactId><version>${springdoc.version}</version></dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+  </dependencies>
+</project>

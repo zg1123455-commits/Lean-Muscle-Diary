@@ -1,0 +1,21 @@
+@import "./gen.wxss";
+
+/* HTML 默认行为在小程序里的对应：span/label 内联，button 居中、不继承排版（与 Chrome 默认一致） */
+.s { display: inline; }
+.b { display: inline-block; text-align: center; padding: 1px 6px; font-size: 13.333px; line-height: normal; color: inherit; font-family: inherit; }
+.bc { display: inline-flex; align-items: center; justify-content: center; }
+/* 原生 button（头像选择）去掉微信默认样式 */
+.rb { margin: 0; padding: 0; line-height: normal; border-radius: 50%; }
+.rb::after { border: 0; }
+.in { font-family: inherit; }
+.ph { color: #75798c; }
+.dt { display: flex; align-items: center; }
+.rng { margin: 0; }
+.svgi { flex-shrink: 0; }
+/* 图片位（身体照片、动作示意图）空状态，对齐设计稿 image-slot */
+.slot { position: relative; width: 100%; height: 100%; overflow: hidden; background: rgba(127,127,127,.08); }
+.slot-rounded { border-radius: 12px; }
+.slot-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.slot-empty { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; text-align: center; font-size: 13px; line-height: 1.3; color: var(--color-text); border: 1.5px dashed rgba(233,233,237,.35); border-radius: inherit; }
+.slot-ic { width: 28px; height: 28px; opacity: .45; }
+.slot-cap { max-width: 90%; font-weight: 500; letter-spacing: .01em; opacity: .75; }

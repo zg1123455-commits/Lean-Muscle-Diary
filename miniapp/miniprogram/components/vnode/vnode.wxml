@@ -1,0 +1,8 @@
+<!-- 渲染设计稿逻辑里用 React.createElement 生成的元素（庆祝动画、提示、相机、声波等）。
+     用 wx:for + wx:key 包一层：key 变化时重新创建节点，入场动画会重新播放（与 React 的 key 行为一致）。 -->
+<block wx:for="{{[n]}}" wx:key="k" wx:for-item="it">
+  <view wx:if="{{it.t === 'v'}}" style="{{it.s}}" bindtap="tap" data-p="{{it.tap}}"><block wx:for="{{it.c}}" wx:for-item="ch" wx:key="k"><block wx:if="{{ch.t === 'x'}}">{{ch.v}}</block><vnode wx:else n="{{ch}}"/></block></view>
+  <image wx:elif="{{it.t === 'img'}}" src="{{it.src}}" mode="{{it.m || 'scaleToFill'}}" style="{{it.s}}"/>
+  <camera wx:elif="{{it.t === 'cam'}}" device-position="back" flash="off" resolution="medium" style="{{it.s}}" binderror="camErr"/>
+  <view wx:elif="{{it.t === 'wave'}}" class="wave {{it.talk ? 'talk' : ''}}"><view wx:for="{{bars}}" wx:key="i" class="bar" style="opacity:{{item.op}};animation-delay:-{{item.d}}s;--h:{{item.h}}px"/></view>
+</block>

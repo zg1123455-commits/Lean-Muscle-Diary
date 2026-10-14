@@ -1,0 +1,13 @@
+@import "./styles/tokens.wxss";
+
+page {
+  height: 100%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+view, text, image, input, scroll-view, button, picker, slider { box-sizing: border-box; }

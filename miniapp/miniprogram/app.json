@@ -1,0 +1,16 @@
+{
+  "pages": ["pages/app/app", "pages/doc/doc"],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#0d1013",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0d1013",
+    "navigationBarTextStyle": "white"
+  },
+  "__usePrivacyCheck__": true,
+  "lazyCodeLoading": "requiredComponents",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "requiredPrivateInfos": [],
+  "permission": {}
+}

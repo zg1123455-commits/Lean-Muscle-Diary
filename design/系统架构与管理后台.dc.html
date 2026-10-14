@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/nocturne-2a58c966-eaab-40fb-b64f-2f793e0f4177/styles.css">
+<script src="_ds/nocturne-2a58c966-eaab-40fb-b64f-2f793e0f4177/_ds_bundle.js"></script>
+<style>
+:root{--color-accent:oklch(0.89 0.23 128);--color-accent-200:oklch(0.94 0.14 128);--color-accent-300:oklch(0.91 0.19 128);--color-accent-700:oklch(0.5 0.13 128);--color-accent-800:oklch(0.36 0.08 128);--color-accent-900:oklch(0.27 0.05 128);--color-on-accent:oklch(0.2 0.03 128);--color-bg:oklch(0.17 0.008 250);--color-surface:oklch(0.22 0.01 250)}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body)}
+a{color:var(--color-accent-300)}a:hover{color:var(--color-accent-200)}
+</style>
+</helmet>
+<div style="max-width:960px; margin:0 auto; padding:56px 24px 96px; display:flex; flex-direction:column; gap:56px; font-size:15px; line-height:1.7">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <span style="font-size:13px; color:var(--color-accent-300)">AI 健身助手 · 技术方案 v1</span>
+    <span style="font-size:36px; font-weight:500; line-height:1.2; letter-spacing:-0.02em">系统架构、隐私合规与管理后台</span>
+    <span style="color:var(--color-neutral-400); max-width:680px">微信小程序 + Java 后端（MySQL、Redis）+ React 管理后台，全部 Docker 部署。按业务模块拆分，模块之间只通过接口和事件通信，新功能以新模块接入，不改旧代码。</span>
+  </div>
+
+  <section style="display:flex; flex-direction:column; gap:16px">
+    <span style="font-size:22px; font-weight:500">1. 总体结构</span>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px">
+      <div style="display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:var(--radius-lg); background:var(--color-surface)"><span style="font-size:12px; color:var(--color-accent-300)">客户端</span><span style="font-weight:500">微信小程序</span><span style="font-size:13px; color:var(--color-neutral-400)">原生小程序 / Taro。wx.login 换 token，所有接口走 HTTPS + JWT。</span></div>
+      <div style="display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:var(--radius-lg); background:var(--color-surface)"><span style="font-size:12px; color:var(--color-accent-300)">入口</span><span style="font-weight:500">Nginx</span><span style="font-size:13px; color:var(--color-neutral-400)">TLS、限流、/api 转后端、/admin 转后台静态页。</span></div>
+      <div style="display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:var(--radius-lg); background:var(--color-surface)"><span style="font-size:12px; color:var(--color-accent-300)">服务</span><span style="font-weight:500">fit-server（Spring Boot 3 / Java 17）</span><span style="font-size:13px; color:var(--color-neutral-400)">模块化单体，后续可按模块拆成微服务。</span></div>
+      <div style="display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:var(--radius-lg); background:var(--color-surface)"><span style="font-size:12px; color:var(--color-accent-300)">存储</span><span style="font-weight:500">MySQL 8 · Redis 7 · MinIO</span><span style="font-size:13px; color:var(--color-neutral-400)">业务数据 / 缓存与限额 / 体检报告、饮食照片等文件。</span></div>
+      <div style="display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:var(--radius-lg); background:var(--color-surface)"><span style="font-size:12px; color:var(--color-accent-300)">外部</span><span style="font-weight:500">AI 服务商 · 微信开放接口</span><span style="font-size:13px; color:var(--color-neutral-400)">DeepSeek、通义等 OpenAI 兼容接口；code2session、订阅消息、内容安全。</span></div>
+      <div style="display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:var(--radius-lg); background:var(--color-surface)"><span style="font-size:12px; color:var(--color-accent-300)">管理端</span><span style="font-weight:500">fit-admin（React 18 + Vite + Ant Design）</span><span style="font-size:13px; color:var(--color-neutral-400)">调用 /admin/api，独立账号体系 + RBAC。</span></div>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px">
+    <span style="font-size:22px; font-weight:500">2. 后端模块与解耦方式</span>
+    <span style="color:var(--color-neutral-400)">Maven 多模块。每个业务模块只暴露 <code>api</code> 包里的接口和 DTO，别的模块不能直接访问它的表或 Mapper。</span>
+    <div style="display:flex; flex-direction:column">
+      <sc-for list="{{ mods }}" as="m" hint-placeholder-count="12">
+        <div style="display:grid; grid-template-columns:180px minmax(0, 1fr); gap:16px; padding:10px 0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+          <code style="color:var(--color-accent-200)">{{ m.n }}</code><span style="color:var(--color-neutral-300)">{{ m.d }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px; padding:16px; border-radius:var(--radius-lg); box-shadow:inset 0 0 0 1px var(--color-accent-800)">
+      <span style="font-weight:500">加新功能怎么做</span>
+      <span style="color:var(--color-neutral-300)">1）新建 <code>fit-xxx</code> 模块，自带表、Flyway 迁移脚本和接口；2）需要知道训练完成、饮食记录等事情时，监听领域事件（<code>WorkoutFinishedEvent</code>、<code>MealLoggedEvent</code>），不改原模块；3）在 <code>feature_flag</code> 表登记开关，后台可灰度开启；4）需要 AI 的话，在 <code>ai_scene</code> 新增一个场景。现在用 Spring 事件，量大后换成 RabbitMQ / RocketMQ，只改事件发布适配器。</span>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px">
+    <span style="font-size:22px; font-weight:500">3. 首次启动隐私授权</span>
+    <div style="display:flex; flex-direction:column; gap:8px">
+      <sc-for list="{{ privSteps }}" as="p" hint-placeholder-count="5">
+        <div style="display:flex; gap:12px"><span style="flex:none; width:24px; color:var(--color-accent-300)">{{ p.n }}</span><span style="color:var(--color-neutral-300)">{{ p.t }}</span></div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px">
+    <span style="font-size:22px; font-weight:500">4. AI 服务抽象（可在后台切换）</span>
+    <span style="color:var(--color-neutral-400)">业务代码只调用 <code>AiGateway.call(scene, vars)</code>，不知道背后是哪家模型。切换服务商、改 Key、改提示词都在后台完成，不用发版。</span>
+    <div style="display:flex; flex-direction:column">
+      <sc-for list="{{ aiTables }}" as="m" hint-placeholder-count="5">
+        <div style="display:grid; grid-template-columns:180px minmax(0, 1fr); gap:16px; padding:10px 0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+          <code style="color:var(--color-accent-200)">{{ m.n }}</code><span style="color:var(--color-neutral-300)">{{ m.d }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <span style="font-size:13px; color:var(--color-neutral-500)">场景：progression（加重建议）、meal_photo（识图）、meal_text（文字估算）、report（周期报告）、chat（对话）、health_parse（体检报告解析）、burn_note（训练消耗点评）。</span>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px">
+    <span style="font-size:22px; font-weight:500">5. 加重建议提示词（progression 场景）</span>
+    <span style="color:var(--color-neutral-400)">客户端先按本地规则算出 3–4 个候选，AI 只能从候选里选一个并说理由。这样 AI 不会给出「每天加 2.5 kg」这种不合理的跳跃，模型出错时也能退回本地规则。</span>
+    <pre style="margin:0; padding:16px; border-radius:var(--radius-lg); background:var(--color-surface); font-size:13px; line-height:1.7; white-space:pre-wrap; color:var(--color-neutral-200)">{{ prompt }}</pre>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px">
+    <span style="font-size:22px; font-weight:500">6. 核心数据表</span>
+    <div style="display:flex; flex-direction:column">
+      <sc-for list="{{ tables }}" as="m" hint-placeholder-count="12">
+        <div style="display:grid; grid-template-columns:180px minmax(0, 1fr); gap:16px; padding:10px 0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+          <code style="color:var(--color-accent-200)">{{ m.n }}</code><span style="font-size:14px; color:var(--color-neutral-300)">{{ m.d }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <span style="font-size:13px; color:var(--color-neutral-500)">所有业务表带 user_id、created_at、updated_at、deleted（软删除）。体检报告和 AI Key 字段用 AES-GCM 加密，密钥放环境变量。</span>
+    <span style="font-size:15px; font-weight:500; padding-top:8px">Redis 用途</span>
+    <span style="color:var(--color-neutral-300)">登录 token 白名单与踢下线 · 每用户每天 AI 次数计数（INCR + 过期） · 接口限流 · 首页聚合数据缓存 · 定时任务分布式锁 · 公告缓存。</span>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px">
+    <span style="font-size:22px; font-weight:500">7. Docker 部署</span>
+    <pre style="margin:0; padding:16px; border-radius:var(--radius-lg); background:var(--color-surface); font-size:13px; line-height:1.6; white-space:pre; overflow-x:auto; color:var(--color-neutral-200)">{{ compose }}</pre>
+    <span style="color:var(--color-neutral-400)">后端镜像用多阶段构建（maven 构建 → eclipse-temurin:17-jre 运行）；后台镜像 node 构建 → nginx 托管。<code>docker compose up -d</code> 一次起全部服务，数据库变更由 Flyway 在启动时执行。</span>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px">
+    <span style="font-size:22px; font-weight:500">8. 管理后台功能</span>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px">
+      <sc-for list="{{ admin }}" as="a" hint-placeholder-count="8">
+        <div style="display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:var(--radius-lg); background:var(--color-surface)"><span style="font-weight:500">{{ a.t }}</span><span style="font-size:13px; color:var(--color-neutral-400)">{{ a.d }}</span></div>
+      </sc-for>
+    </div>
+    <span style="font-size:15px; font-weight:500; padding-top:16px">示意：AI 服务配置页</span>
+    <div style="border-radius:var(--radius-lg); overflow:hidden; box-shadow:inset 0 0 0 1px var(--color-divider)">
+      <div style="display:grid; grid-template-columns:180px minmax(0, 1fr); min-height:420px">
+        <div style="display:flex; flex-direction:column; gap:2px; padding:16px 12px; background:var(--color-surface)">
+          <span style="font-weight:500; padding:0 8px 12px">健身助手后台</span>
+          <sc-for list="{{ nav }}" as="n" hint-placeholder-count="8">
+            <span style="padding:8px; border-radius:var(--radius-md); font-size:13px; background:{{ n.bg }}; color:{{ n.fg }}">{{ n.l }}</span>
+          </sc-for>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px; padding:20px 24px; min-width:0">
+          <div style="display:flex; align-items:center; gap:12px"><span style="flex:1; font-size:18px; font-weight:500">AI 服务商</span><span style="height:32px; padding:0 12px; display:flex; align-items:center; border:1px solid var(--color-accent); border-radius:var(--radius-md); color:var(--color-accent-200); font-size:13px">+ 新增服务商</span></div>
+          <div style="display:flex; flex-direction:column">
+            <div style="display:grid; grid-template-columns:1.2fr 1.6fr 1fr 0.8fr 0.8fr; gap:12px; padding:8px 0; font-size:12px; color:var(--color-neutral-500); background:linear-gradient(var(--color-divider), var(--color-divider)) no-repeat bottom / 100% 1px"><span>名称</span><span>接口地址</span><span>模型</span><span>状态</span><span>操作</span></div>
+            <sc-for list="{{ providers }}" as="p" hint-placeholder-count="3">
+              <div style="display:grid; grid-template-columns:1.2fr 1.6fr 1fr 0.8fr 0.8fr; gap:12px; padding:12px 0; font-size:13px; align-items:center; background:linear-gradient(var(--color-divider), var(--color-divider)) no-repeat bottom / 100% 1px">
+                <span>{{ p.n }}</span><span style="color:var(--color-neutral-400); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ p.u }}</span><span style="color:var(--color-neutral-300)">{{ p.m }}</span><span style="color:{{ p.fg }}">{{ p.s }}</span><span style="color:var(--color-accent-300)">编辑 · 测试</span>
+              </div>
+            </sc-for>
+          </div>
+          <span style="font-size:15px; font-weight:500">场景路由</span>
+          <div style="display:flex; flex-direction:column">
+            <sc-for list="{{ scenes }}" as="p" hint-placeholder-count="5">
+              <div style="display:grid; grid-template-columns:1.2fr 1fr 1.2fr 0.8fr; gap:12px; padding:10px 0; font-size:13px; background:linear-gradient(var(--color-divider), var(--color-divider)) no-repeat bottom / 100% 1px">
+                <span>{{ p.n }}</span><span style="color:var(--color-neutral-300)">{{ p.p }}</span><span style="color:var(--color-neutral-400)">{{ p.t }}</span><span style="color:var(--color-neutral-400)">{{ p.q }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:16px">
+    <span style="font-size:22px; font-weight:500">9. 小程序上线合规清单</span>
+    <div style="display:flex; flex-direction:column; gap:8px">
+      <sc-for list="{{ comply }}" as="p" hint-placeholder-count="8">
+        <div style="display:flex; gap:12px"><span style="flex:none; color:var(--color-accent-300)">·</span><span style="color:var(--color-neutral-300)">{{ p.t }}</span></div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const R = a => a.map(([n, d]) => ({ n, d }));
+    return {
+      mods: R([
+        ['fit-common', '统一返回体、异常、工具类、领域事件基类、加密工具'],
+        ['fit-auth', 'wx.login code2session、JWT 签发与刷新、Redis token 白名单'],
+        ['fit-privacy', '隐私协议版本、用户同意记录、撤回授权、注销申请（7 天冷静期后清理）'],
+        ['fit-user', '头像昵称（chooseAvatar + nickname 输入）、身体资料、目标、功能开关偏好'],
+        ['fit-training', '计划、动作库、训练记录、热身组、个人纪录、加重候选计算（本地规则）'],
+        ['fit-nutrition', '饮食记录、常吃、同昨天、拍照 / 语音入口、蛋白质与热量统计'],
+        ['fit-body', '体重、围度、睡眠、精神状态、喝水、补剂、不适标记'],
+        ['fit-health', '体检报告上传与解析结果、计划调整建议（单独授权）'],
+        ['fit-ai', 'AiGateway、服务商适配器、场景路由、提示词模板、调用日志与限额'],
+        ['fit-notice', '站内公告、微信订阅消息、定时推送任务'],
+        ['fit-file', 'MinIO 上传下载、签名 URL、内容安全检测'],
+        ['fit-admin-api', '后台接口、RBAC、操作审计日志'],
+        ['fit-app', '启动模块，只负责组装各模块和配置']
+      ]),
+      privSteps: [
+        '1. 在小程序管理后台填写《用户隐私保护指引》，列明收集的信息和用途；app.json 开启 __usePrivacyCheck__。',
+        '2. 首次打开先显示隐私页（原型「首次隐私授权」），用户点「同意并继续」后才调用 wx.login 和任何接口；监听 wx.onNeedPrivacyAuthorization 兜底。',
+        '3. 后端 privacy_consent 记录 user_id、协议版本、同意时间、IP；协议改版后版本号 +1，用户下次打开需重新同意。',
+        '4. 拒绝时不强制退出，说明哪些功能不能用，允许再看看或退出；不得反复弹窗。',
+        '5. 体检报告属于敏感个人信息，上传前单独弹一次同意；「我的 → 数据与账号」提供撤回授权、导出、注销入口。'
+      ].map((t, i) => ({ n: '', t })),
+      aiTables: R([
+        ['ai_provider', 'id、name、base_url、api_key（加密）、default_model、enabled、timeout_ms、weight（多家时按权重或故障切换）'],
+        ['ai_scene', 'scene_code、provider_id、model、prompt_template_id、temperature、max_tokens、user_daily_quota、fallback_provider_id'],
+        ['prompt_template', 'id、scene_code、version、system_prompt、user_template（${变量} 占位）、status（草稿 / 生效）、可一键回滚'],
+        ['ai_call_log', 'user_id、scene、provider、model、tokens、耗时、是否成功、错误信息（不存原文时只存摘要）'],
+        ['AiProvider 接口', 'OpenAiCompatibleProvider 覆盖 DeepSeek、通义、Kimi 等；新厂商实现一个类并注册为 Bean 即可']
+      ]),
+      prompt: `【系统】
+你是力量训练教练，负责决定用户今天这个动作怎么进步。硬性规则：
+1. 大动作始终保持每组 4–6 下、3 组；小动作 8–12 下。不要为了加重让次数掉到下限以下。
+2. 不要求每次都加重。可选方式：加 1 kg、加 3 磅(1.36 kg)、加 5 磅(2.27 kg)、加 2.5 kg、重量不变加次数、重量不变加 1 组。加组在一个 4 周周期内最多 1–2 次。
+3. 上肢推类（卧推、肩推）优先小幅加重（1 kg 或 3 磅）；下肢（深蹲、硬拉）可以 2.5 kg。
+4. 上次没做满上限次数就不加重，先加次数。同一重量连续两次卡住，考虑减 5–10% 重新爬。
+5. 睡眠少于 6 小时、自述很累、标记了不适、体检指标异常时，倾向保持或减量。
+6. 目标是每组结束时还剩 1–2 下余力（RIR 1–2），不要建议做到力竭。
+只能从给定选项中选一个。只输出 JSON：{"rec":"选项key","why":"一到两句理由，提到具体数字"}
+
+【用户】
+动作：\${exercise}（\${type}，\${repLow}–\${repHigh} 下 × \${sets} 组）
+上次：\${lastWeight} kg × \${lastReps}，上次余力：\${lastRir}
+近几次最大重量：\${history}
+昨晚睡眠：\${sleep} 小时；今天精神：\${energy}；不适：\${pain}；体检：\${healthFlags}
+可选项：
+\${options}`,
+      tables: R([
+        ['user', 'openid（唯一）、unionid、nickname、avatar_url、status、last_login_at'],
+        ['privacy_consent', 'user_id、policy_version、scope（basic / health）、agreed_at、revoked_at、ip'],
+        ['user_profile', 'sex、height、weight、birth_year、goal、train_days、feature_prefs(JSON)'],
+        ['plan / plan_exercise', '计划日（推 / 拉 / 腿）与动作：rep_low、rep_high、sets、required、sort'],
+        ['workout / workout_set', '一次训练与每组：weight、reps、rir、is_warmup、kcal_est'],
+        ['progression_choice', 'user_id、exercise、options(JSON)、recommended、chosen、source（rule / ai）'],
+        ['meal', 'slot、text、protein、kcal、source（photo / voice / same / text）、image_id'],
+        ['body_daily', 'date、weight、sleep、energy、water_ml、steps、supplements(JSON)、pain(JSON)'],
+        ['health_report', 'file_id、parsed(JSON 加密)、flags、adjustments(JSON)、consent_id'],
+        ['notice / notice_push', '公告内容、目标人群、生效时间；订阅消息模板 ID、发送记录'],
+        ['feature_flag', 'code、enabled、rollout_percent、whitelist'],
+        ['admin_user / admin_role / admin_audit', '后台账号、角色权限、操作日志']
+      ]),
+      compose: `services:
+  mysql:
+    image: mysql:8.0
+    environment: { MYSQL_ROOT_PASSWORD: \${DB_ROOT_PWD}, MYSQL_DATABASE: fitness }
+    volumes: [ "./data/mysql:/var/lib/mysql" ]
+  redis:
+    image: redis:7-alpine
+    command: [ "redis-server", "--requirepass", "\${REDIS_PWD}" ]
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    volumes: [ "./data/minio:/data" ]
+  fit-server:
+    image: fit/server:\${TAG}
+    depends_on: [ mysql, redis, minio ]
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://mysql:3306/fitness
+      REDIS_HOST: redis
+      WX_APPID: \${WX_APPID}
+      WX_SECRET: \${WX_SECRET}
+      CRYPTO_KEY: \${CRYPTO_KEY}
+  fit-admin:
+    image: fit/admin:\${TAG}
+  nginx:
+    image: nginx:alpine
+    ports: [ "443:443" ]
+    volumes: [ "./nginx.conf:/etc/nginx/nginx.conf", "./certs:/certs" ]
+    depends_on: [ fit-server, fit-admin ]`,
+      admin: [
+        ['通知管理', '发布站内公告（富文本、置顶、生效时间、目标人群）；配置微信订阅消息模板；定时群发和发送记录'],
+        ['AI 服务配置', '新增 / 编辑服务商，改接口地址、Key、模型；一键测试连接；设置故障切换和每人每日次数'],
+        ['提示词管理', '按场景编辑系统提示词和变量模板，版本对比、灰度生效、回滚'],
+        ['功能开关', '远程开关首页模块、体检报告、AI 对话等功能，支持按比例灰度'],
+        ['用户管理', '查询用户、查看训练与饮食概况、封禁、处理注销申请、导出个人数据'],
+        ['隐私与协议', '上传新版《隐私政策》《用户协议》，查看同意记录和撤回情况'],
+        ['数据看板', '日活、训练完成率、饮食记录率、AI 调用量与费用、错误率'],
+        ['审计日志', '所有后台操作留痕：谁、什么时间、改了什么']
+      ].map(([t, d]) => ({ t, d })),
+      nav: ['数据看板', '用户管理', '通知管理', 'AI 服务配置', '提示词管理', '功能开关', '隐私与协议', '审计日志'].map(l => ({ l, bg: l === 'AI 服务配置' ? 'color-mix(in srgb, var(--color-accent) 16%, transparent)' : 'transparent', fg: l === 'AI 服务配置' ? 'var(--color-accent-200)' : 'var(--color-neutral-400)' })),
+      providers: [['DeepSeek', 'https://api.deepseek.com', 'deepseek-chat', '主用', 'var(--color-accent-300)'], ['通义千问', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen-vl-plus', '识图', 'var(--color-accent-300)'], ['备用', 'https://api.moonshot.cn/v1', 'moonshot-v1-8k', '停用', 'var(--color-neutral-500)']].map(([n, u, m, s, fg]) => ({ n, u, m, s, fg })),
+      scenes: [['progression 加重建议', 'DeepSeek', '提示词 v3 · 生效', '20 次/天'], ['meal_photo 饮食识图', '通义千问', '提示词 v2 · 生效', '10 次/天'], ['report 周期报告', 'DeepSeek', '提示词 v4 · 生效', '3 次/天'], ['chat 对话', 'DeepSeek', '提示词 v2 · 生效', '20 次/天'], ['health_parse 体检解析', '通义千问', '提示词 v1 · 生效', '3 次/天']].map(([n, p, t, q]) => ({ n, p, t, q })),
+      comply: [
+        '类目选「体育 → 健身」等非医疗类目；文案不出现诊断、治疗字样，AI 回答附「仅供参考」。',
+        '隐私保护指引与实际收集一致，新增收集项要先更新指引并让用户重新同意。',
+        '头像昵称使用 open-type="chooseAvatar" 按钮和 type="nickname" 输入框，不调用已下线的 getUserProfile。',
+        '不强制授权：拒绝隐私或拒绝订阅消息都能继续浏览基础内容。',
+        'AI 对话、饮食文字、昵称经过 msgSecCheck，图片经过 mediaCheckAsync 内容安全检测。',
+        '提供账号注销入口，注销后按承诺时间删除云端数据。',
+        '订阅消息每次发送前都要用户在 wx.requestSubscribeMessage 中同意。',
+        '震动用 wx.vibrateLong / vibrateShort，音效用 InnerAudioContext；用户可在「我的」关闭。'
+      ].map(t => ({ t }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+target/
+*.log
+.DS_Store
+deploy/selfhost/.env
+deploy/selfhost/data/
+deploy/selfhost/certs/
+deploy/selfhost/backups/
+project.private.config.json
+deploy/cloudrun/.env
+server/fit-app/src/main/resources/static/admin/

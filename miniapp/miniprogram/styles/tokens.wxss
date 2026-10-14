@@ -1,0 +1,43 @@
+/* 由 tools/dc2wxml.mjs 生成：Nocturne 设计令牌 + 原型 v12 覆盖（oklch 已按 CSS Color 4 色域映射换算） */
+page {
+  --color-bg: #0d1013;
+  --color-surface: #171b1f;
+  --color-text: #e9e9ed;
+  --color-accent: #aef512;
+  --color-accent-2: #a7a1db;
+  --color-divider: rgba(233,233,237,0.16);
+  --color-neutral-100: #f3f5fe;
+  --color-neutral-200: #e4e7f5;
+  --color-neutral-300: #cfd3e5;
+  --color-neutral-400: #a6abb1;
+  --color-neutral-500: #8e9398;
+  --color-neutral-600: #75798c;
+  --color-neutral-700: #595d6c;
+  --color-neutral-800: #3f424d;
+  --color-neutral-900: #292b31;
+  --color-accent-100: #e9fed3;
+  --color-accent-200: #d0fd95;
+  --color-accent-300: #bcf861;
+  --color-accent-400: #b3f835;
+  --color-accent-500: #aef512;
+  --color-accent-600: #90cf00;
+  --color-accent-700: #4d7002;
+  --color-accent-800: #314510;
+  --color-accent-900: #1f2b0f;
+  --color-on-accent: #121909;
+  --font-heading: "Inter", system-ui, -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  --font-heading-weight: 500;
+  --font-body: "Inter", system-ui, -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  --space-1: 2.8px;
+  --space-2: 5.6px;
+  --space-3: 8.4px;
+  --space-4: 11.2px;
+  --space-6: 16.8px;
+  --space-8: 22.4px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 0 0 1px #3f424d;
+  --shadow-md: 0 0 0 1px #595d6c, 0 6px 18px rgba(0,0,0,0.55);
+  --shadow-lg: 0 0 0 1px #9397ab, 0 16px 40px rgba(0,0,0,0.65);
+}

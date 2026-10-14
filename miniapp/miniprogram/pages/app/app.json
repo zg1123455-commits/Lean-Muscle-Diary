@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "disableScroll": true,
+  "backgroundColor": "#0d1013",
+  "backgroundTextStyle": "light",
+  "usingComponents": {
+    "vnode": "/components/vnode/vnode"
+  }
+}
