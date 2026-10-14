@@ -498,6 +498,8 @@ const PATCHES = [
   ['打卡本周', /week: \['二', '三', '四', '五', '六', '日', '一'\]\.map\(\(l, i\) => \(\{ l, today: i === 6 \}\)\)/, 'week: Data.ckWeek(next)'],
   ['打卡未勾', /background: 'var\(--color-accent\)', color: 'var\(--color-on-accent\)', fontSize: 13, fontWeight: 600, boxShadow: d\.today \? ('[^']*') : 'none', animation: d\.today \? ('[^']*') : 'none' \} \}, '✓'\)/,
     "background: d.on ? 'var(--color-accent)' : 'var(--color-neutral-800)', color: 'var(--color-on-accent)', fontSize: 13, fontWeight: 600, boxShadow: d.today ? $1 : 'none', animation: d.today ? $2 : 'none' } }, d.on ? '✓' : '')"],
+  // 引导完成后不弹「Day 1 准备好了」，直接进首页（随后还有每日状态打卡，两次庆祝重复）
+  ['引导完成庆祝', /rIn: false, celebrate: \{ id: Date\.now\(\), title: '准备好了', num: 'Day 1', unit: '第一天', sub: `[^`]*` \} \}/, 'rIn: false }'],
   // 识别失败不再塞示例结果，避免假数据进记录
   ['拍照失败', /await new Promise\(r => setTimeout\(r, 900\)\); const k = PHOTO_S\[this\.state\.mealId % PHOTO_S\.length\];\n\s*this\.addMeal\(k\[0\], k\[1\], k\[2\], this\.aiOk\(\) \? '识图失败 · 示例结果（模型需支持识图）' : '拍照识别 · 示例结果'\);/,
     "this.note('没认出来', this.aiOk() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');"],

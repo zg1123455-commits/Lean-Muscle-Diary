@@ -74,7 +74,7 @@ test('首次打开：隐私 → 引导 → 首页', async () => {
   await tap('obNext');
   await tap('obNext');
   assert.equal(page.data.isHome, true);
-  assert.ok(page.data.celebrateEl && page.data.celebrateEl.t === 'v', '准备好了 庆祝层');
+  assert.ok(!page.data.celebrateEl, '引导完成不再弹庆祝层');
   logic.unmount();
 });
 
