@@ -58,7 +58,8 @@ function transport(method: string, path: string, body: string, header: Record<st
     const fail = (e: any) => {
       const m = (e && e.errMsg) || '';
       console.error('请求失败', path, m);
-      reject(new ApiError(-1, /timeout/.test(m) ? '网络超时' : /-50\d{4}|service|env/i.test(m) ? '服务暂时不可用（' + m.replace(/^.*?:fail\s*/, '').slice(0, 40) + '）' : '网络断开', ''));
+      const why = m.replace(/^.*?:fail\s*/, '').slice(0, 40);
+      reject(new ApiError(-1, /timeout/.test(m) ? '网络超时' : /network|offline|ERR_INTERNET/i.test(m) ? '网络断开' : '服务连不上（' + (why || '未知原因') + '）', ''));
     };
     if (config.cloud) {
       wx.cloud.callContainer({
@@ -83,6 +84,7 @@ async function raw<T>(method: string, path: string, data?: unknown, auth = true)
   if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { j = null; } }
   if (r.statusCode === 401) throw new ApiError(401, '登录已过期', j && j.traceId);
   if (r.statusCode >= 500 || !j) throw new ApiError(r.statusCode, '服务暂时不可用', j && j.traceId);
+  if (typeof j.code !== 'number') throw new ApiError(r.statusCode, `服务端版本不对（HTTP ${r.statusCode}），请确认云托管已部署最新代码`, '');
   if (j.code !== 0) throw new ApiError(j.code, j.msg || '请求失败', j.traceId);
   return j.data as T;
 }
