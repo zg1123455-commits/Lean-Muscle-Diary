@@ -10,10 +10,12 @@ Component({
     size: { type: Number, value: 124 }
   },
   data: { src: '' },
-  lifetimes: { attached() { this.prev = []; this.render(this.data.list); } },
+  lifetimes: { attached() { this.render(this.data.list); } },
   observers: { list(l) { this.render(l); } },
   methods: {
     render(l) {
+      // observers 可能早于 attached 触发，这里自己初始化
+      if (!this.prev) this.prev = [];
       const list = l || [], key = list.map(x => x.off + '|' + x.col).join(',');
       if (key === this.key) return;
       this.key = key;
