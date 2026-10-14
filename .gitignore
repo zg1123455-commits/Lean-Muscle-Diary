@@ -10,3 +10,5 @@ deploy/selfhost/backups/
 project.private.config.json
 deploy/cloudrun/.env
 server/fit-app/src/main/resources/static/admin/
+deploy/local/.env
+deploy/local/data/

@@ -15,6 +15,7 @@ miniapp/                  微信小程序
 server/                   Java 后端（Maven 多模块，见下表）
 admin/                    管理后台（React）
 deploy/
+  local/                  本地联调：start.sh、.env（不提交）、data/（本地文件和日志）
   cloudrun/               微信云托管：Dockerfile、.env（本机密钥，不提交）
   selfhost/               自建服务器：docker-compose、Nginx、备份脚本
 docs/                     测试记录
@@ -23,6 +24,21 @@ container.config.json     微信云托管构建配置（平台要求放在根目
 ```
 
 **AI 只用 DeepSeek**：默认模型 `deepseek-flash`（文字和图片识别都用它），可选 `deepseek-v4-pro`。Key 通过环境变量 `DEEPSEEK_API_KEY` 在启动时加密写入数据库，后台也能改；小程序「自带 Key」模式同样只能填 DeepSeek。
+
+## 本地联调（后端 + 小程序 + 管理端）
+
+需要本机的 MySQL 和 Redis。第一次运行时，把 `deploy/local/.env.example` 复制为 `.env`，填好数据库密码和 DeepSeek Key（`start.sh` 会自动复制，并生成本地密钥）。
+
+```bash
+deploy/local/start.sh                      # 后端 http://127.0.0.1:8080（首次自动建库建表）
+cd admin && npm install && npm run dev     # 管理端 http://127.0.0.1:5173/admin/
+```
+
+- **小程序**：用微信开发者工具打开仓库根目录，点「编译」。在模拟器里会自动请求本机后端（`miniapp/miniprogram/services/config.ts` 里的 `LOCAL_IN_DEVTOOLS`）；真机预览、体验版和正式版走云托管。
+- **微信登录**：本地默认是模拟模式，每次登录都是同一个开发账号。要用真实微信登录，在 `.env` 里填 `WX_SECRET`，并把 `WX_MOCK` 改为 `false`。
+- **文件**：存在 `deploy/local/data/files/`，下载地址由后端签名，10 分钟有效。
+- **后台账号**：`admin`，初始密码是 `.env` 里的 `FIT_ADMIN_INIT_PASSWORD`，首次登录要改密码。
+- **日志**：`deploy/local/data/logs/`。
 
 ## 小程序
 

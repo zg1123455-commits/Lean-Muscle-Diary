@@ -1,7 +1,6 @@
 package com.fit.wx.internal;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fit.common.crypto.Hash;
 import com.fit.common.error.BizException;
 import com.fit.common.error.ErrorCode;
 import com.fit.wx.api.WxApi;
@@ -38,7 +37,8 @@ public class WxClient implements WxApi {
     @Override
     public Session code2Session(String code) {
         if (code == null || !code.matches("[A-Za-z0-9_-]{6,128}")) throw BizException.of(ErrorCode.WX_LOGIN);
-        if (props.mock()) return new Session("mock_" + Hash.sha256Hex(code).substring(0, 24), null);
+        // 模拟模式（本地开发）：固定一个开发账号，每次登录都是同一个人
+        if (props.mock()) return new Session("mock_local_dev_user", null);
         JsonNode j = http.get().uri(u -> u.path("/sns/jscode2session").queryParam("appid", props.appid()).queryParam("secret", props.secret())
                 .queryParam("js_code", code).queryParam("grant_type", "authorization_code").build()).retrieve().body(JsonNode.class);
         if (j == null || !j.hasNonNull("openid")) {

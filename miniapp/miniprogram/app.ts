@@ -5,6 +5,7 @@ const { config } = require('./services/config');
 App({
   onLaunch() {
     if (config.cloud) wx.cloud.init({ env: config.cloud.env, traceUser: false });
+    if (config.local) console.info('本地联调：请求', config.apiBase);
     try {
       const b = wx.getStorageSync('fit-boot');
       if (b && b.aiDailyFree) setAiFree(b.aiDailyFree);
