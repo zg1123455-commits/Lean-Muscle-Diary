@@ -16,7 +16,15 @@ const stubs = {
     silentLogin: async () => {}, aiComplete: async () => ({ text: '{"protein":30,"kcal":500}', remaining: 19 }), uploadImage: async () => ({ id: 'f1' }),
     pushSnapshot: async () => {}, pullSnapshot: async () => null
   },
-  [path.join(MP, 'services/config')]: { config: { policyVersion: 1, apiBase: 'https://t' } }
+  [path.join(MP, 'services/config')]: { config: { policyVersion: 1, apiBase: 'https://t' } },
+  // 记录同步：测试里只记录调用，不发网络请求
+  [path.join(MP, 'services/records')]: {
+    ops: [],
+    saveWorkout(w) { this.ops.push(['workout', w]); }, deleteWorkout(c) { this.ops.push(['workoutDel', c]); },
+    saveMeal(m) { this.ops.push(['meal', m]); }, deleteMeal(c) { this.ops.push(['mealDel', c]); },
+    saveBody(b) { this.ops.push(['body', b]); }, flush: async () => {}, pending: () => 0,
+    loadAll: async () => ({ workouts: [], meals: [], body: [] })
+  }
 };
 const origResolve = Module._resolveFilename;
 Module._resolveFilename = function (req, parent, ...rest) {
@@ -169,5 +177,122 @@ test('拍照记餐：调用微信相机，选图后进入识别流程', async ()
   assert.equal(logic.state.mealSlot, '晚餐');
   assert.ok(!page.data.camView, '不再渲染页面内相机');
   logic.capKill();
+  logic.unmount();
+});
+
+const recs = stubs[path.join(MP, 'services/records')];
+const Shim = require(path.join(MP, 'runtime/shims.js'));
+// 每个测试从全新安装开始：清掉本地存储（含还没落盘的写入）
+const clean = () => { Shim.flushStorage(); wx.__store.clear(); };
+const Data = require(path.join(MP, 'proto/data.js'));
+
+test('新用户是空白的：没有示例饮食、训练历史、积分', async () => {
+  clean();
+  Data.setAll({ workouts: [], meals: [], body: [] });
+  const { page, logic } = boot();
+  logic.setState({ privacy: true, onboarded: true, screen: 'history' });
+  await tick(5);
+  assert.equal(logic.state.meals.length, 0);
+  assert.equal(logic.state.sess.length, 0);
+  assert.equal(logic.state.game.xp, 0);
+  assert.equal(logic.state.ck.streak, 0);
+  assert.equal(page.data.isHistoryCold, true, '进步页显示新用户引导');
+  logic.unmount();
+});
+
+test('练完自动保存训练，历史里出现这次训练', async () => {
+  clean();
+  Data.setAll({ workouts: [], meals: [], body: [] });
+  recs.ops.length = 0;
+  const { page, tap, logic } = boot();
+  logic.setState({ privacy: true, onboarded: true, screen: 'home' });
+  await tick(5);
+  await tap('hStart');
+  for (let guard = 0; guard < 80 && !logic.state.wFin; guard++) {
+    if (page.data.wuPending) await tap('wuSkipGo'); else await tap('wOnPrimary');
+    if (page.data.feelAskOn) await tap(d => d.feelChips[1].pick);
+    if (page.data.celebrateEl) logic.setState({ celebrate: null });
+  }
+  await tick(20);
+  const saved = recs.ops.filter(o => o[0] === 'workout');
+  assert.equal(saved.length, 1, '保存了一次');
+  const w = saved[0][1];
+  assert.equal(w.date, Data.todayIso());
+  assert.ok(w.exercises.length >= 5 && w.exercises.every(e => e.sets.length > 0));
+  assert.equal(logic.state.sess.length, 1);
+  assert.equal(logic.state.sess[0].id, w.clientId);
+  assert.equal(logic.state.coldN, 1);
+  logic.unmount();
+});
+
+test('记一餐 → 同步；删掉 → 同步删除', async () => {
+  clean();
+  Data.setAll({ workouts: [], meals: [], body: [] });
+  recs.ops.length = 0;
+  const { logic } = boot();
+  logic.setState({ privacy: true, onboarded: true, screen: 'diet' });
+  await tick(5);
+  logic.addMeal('鸡胸肉150克 米饭一碗', 40, 500, '本地估算');
+  await tick(10);
+  const m = recs.ops.find(o => o[0] === 'meal');
+  assert.ok(m && m[1].protein === 40 && m[1].slot);
+  logic.setState(st => ({ meals: st.meals.filter(x => x.id !== st.meals[0].id), celebrate: null }));
+  await tick(10);
+  assert.ok(recs.ops.some(o => o[0] === 'mealDel' && o[1] === m[1].clientId));
+  logic.unmount();
+});
+
+test('身体数据：改过的才提交，沿用的上次体重不算今天的测量', async () => {
+  clean();
+  Data.setAll({ workouts: [], meals: [], body: [] });
+  recs.ops.length = 0;
+  const { logic } = boot();
+  logic.setState({ privacy: true, onboarded: true, screen: 'home', body: { water: 0, weight: 66, sleep: null, steps: null, cardio: null, bf: null, waist: null, chest: null, arm: null }, bodyBase: { weight: 66 } });
+  await tick(1700);
+  assert.equal(recs.ops.filter(o => o[0] === 'body').length, 0, '只是沿用，不提交');
+  logic.setState(st => ({ body: Object.assign({}, st.body, { weight: 65.6, sleep: 7.5 }) }));
+  await tick(1700);
+  const b = recs.ops.filter(o => o[0] === 'body').pop();
+  assert.ok(b && b[1].weight === 65.6 && b[1].sleep === 7.5);
+  logic.unmount();
+});
+
+test('跨天：清空前一天的训练和饮食，连续打卡按昨天是否打卡延续', async () => {
+  clean();
+  const { logic } = boot();
+  const y = new Date(Date.now() - 864e5), yi = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+  logic.setState({ privacy: true, onboarded: true, day: yi, meals: [{ id: 5, slot: '早餐', text: 'x', p: 1, kcal: 1, by: '' }], wFin: true, ck: { done: true, streak: 4 } });
+  await tick(5);
+  logic.checkDay();
+  await tick(10);
+  assert.equal(logic.state.day, Data.todayIso());
+  assert.equal(logic.state.meals.length, 0);
+  assert.equal(logic.state.wFin, false);
+  assert.deepEqual(logic.state.ck, { done: false, streak: 4 });
+  logic.unmount();
+});
+
+test('有真实记录时各页面都能正常渲染', async () => {
+  clean();
+  const d = n => { const x = new Date(Date.now() - n * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const E = (name, w, reps) => ({ name, lo: 4, hi: 6, big: true, sets: reps.map(r => ({ w, r, f: '刚好' })) });
+  Data.setAll({
+    workouts: [1, 3, 8, 10, 15, 30, 40].map((n, i) => ({ clientId: 'w' + n, date: d(n), dayName: '推', planIndex: 0, kcal: 300, durationMin: 60, exercises: [E('平板卧推', 41 - i, [6, 6, 5]), E('深蹲', 56 - i, [6, 6, 6])] })),
+    meals: [{ clientId: 'm', date: d(1), slot: '晚餐', text: '牛肉面', protein: 30, kcal: 600 }],
+    body: [5, 3, 1].map((n, i) => ({ date: d(n), weight: 66 - i * 0.3, waist: 80 - i, sleep: 7 }))
+  });
+  const { page, logic } = boot();
+  logic.setState({ privacy: true, onboarded: true, screen: 'home' });
+  await tick(5);
+  for (const sc of ['home', 'train', 'diet', 'history', 'report', 'pr', 'photo', 'hxBody', 'hxLog', 'me', 'meGame', 'mePlan']) {
+    logic.go(sc, 'home');
+    await tick(5);
+  }
+  logic.go('history');
+  await tick(5);
+  assert.equal(page.data.isHistory, true, '记录够了，不再显示新用户引导');
+  assert.ok(page.data.hxPts && !/NaN/.test(page.data.hxPts), '卧推曲线有数据');
+  assert.ok(page.data.prMain.some(p => p.n === '深蹲'));
+  assert.equal(logic.state.plan[0].ex.find(e => e.name === '平板卧推').last[0], 41, '上次 = 1 天前的 41 kg');
   logic.unmount();
 });

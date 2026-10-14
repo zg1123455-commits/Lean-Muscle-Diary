@@ -25,6 +25,9 @@
     <module>fit-file</module>
     <module>fit-ai</module>
     <module>fit-sync</module>
+    <module>fit-training</module>
+    <module>fit-nutrition</module>
+    <module>fit-body</module>
     <module>fit-notice</module>
     <module>fit-admin</module>
     <module>fit-app</module>
@@ -52,6 +55,9 @@
       <dependency><groupId>com.fit</groupId><artifactId>fit-file</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.fit</groupId><artifactId>fit-ai</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.fit</groupId><artifactId>fit-sync</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-training</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-nutrition</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.fit</groupId><artifactId>fit-body</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.fit</groupId><artifactId>fit-notice</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.fit</groupId><artifactId>fit-admin</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.baomidou</groupId><artifactId>mybatis-plus-spring-boot3-starter</artifactId><version>${mybatis-plus.version}</version></dependency>

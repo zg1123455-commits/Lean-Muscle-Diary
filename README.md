@@ -53,7 +53,9 @@ npm test       # 在 Node 里跑主流程冒烟测试（不需要微信开发者
 
 - `tools/dc2wxml.mjs`：模板逐节点转 WXML；内联 SVG 转成图片（随数据变化的在 WXS 里拼）；`oklch()` / `color-mix()` 按浏览器同样的算法换算成具体颜色；按压态转 `hover-class`。
 - `proto/logic.js`：原型里的交互逻辑原样抽取。浏览器专用的部分（音效、导出文件、相机、录音）由 `runtime/shims.js` 提供小程序实现。
-- `proto/app-logic.js`：把原型里「模拟」的部分换成真实实现，包括登录、隐私授权、AI（走后端）、相机拍照、网络状态、协议页、注销、云端同步。
+- `proto/app-logic.js`：把原型里「模拟」的部分换成真实实现，包括登录、隐私授权、AI（走后端）、相机拍照、网络状态、协议页、注销、记录同步、跨天重置。
+- `proto/data.js`：真实数据仓库。设计稿写死的示例数据（进步曲线、体重曲线、个人纪录、周期总结、报告统计、常吃）都按用户自己的记录计算；新用户从空白开始。
+- `services/records.ts`：训练、饮食、身体记录的离线队列。先存手机，有网就按顺序发给后端；服务端按客户端 ID 去重，重复发送不会多记。
 - 设计稿更新后，重新导出到 `design/`，再执行 `npm run gen`。
 
 用微信开发者工具打开**仓库根目录**（AppID `wx62d08611fea002e6` 已配置）。小程序通过 `wx.cloud.callContainer` 调用云托管服务，不需要登记 request 域名；「自带 Key」模式直连 DeepSeek，需要把 `https://api.deepseek.com` 加入 request 合法域名。
@@ -72,7 +74,10 @@ npm test       # 在 Node 里跑主流程冒烟测试（不需要微信开发者
 | fit-auth | 微信登录、JWT + Redis 会话白名单、HMAC 签名防重放、限流 |
 | fit-file | MinIO 私有桶、魔数校验、去 EXIF、10 分钟签名地址 |
 | fit-ai | AI 网关：场景路由、服务端提示词（版本 / 回滚）、每日额度、全站熔断、故障切换、SSRF 防护 |
-| fit-sync | 云端数据快照（加密存储） |
+| fit-sync | 偏好设置云端快照（加密存储） |
+| fit-training | 训练记录（每次训练、每一组），按客户端 ID 幂等 |
+| fit-nutrition | 饮食记录 |
+| fit-body | 每日身体数据（体重、围度、睡眠、步数、喝水、不适） |
 | fit-notice | 站内公告 |
 | fit-admin | 后台账号、RBAC 权限点、TOTP 二次验证、登录锁定、操作审计 |
 | fit-app | 组装、Flyway 迁移、启动配置接口 |

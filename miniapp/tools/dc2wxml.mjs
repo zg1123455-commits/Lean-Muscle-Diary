@@ -449,7 +449,56 @@ const PATCHES = [
   ['默认模型', /model: 'deepseek-chat' \}/, "model: 'deepseek-flash' }"],
   ['模型列表', /\['deepseek-chat', 'deepseek-reasoner'\]/, "['deepseek-flash', 'deepseek-v4-pro']"],
   // 点底部导航不振动（产品要求）
-  ['导航振动', / try \{ navigator\.vibrate && navigator\.vibrate\(8\); \} catch \(e2\) \{\}/, '']
+  ['导航振动', / try \{ navigator\.vibrate && navigator\.vibrate\(8\); \} catch \(e2\) \{\}/, ''],
+
+  // ── 第二阶段：示例数据 → 用户真实记录（proto/data.js 按记录计算，原地更新）
+  ['本地存储键', /const KEY = 'fitlog-proto-v8';/, "const KEY = 'fit-app-v2';"],
+  ['FAV', /^const FAV = .*;$/m, 'const FAV = Data.FAV;'],
+  ['CYC', /^const CYC = .*;$/m, 'const CYC = Data.CYC;'],
+  ['PH_DIFF', /^const PH_DIFF = .*;$/m, 'const PH_DIFF = Data.PH_DIFF;'],
+  ['PH_HIST', /^const PH_HIST = .*;$/m, 'const PH_HIST = Data.PH_HIST;'],
+  ['今天星期几', /^(const WD = \[[^\]]*\]), TODAY_WD = 0;$/m, '$1;\nvar TODAY_WD = Data.todayWd();'],
+  ['起止日期', /^const R_START = '[\d-]+', R_END = '[\d-]+';$/m, 'var R_START = Data.rStart(), R_END = Data.rEnd();'],
+  ['R_SAMPLE', /const R_SAMPLE = \{[\s\S]*?\n\};\nR_SAMPLE\.all = R_SAMPLE\.y; R_SAMPLE\.q = R_SAMPLE\.y;/, 'const R_SAMPLE = Data.R_SAMPLE;'],
+  ['HIST', /const HIST = \{[\s\S]*?\n\};/, 'const HIST = Data.HIST;'],
+  ['BW', /^const BW = \[.*\];$/m, 'const BW = Data.BW;'],
+  ['SAMPLE_REPORT', /const SAMPLE_REPORT = \[[\s\S]*?\n\];/, 'const SAMPLE_REPORT = Data.SAMPLE_REPORT;'],
+  ['BW_ALL', /^const BW_ALL = .*;$/m, 'const BW_ALL = Data.BW_ALL;'],
+  ['ADV', /const ADV = \[[\s\S]*?\n\];/, 'const ADV = Data.ADV;'],
+  // 新用户从空白开始：示例饮食、身体数据、训练历史、积分、打卡天数都清零（seedProto 保留原型的其余默认值）
+  ['初始状态', /const seed = \(\) => \(\{/, 'const seedProto = () => ({'],
+  ['初始状态包装', /\nconst FEATS = \[/, '\nconst seed = () => Data.realSeed(seedProto(), PLAN);\nconst FEATS = ['],
+  // 固定日期 → 今天
+  ['导出文件名', /'健身记录-2026-10-12\.csv'/, "'健身记录-' + Data.todayIso() + '.csv'"],
+  ['备份日期', /o = \{ v: 1, at: '2026-10-12' \}/, 'o = { v: 1, at: Data.todayIso() }'],
+  ['备份文件名', /'健身助手备份-2026-10-12\.json'/, "'健身助手备份-' + Data.todayIso() + '.json'"],
+  ['练完日期', /d: '10\/12 周一', t: this\.plan\(\)\.day/, 'd: Data.todayLabel(), t: this.plan().day'],
+  ['曲线日期解析', /dOf = t => \{ const \[m, d\] = t\.split\('\/'\)\.map\(Number\); return new Date\(2026, m - 1, d\); \}/, 'dOf = t => Data.parseMD(t)'],
+  ['记录日期解析', /const parse = t => \{ const \[m, d\] = t\.split\(' '\)\[0\]\.split\('\/'\)\.map\(Number\); return new Date\(2026, m - 1, d\); \};/, 'const parse = t => Data.parseMD(t);'],
+  ['周统计日期解析', /var parse = function \(t\) \{ var q = t\.split\(' '\)\[0\]\.split\('\/'\)\.map\(Number\); return new Date\(2026, q\[0\] - 1, q\[1\]\); \};/, 'var parse = function (t) { return Data.parseMD(t); };'],
+  ['休息周结束日', /const end = new Date\(2026, 9, 14 \+ pl - 1\)/, 'const end = new Date(Date.now() + (pl - 1) * 864e5)'],
+  ['补录日期', /sessDays: \[[^\]]*\]\.map\(d =>/, 'sessDays: Data.recentDays(5).map(d =>'],
+  ['补录默认日期', /sessSheet: \{ d: '10\/11 周日', t: 0 \}/, 'sessSheet: { d: Data.recentDays(1)[0], t: 0 }'],
+  ['报告快捷区间', /rsQuick: \[\['本月'[\s\S]*?\]\]\.map\(\(\[l, a, b\]\)/, 'rsQuick: Data.rsQuick().map(([l, a, b])'],
+  ['使用天数', /cn = s\.coldN, cd = cn \? 4 : 1;/, 'cn = s.coldN, cd = Data.daysUsed();'],
+  // 里程碑用真实最好成绩
+  ['深蹲里程碑', /const sq = 50, bw = s\.profile\.weight \|\| 65;/, "const sq = Data.bestOf('深蹲'), bw = s.profile.weight || 65;"],
+  ['纪录里程碑', /prMiles: \[\['深蹲', '1× 体重', 50, bw\], \['平板卧推', '0\.75× 体重', 40, bw \* \.75\], \['硬拉', '1\.25× 体重', 60, bw \* 1\.25\]\]/,
+    "prMiles: [['深蹲', '1× 体重', Data.bestOf('深蹲'), bw], ['平板卧推', '0.75× 体重', Data.bestOf('平板卧推'), bw * .75], ['硬拉', '1.25× 体重', Data.bestOf('硬拉'), bw * 1.25]]"],
+  ['周期进度', /bg: i < 3 \? 'var\(--color-accent\)'/, "bg: i < Data.CYC.doneWeeks ? 'var(--color-accent)'"],
+  ['周期进度光晕', /sh: i < 3 \? '0 0 6px/, "sh: i < Data.CYC.doneWeeks ? '0 0 6px"],
+  // 记录不足时不崩：曲线至少要 2 个点
+  ['曲线空数据', /const build = \(rows, rg, selI, setSel, fmt, dfmt\) => \{/, 'const build = (rows, rg, selI, setSel, fmt, dfmt) => {\n      if (!rows || rows.length < 2) return Data.emptyChart();'],
+  ['动作曲线兜底', /const hd = HIST\[s\.hEx\] \|\| HIST\['平板卧推'\];/, "const hd = HIST[s.hEx] || Object.values(HIST)[0] || [];"],
+  ['旧曲线兜底', /has = !!HIST\[s\.hEx\], data = HIST\[s\.hEx\] \|\| HIST\['平板卧推'\]/, "has = !!HIST[s.hEx], data = HIST[s.hEx] || Object.values(HIST)[0] || [['', 0, 0], ['', 0, 0]]"],
+  ['照片对比兜底', /const H = PH_HIST, nH = H\.length,/, 'const H = PH_HIST.length ? PH_HIST : Data.phFallback(s.body), nH = H.length,'],
+  // 第一次练：直接用起始重量（原型是按示例的「上次重量」打六折）
+  ['首练重量', /return \{ w: Math\.max\(0, r25\(\(w \|\| 0\) \* 0\.6\)\), r: e\.hi,/, 'return { w: w || 0, r: e.hi,'],
+  // 识别失败不再塞示例结果，避免假数据进记录
+  ['拍照失败', /await new Promise\(r => setTimeout\(r, 900\)\); const k = PHOTO_S\[this\.state\.mealId % PHOTO_S\.length\];\n\s*this\.addMeal\(k\[0\], k\[1\], k\[2\], this\.aiOk\(\) \? '识图失败 · 示例结果（模型需支持识图）' : '拍照识别 · 示例结果'\);/,
+    "this.note('没认出来', this.aiOk() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');"],
+  ['识别失败结果', /if \(k === 'cam'\) return \{ items: PHOTO_R\[this\.state\.mealId % PHOTO_R\.length\], by: [^}]*\};/,
+    "if (k === 'cam') return { items: [], by: payload && this.aiOk() ? '没认出来，重拍一张或手动输入' : '配置 AI 后才能识别照片' };"]
 ];
 for (const [name, re, rep] of PATCHES) {
   if (!re.test(logic)) throw new Error(`补丁 ${name} 没匹配到设计稿脚本，需要更新 tools/dc2wxml.mjs`);
@@ -461,10 +510,15 @@ const logicOut = `// 由 tools/dc2wxml.mjs 从「${path.basename(SRC)}」抽取�
 /* eslint-disable */
 const Shim = require('../runtime/shims.js');
 const { React, DCLogic, localStorage, navigator, window, document, FileReader, requestAnimationFrame, cancelAnimationFrame } = Shim;
+const Data = require('./data.js');
 ${logic}
-module.exports = { Component, DEF_PROPS: ${JSON.stringify(defProps)}, AI_FREE, KEY, PERSIST, FEATS, SYS, PROG_SYS, CHAT_SYS };
+// 跨天时刷新「今天」相关的常量（由 app-logic 在日期变化时调用）
+const refreshDates = () => { R_START = Data.rStart(); R_END = Data.rEnd(); TODAY_WD = Data.todayWd(); };
+module.exports = { Component, refreshDates, PLAN, dayCalc, f1, DEF_PROPS: ${JSON.stringify(defProps)}, AI_FREE, KEY, PERSIST, FEATS, SYS, PROG_SYS, CHAT_SYS };
 `;
 fs.writeFileSync(out('proto/logic.js'), logicOut);
+const left = logic.split('\n').filter(l => /2026/.test(l) && !/年度体检报告|rFrom: '2026/.test(l));
+if (left.length) warn(`逻辑里还有 ${left.length} 处写死的 2026 日期：` + left.map(l => l.trim().slice(0, 60)).join(' | '));
 
 console.log(`✓ 生成完成：${hoverClasses.size} 个按压态，${svgFns.length} 个动态 SVG，${slotN} 个图片位`);
 if (warnings.length) { console.log('⚠ 需要关注：'); [...new Set(warnings)].forEach(w => console.log('  - ' + w)); }

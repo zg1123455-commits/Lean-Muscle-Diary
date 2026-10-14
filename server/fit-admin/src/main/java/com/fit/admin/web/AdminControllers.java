@@ -65,9 +65,27 @@ public final class AdminControllers {
     @RequestMapping("/admin/api/users")
     public static class Users {
         private final UserApi users;
+        private final com.fit.training.api.TrainingApi training;
+        private final com.fit.nutrition.api.NutritionApi nutrition;
+        private final com.fit.body.api.BodyApi body;
 
-        public Users(UserApi users) {
+        public Users(UserApi users, com.fit.training.api.TrainingApi training, com.fit.nutrition.api.NutritionApi nutrition, com.fit.body.api.BodyApi body) {
             this.users = users;
+            this.training = training;
+            this.nutrition = nutrition;
+            this.body = body;
+        }
+
+        /** 用户训练 / 饮食 / 身体概况：属于健康类个人信息，查看即记审计 */
+        @RequirePerm("user:read")
+        @Audit("查看用户健康数据概况")
+        @GetMapping("/{id}/overview")
+        public ApiResult<Map<String, Object>> overview(@PathVariable long id) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("training", training.summary(id));
+            m.put("nutrition", nutrition.summary(id));
+            m.put("body", body.summary(id));
+            return ApiResult.ok(m);
         }
 
         @RequirePerm("user:read")

@@ -14,7 +14,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * 新增模块时把名字加到 MODULES。
  */
 class ArchitectureTest {
-    private static final List<String> MODULES = List.of("config", "wx", "user", "privacy", "auth", "file", "ai", "sync", "notice", "admin");
+    private static final List<String> MODULES = List.of("config", "wx", "user", "privacy", "auth", "file", "ai", "sync", "notice", "admin", "training", "nutrition", "body");
     private final JavaClasses classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS).importPackages("com.fit");
 
     @Test

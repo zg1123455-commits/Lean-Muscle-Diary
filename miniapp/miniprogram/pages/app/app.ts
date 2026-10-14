@@ -1,7 +1,7 @@
 // 唯一主页面：承载设计稿的全部界面（与原型一样在页面内切换「今天 / 训练 / 饮食 / 进步 / 我的」）
 const { AppLogic } = require('../../proto/app-logic.js');
 const { createBridge } = require('../../runtime/bridge.js');
-const { flushStorage } = require('../../runtime/shims.js');
+const { flushStorage, onSlot } = require('../../runtime/shims.js');
 
 const SLOT_KEY = 'fit-slots';
 
@@ -25,9 +25,17 @@ Page({
       onSlots: (s: Record<string, string>) => { const own: Record<string, string> = {}; Object.keys(s).forEach(k => { if (k.indexOf('tip-') !== 0) own[k] = s[k]; }); wx.setStorageSync(SLOT_KEY, own); }
     });
     Object.assign(this, bridge.handlers, { logic, bridge });
+    onSlot((id: string, path: string) => {
+      const s = Object.assign({}, this.data.rtSlots, { [id]: path });
+      this.setData({ rtSlots: s });
+      const own: Record<string, string> = {};
+      Object.keys(s).forEach(k => { if (k.indexOf('tip-') !== 0) own[k] = s[k]; });
+      wx.setStorageSync(SLOT_KEY, own);
+    });
     logic.mount(() => bridge.render());
   },
 
+  onShow() { const l = (this as any).logic; if (l) l.checkDay(); },
   onHide() { flushStorage(); },
   onUnload() { (this as any).logic.unmount(); flushStorage(); },
 

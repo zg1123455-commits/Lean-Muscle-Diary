@@ -3,8 +3,9 @@
 /* eslint-disable */
 const Shim = require('../runtime/shims.js');
 const { React, DCLogic, localStorage, navigator, window, document, FileReader, requestAnimationFrame, cancelAnimationFrame } = Shim;
+const Data = require('./data.js');
 
-const KEY = 'fitlog-proto-v8';
+const KEY = 'fit-app-v2';
 const SWAP = {
   '上斜卧推': [['上斜哑铃卧推', .4, '每只手'], ['器械上斜推胸', 1]], '平板卧推': [['哑铃卧推', .4, '每只手'], ['史密斯卧推', .9], ['器械推胸', 1]],
   '杠铃肩推': [['哑铃肩推', .4, '每只手'], ['器械肩推', 1]], '深蹲': [['史密斯深蹲', .9], ['腿举', 2], ['高脚杯深蹲', .4]],
@@ -13,11 +14,11 @@ const SWAP = {
   '面拉': [['后束飞鸟', .4], ['弹力带面拉', 0]], '二头弯举': [['锤式弯举', 1], ['绳索弯举', 1.5]], '卷腹': [['悬垂举腿', 0], ['平板支撑', 0, '每组 40 秒']], '臀桥': [['杠铃臀推', 1.2], ['器械臀推', 1]]
 };
 const FEELS = ['轻松', '刚好', '力竭'];
-const FAV = [['昨天早餐', '鸡蛋两个 牛奶一杯 燕麦', 20, 380], ['常吃 · 12 次', '鸡胸肉150克 米饭一碗 西兰花', 42, 440], ['昨天晚餐', '牛肉150克 面一碗 青菜', 42, 630], ['练后常吃', '酸奶 蛋白粉一勺 香蕉', 35, 320]];
+const FAV = Data.FAV;
 const PHOTO_S = [['番茄炒蛋 米饭一碗 炒青菜', 22, 620], ['宫保鸡丁 米饭一碗', 35, 780], ['牛肉面一碗 卤蛋', 32, 650]];
-const CYC = { cur: '第 2 周期 · 第 4 周', curSub: '还剩 6 天 · 完成 +200', k: '第 1 周期 · 8月24日 – 9月20日', h: '4 周练了 12 次，一次没落', stats: [['训练', '12 / 12 次', '完成率 100%'], ['总容量', '51,840 kg', '第 4 周比第 1 周 +18%'], ['体重', '68.2 → 66.3 kg', '−1.9 kg'], ['腰围', '81 → 78 cm', '−3 cm']], pr: [['平板卧推', '32.5 → 35 kg'], ['深蹲', '40 → 45 kg'], ['硬拉', '45 → 55 kg'], ['杠铃肩推', '20 → 22.5 kg']], ai: '4 个大动作都在涨。前两周蛋白质平均只有 100 g，第 2 周期晚餐固定加一份蛋白质；杠铃肩推加得最慢，可以每次只加 1 kg。' };
-const PH_DIFF = [['体重', '68.2 kg', '65.2 kg', '−3.0 kg'], ['腰围', '81 cm', '76 cm', '−5 cm'], ['胸围', '92 cm', '92 cm', '持平'], ['体脂率', '约 19%', '约 16%', '−3%']];
-const PH_HIST = [['8/24', 1, 68.2, 81, 92, 19], ['8/31', 8, 67.8, 80, 92, 18.6], ['9/7', 15, 67.3, 79.5, 92, 18.2], ['9/14', 22, 66.9, 79, 92, 17.8], ['9/21', 29, 66.5, 78, 92, 17.4], ['9/28', 36, 66.1, 77.5, 92, 17], ['10/5', 43, 65.6, 77, 92, 16.5], ['10/12', 50, 65.2, 76, 92, 16]];
+const CYC = Data.CYC;
+const PH_DIFF = Data.PH_DIFF;
+const PH_HIST = Data.PH_HIST;
 const PERSIST = ['ck', 'chat', 'chatAgreed', 'privacy', 'user', 'qc', 'prog', 'progAI', 'health', 'hxRg', 'bwRg', 'prRg', 'quota', 'feat', 'rej', 'adv', 'coldN', 'onboarded', 'obStep', 'screen', 'back', 'profile', 'api', 'body', 'supp', 'meals', 'mealId', 'mealSlot', 'wEx', 'wSets', 'wFin', 'wAI', 'hEx', 'report', 'plan', 'sess', 'sessId', 'hxTracked', 'game', 'sched', 'dayIdx', 'recs', 'recBy', 'rRange', 'rFrom', 'rTo'];
 const dl = (name, text, type) => Shim.download(name, text, type);
 const csvRow = r => r.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',');
@@ -90,21 +91,14 @@ const PLAN = [
     { name: '卷腹', lo: 8, hi: 12, n: 3, last: [0, [12, 12, 10]] },
     { name: '臀桥', lo: 8, hi: 12, n: 3, last: [40, [12, 12, 12]] }] }
 ];
-const WD = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'], TODAY_WD = 0;
+const WD = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+var TODAY_WD = Data.todayWd();
 const dayCalc = (days, len) => { const d = [...days].sort((a, b) => a - b), pos = d.indexOf(TODAY_WD); if (pos >= 0) return { rest: false, idx: pos % len, d }; const nx = d.find(x => x > TODAY_WD) ?? d[0]; return { rest: true, idx: d.indexOf(nx) % len, next: nx, d }; };
 const RANGES_R = [['d1', '今天', 1], ['d3', '近 3 天', 3], ['w', '近 7 天', 7], ['m', '近 30 天', 30], ['q', '近 90 天', 90], ['all', '全部', 0]];
-const R_START = '2026-08-24', R_END = '2026-10-12';
+var R_START = Data.rStart(), R_END = Data.rEnd();
 const pd = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 const md = d => `${d.getMonth() + 1}月${d.getDate()}日`;
-const R_SAMPLE = {
-  d1: [['0 次', '62 g', '65.2 kg'], [['训练', '今天推日还没开始。上次推日平板卧推 40 kg 做到 6/5/5，今天目标每组 6 下。'], ['饮食', '早餐和午餐共 62 g 蛋白质、820 kcal，离目标还差 68 g，晚餐需要一份主要蛋白质。'], ['身体', '体重 65.2 kg，比昨天轻 0.2 kg。昨晚睡了 7.5 小时，适合练大重量。'], ['今天建议', '1. 晚餐鸡胸 200 g 或牛肉 200 g，把蛋白质补到 130 g。\n2. 训练前 1 小时吃根香蕉。\n3. 平板卧推 40 kg 每组冲 6 下。']]],
-  d2: [['0 次', '96 g', '−0.2 kg'], [['训练', '昨天休息，今天推日。前天硬拉 60 kg 三组做满，下次加到 62.5 kg。'], ['饮食', '两天平均蛋白质 96 g，昨天晚餐只有一份青菜和面，蛋白质偏少。'], ['身体', '体重 65.4 → 65.2 kg。步数平均 7,100，略低于 8,000。'], ['建议', '1. 今天晚餐补足蛋白质。\n2. 晚饭后走 15 分钟，把步数补到 8,000。']]],
-  d3: [['1 次', '104 g', '−0.3 kg'], [['训练', '3 天里练了 1 次拉日，硬拉、划船都完成目标，引体向上停在 5 下。'], ['饮食', '蛋白质平均 104 g，3 天都没到 130 g。热量平均 1,980 kcal。'], ['身体', '体重 65.5 → 65.2 kg，睡眠平均 7.1 小时。'], ['建议', '1. 引体向上下次每组冲 6 下，做不到就用弹力带辅助最后一组。\n2. 每天加一勺蛋白粉，能补约 24 g。']]],
-  w: [['3 次', '118 g', '−1.0 kg'], null],
-  m: [['12 次', '121 g', '−2.1 kg'], [['训练', '一个月练了 12 次，出勤率 100%。平板卧推 35 → 40 kg，深蹲 45 → 50 kg，硬拉 50 → 60 kg。杠铃肩推 22.5 → 25 kg 后停了两周。'], ['饮食', '蛋白质平均 121 g，达标 18 天。热量平均 2,060 kcal，周末偏高约 300 kcal。'], ['身体', '体重 67.3 → 65.2 kg，腰围 79 → 76 cm，胸围持平。减的主要是脂肪。'], ['下月建议', '1. 杠铃肩推退到 22.5 kg 重新爬。\n2. 周末外食优先选蛋白质多的菜。\n3. 继续每周三练，深蹲目标 55 kg。']]],
-  y: [['21 次', '119 g', '−3.0 kg'], [['训练', '目前只有 7 周记录，共 21 次训练。所有大动作都在涨，平均每周加 1.2 kg。'], ['饮食', '蛋白质平均 119 g，前三周偏低（约 100 g），之后稳定在 125 g 以上。'], ['身体', '体重 68.2 → 65.2 kg，腰围 81 → 76 cm。'], ['长期建议', '1. 记录满 3 个月后再判断平台期。\n2. 体重降到 63 kg 左右时，改成「边增肌边减脂」小幅调整热量。']]]
-};
-R_SAMPLE.all = R_SAMPLE.y; R_SAMPLE.q = R_SAMPLE.y;
+const R_SAMPLE = Data.R_SAMPLE;
 const REC_LOCAL = [['鸡胸肉200克 米饭一碗 西兰花', 49, 700, '蛋白质最多、做法简单'], ['清蒸鱼200克 豆腐 米饭半碗', 46, 450, '热量低，适合减脂期晚餐'], ['牛肉150克 面一碗 青菜', 42, 630, '想吃面的时候选这个'], ['虾仁炒蛋 鸡蛋两个 虾150克 米饭一碗', 42, 525, '外卖也好点'], ['酸奶 蛋白粉一勺 香蕉', 35, 320, '练后加餐，不想做饭时']];
 const FOOD = [['鸡蛋', 6, 70, 1], ['鸡胸', 23, 120, 100], ['牛肉', 20, 150, 100], ['鱼', 18, 110, 100], ['虾', 20, 90, 100], ['米饭', 4, 230, 1], ['牛奶', 8, 85, 250], ['酸奶', 10, 100, 1], ['蛋白粉', 24, 120, 1], ['面包', 4, 80, 1], ['面', 10, 380, 1], ['豆腐', 8, 80, 100], ['西兰花', 3, 35, 1], ['青菜', 2, 30, 1], ['燕麦', 5, 150, 1], ['香蕉', 1, 100, 1], ['奶茶', 2, 350, 1]];
 const DG = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
@@ -127,21 +121,11 @@ const f1 = v => String(Math.round(v * 10) / 10);
 const BODY_F = { weight: ['体重', 'kg', 1], bf: ['体脂率', '%', 1], steps: ['步数', '步', 0], sleep: ['睡眠', '小时', 1], cardio: ['有氧', '分钟', 0], waist: ['腰围', 'cm', 1], chest: ['胸围', 'cm', 1], arm: ['臂围', 'cm', 1] };
 const PROF_F = { height: ['身高', 'cm', 0], weight: ['体重', 'kg', 1], age: ['年龄', '岁', 0] };
 const GOALS = [['bulk', '先增肌', '偏瘦、肌肉量不足', 250], ['cut', '先减脂', '有肚子、体脂偏高', -400], ['recomp', '边增肌边减脂', '新手，增肌减脂同时进行', 0]];
-const HIST = {
-  '平板卧推': [['8/31', 32.5, 6], ['9/7', 32.5, 6], ['9/14', 35, 5], ['9/21', 35, 6], ['9/28', 37.5, 5], ['10/5', 40, 6]],
-  '深蹲': [['9/4', 40, 6], ['9/11', 42.5, 6], ['9/18', 45, 5], ['9/25', 45, 6], ['10/2', 47.5, 6], ['10/9', 50, 6]],
-  '硬拉': [['9/2', 45, 6], ['9/9', 50, 5], ['9/16', 50, 6], ['9/23', 55, 6], ['9/30', 57.5, 6], ['10/10', 60, 6]],
-  '杠铃肩推': [['8/31', 20, 6], ['9/7', 20, 6], ['9/14', 22.5, 5], ['9/21', 22.5, 6], ['9/28', 25, 4], ['10/5', 25, 5]]
-};
-const BW = [66.4, 66.3, 66.5, 66.1, 66.0, 66.2, 65.9, 65.8, 65.9, 65.6, 65.7, 65.5, 65.4, 65.2];
+const HIST = Data.HIST;
+const BW = Data.BW;
 const SESS0 = [['10/10 周六', 1, 4820], ['10/9 周五', 2, 5210], ['10/5 周一', 0, 3960], ['10/2 周五', 2, 4980], ['9/30 周三', 1, 4610], ['9/28 周一', 0, 3720], ['9/25 周五', 2, 4750]];
 const mkSess = () => SESS0.map(([d, di, vol], i) => ({ id: i + 1, d, t: PLAN[di].day, vol, ex: PLAN[di].ex.map(e => [e.name, `${e.last[0] ? String(Math.max(0, e.last[0] - (i >= 3 && e.big ? 2.5 : 0))) : '自重'} × ${e.last[1].join('·')}`]) }));
-const SAMPLE_REPORT = [
-  ['训练', '本周练了 3 次（推 / 拉 / 腿），全部按计划完成。硬拉 60 kg 三组都做满 6 下，平板卧推 40 kg 做到 6/5/5，杠铃肩推连续两周停在 25 kg。'],
-  ['饮食', '蛋白质 7 天里有 4 天达到 130 g，周三和周六只有 90 g 左右，都是晚餐蛋白质偏少。热量平均每天 2,050 kcal，比目标少约 100 kcal，在减脂范围内。'],
-  ['身体', '体重从 66.2 kg 降到 65.2 kg，每周约 0.5 kg，速度合适。睡眠平均 6.8 小时，周四只睡了 5.5 小时，那周五的深蹲次数下降。'],
-  ['下周建议', '1. 平板卧推保持 40 kg，目标每组 6 下，做满再加 2.5 kg。\n2. 杠铃肩推卡住两周，可以先降到 22.5 kg 做 3 组 6 下，再往上加。\n3. 晚餐固定加一份蛋白质（鸡胸 150 g 或鸡蛋 3 个），把低于 130 g 的天数补上。\n4. 尽量睡够 7 小时，步数保持每天 8,000 以上。']
-];
+const SAMPLE_REPORT = Data.SAMPLE_REPORT;
 const SYS = '你是用户的私人健身助手。原则：薄肌=有一定肌肉量+较低体脂；坚持渐进式超负荷（下次加重量，加不上就同重量多做次数）；大动作4–6次×3组，小动作8–12次×3–4组；蛋白质每天约等于体重斤数的克数；偏瘦小幅热量盈余，偏胖适度缺口；少加工糖。回答用中文，简洁、具体到数字，不说空话。';
 
 const PROG_SYS = `你是力量训练教练，负责决定用户今天这个动作怎么进步。硬性规则：
@@ -166,9 +150,9 @@ const HL_ADJ = [
   ['少喝含糖饮料和啤酒，每天喝水 2 L 以上', '依据：尿酸偏高。蛋白质优先鸡蛋、牛奶、鸡胸，少喝浓肉汤和海鲜汤。'],
   ['复查前不做力竭组和 1RM 测试', '依据：和每组留 1–2 下余力的原则一致。力竭和极限重量时血压升得最高。']
 ];
-const BW_ALL = Array.from({ length: 50 }, (_, i) => { const d = new Date(2026, 7, 24 + i); return { d, lbl: `${d.getMonth() + 1}/${d.getDate()}`, v: i === 49 ? 65.2 : Math.round((68.2 - 3 * i / 49 + 0.22 * Math.sin(i * 1.7) + 0.12 * Math.cos(i * 0.9)) * 10) / 10 }; });
+const BW_ALL = Data.BW_ALL;
 const cheer = () => Shim.cheer();
-const seed = () => ({
+const seedProto = () => ({
   privacy: false, onboarded: false, obStep: 0, screen: 'privacy', back: null, user: { logged: false, nick: '', avatar: null }, qc: {}, prog: {}, progAI: {}, health: null, hxRg: 'm3', bwRg: 'm1', prRg: 'all',
   profile: { sex: '男', height: 175, weight: 65.2, age: 26, goal: 'cut' },
   api: { mode: 'builtin', url: 'https://api.deepseek.com', key: '', model: 'deepseek-flash' }, quota: { day: '', used: 0 },
@@ -182,6 +166,7 @@ const seed = () => ({
   game: { xp: 1840, weeks: 7, best: 9, sim: 0, adj: 1, adjWhy: '', paused: false, remind: true, tRem: true, tTime: '19:00', pain: [], painLvl: 0, prot: false, rules: false },
   feat: { ...DEF_FEAT }, rej: {}, adv: {}, coldN: null, chat: [], chatAgreed: false, chatIn: '', chatBusy: false, ck: { done: false, streak: 12 }, ckLater: false
 });
+const seed = () => Data.realSeed(seedProto(), PLAN);
 const FEATS = [['diet', '饮食记录', '蛋白质和热量。关掉后隐藏「饮食」标签和首页饮食卡片'], ['quick', '快速记录', '首页的体重、睡眠、步数、补剂小格子'], ['photo', '身体变化', '围度对比，照片对比可选'], ['pr', '个人纪录', '每个动作的最好成绩和里程碑'], ['game', '积分与连续打卡', '火焰、等级和积分规则'], ['cycle', '周期总结', '每 4 周一次的阶段回顾'], ['report', 'AI 分析报告', '进步页里的「AI 分析」'], ['chat', 'AI 对话', '首页的「问 AI 教练」入口']];
 const CHAT_SYS = '你在和用户对话。用中文，简短具体，先给结论再给理由，不超过 200 字，不用 Markdown。你不是医生：涉及疼痛、受伤、疾病、用药、孕期、心脏不适时不做诊断，明确建议就医。不推荐任何药物、激素或违禁补剂。与健身、饮食、作息无关的问题，礼貌地说明只回答这些。';
 const MED_RE = /疼|痛|伤|肿|麻|药|病|心脏|胸闷|头晕|晕|血压|血糖|孕|哮喘|骨折|扭|发烧/;
@@ -190,12 +175,7 @@ const CHAT_SUGS = ['今天练完腿很酸，明天还能练吗？', '卧推总�
 const AI_FREE = Shim.aiFree();
 const mdStrip = t => String(t).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1').replace(/`+/g, '').replace(/^\s{0,3}#{1,6}\s+/gm, '').replace(/^\s*[-*+]\s+/gm, '· ').replace(/\n{3,}/g, '\n\n').trim();
 const DEF_FEAT = Object.fromEntries(FEATS.map(([k]) => [k, true]));
-const ADV = [
-  ['平板卧推保持 40 kg，每组做满 6 下再加 2.5 kg', '依据：最近 3 次卧推都是 40 kg，最后一组分别只做了 5、5、6 下，还没稳定做满。'],
-  ['杠铃肩推先降到 22.5 kg，做 3 组 6 下', '依据：25 kg 已经连续 2 周停在每组 4 下。先降重量把次数做满，更容易突破。'],
-  ['晚餐固定加一份 150 g 鸡胸肉或鱼', '依据：7 天里有 3 天蛋白质不到 100 g，缺口都在晚餐。'],
-  ['训练前一晚保证睡够 7 小时', '依据：上周四只睡了 5.5 小时，周五深蹲每组少做 1–2 下。']
-];
+const ADV = Data.ADV;
 const PAIN = [['肩', ['杠铃肩推', '上斜卧推', '平板卧推', '侧平举飞鸟', '哑铃卧推']], ['肘', ['三头下压', '二头弯举', '锤式弯举']], ['腰', ['硬拉', '深蹲', '杠铃划船', '罗马尼亚硬拉']], ['膝', ['深蹲', '腿举', '保加利亚分腿蹲', '腿弯举']], ['手腕', ['平板卧推', '杠铃肩推', '杠铃划船']]];
 const RULES = [['完成一组', '+10'], ['打破个人纪录', '+30'], ['完成一次训练', '+50'], ['记录饮食 / 身体数据', '+5'], ['蛋白质当天达标', '+20'], ['休息日记录睡眠', '+10'], ['完成 4 周周期', '+200']];
 const e1rm = (w, r) => w * (1 + r / 30);
@@ -241,8 +221,7 @@ class Component extends DCLogic {
       const t = await this.ai([{ role: 'user', content: [{ type: 'text', text: '识别照片里的饭菜，按中国常见份量估算。只输出JSON：{"name":"菜名和份量","protein":克,"kcal":千卡}' }, { type: 'image_url', image_url: { url } }] }]);
       const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); this.addMeal(j.name, Math.round(j.protein), Math.round(j.kcal), '拍照识别 · AI');
     } catch (e) {
-      await new Promise(r => setTimeout(r, 900)); const k = PHOTO_S[this.state.mealId % PHOTO_S.length];
-      this.addMeal(k[0], k[1], k[2], this.aiOk() ? '识图失败 · 示例结果（模型需支持识图）' : '拍照识别 · 示例结果');
+      this.note('没认出来', this.aiOk() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');
     }
     this.setState({ photoBusy: false });
   };
@@ -274,7 +253,7 @@ class Component extends DCLogic {
     return { items, by: (k === 'cam' ? '拍照识别' : '语音识别') + ' · ' + this.aiName() };
   };
   capFallback = (k, payload) => {
-    if (k === 'cam') return { items: PHOTO_R[this.state.mealId % PHOTO_R.length], by: payload && this.aiOk() ? '识图失败 · 示例结果（模型需支持识图）' : '示例结果 · 配置 AI 后识别真实照片' };
+    if (k === 'cam') return { items: [], by: payload && this.aiOk() ? '没认出来，重拍一张或手动输入' : '配置 AI 后才能识别照片' };
     if (!payload || payload === VOICE_SAMPLE) return { items: VOICE_R, by: '本地估算' };
     const r = localEst(payload); return { items: [[payload, '', r.p, r.kcal]], by: '本地估算' };
   };
@@ -346,10 +325,10 @@ class Component extends DCLogic {
     s.sess.forEach(x => x.ex.forEach(([n, v], i) => L.push(csvRow([x.d, x.t + '日', n, v, i ? '' : x.vol]))));
     L.push('', csvRow(['饮食 · 今天']), csvRow(['餐次', '内容', '蛋白质 g', '热量 kcal', '来源'])); s.meals.forEach(m => L.push(csvRow([m.slot, m.text, m.p, m.kcal, m.by])));
     L.push('', csvRow(['身体数据 · 今天']), csvRow(['项目', '数值', '单位'])); Object.entries(BODY_F).forEach(([k, [l, u]]) => L.push(csvRow([l, s.body[k], u]))); L.push(csvRow(['喝水', s.body.water, 'ml']));
-    dl('健身记录-2026-10-12.csv', '\ufeff' + L.join('\r\n'), 'text/csv;charset=utf-8');
+    dl('健身记录-' + Data.todayIso() + '.csv', '\ufeff' + L.join('\r\n'), 'text/csv;charset=utf-8');
     this.setState({ dataMsg: `已导出 ${s.sess.length} 次训练、${s.meals.length} 条饮食。用 Excel 或 WPS 打开。` });
   };
-  exportJson = () => { const s = this.state, o = { v: 1, at: '2026-10-12' }; PERSIST.forEach(k => o[k] = s[k]); o.api = { ...s.api, key: '' }; dl('健身助手备份-2026-10-12.json', JSON.stringify(o), 'application/json'); this.setState({ dataMsg: '备份已下载。备份里不含 API Key，恢复后需要重新填。' }); };
+  exportJson = () => { const s = this.state, o = { v: 1, at: Data.todayIso() }; PERSIST.forEach(k => o[k] = s[k]); o.api = { ...s.api, key: '' }; dl('健身助手备份-' + Data.todayIso() + '.json', JSON.stringify(o), 'application/json'); this.setState({ dataMsg: '备份已下载。备份里不含 API Key，恢复后需要重新填。' }); };
   importJson = ev => {
     const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
     f.text().then(t => { const j = JSON.parse(t); if (!j || !j.plan) throw 0; const d = seed(), patch = {}; PERSIST.forEach(k => { if (k in j) patch[k] = j[k]; }); ['game', 'sched', 'profile', 'api', 'body', 'supp'].forEach(k => { if (patch[k]) patch[k] = { ...d[k], ...patch[k] }; }); if (patch.api) patch.api.key = patch.api.key || this.state.api.key; this.setState({ ...patch, dataMsg: `已从备份恢复 · ${(j.sess || []).length} 次训练、${(j.meals || []).length} 条饮食` }); })
@@ -493,7 +472,7 @@ class Component extends DCLogic {
   tgt(e) {
     const [w, r] = e.last, st = this.stepOf(e);
     const adj = this.state.game.adj;
-    if (this.state.coldN === 0) return { w: Math.max(0, r25((w || 0) * 0.6)), r: e.hi, why: `第一次练，还没有你的记录。先用能标准做 ${e.hi} 下的轻重量试，做完自动记为起点，下次再按你的表现调整。`, first: true };
+    if (this.state.coldN === 0) return { w: w || 0, r: e.hi, why: `第一次练，还没有你的记录。先用能标准做 ${e.hi} 下的轻重量试，做完自动记为起点，下次再按你的表现调整。`, first: true };
     if ((this.state.rej || {})[e.name] && r.length) return { w, r: Math.min(...r), why: `按上次的 ${w ? f1(w) + ' kg' : '自重'} × ${Math.min(...r)} 练，不自动加重。想加时点「恢复建议」` };
     if (adj < 1 && w) return { w: r25(w * adj), r: e.lo, why: `${this.state.game.adjWhy}：上次 ${f1(w)} kg，这次用 ${Math.round(adj * 100)}%，动作做标准就好` };
     if (!r.length) return { w, r: e.lo, why: '新加的动作，先用这个重量试，做完自动记为基准' };
@@ -535,7 +514,7 @@ class Component extends DCLogic {
   wFinish = () => {
     if (this.missReq()) return;
     const s = this.state, ex = this.plan().ex, cnt = s.wSets.reduce((t, r) => t + r.length, 0), vol = Math.round(s.wSets.reduce((t, r) => t + r.reduce((u, x) => u + x.w * x.r, 0), 0));
-    const item = { id: s.sessId, d: '10/12 周一', t: this.plan().day, vol, ex: ex.map((e, i) => [e.name, s.wSets[i].length ? `${s.wSets[i][0].w || '自重'} × ${s.wSets[i].map(x => x.r).join('·')}` : '未做']).filter(x => x[1] !== '未做') };
+    const item = { id: s.sessId, d: Data.todayLabel(), t: this.plan().day, vol, ex: ex.map((e, i) => [e.name, s.wSets[i].length ? `${s.wSets[i][0].w || '自重'} × ${s.wSets[i].map(x => x.r).join('·')}` : '未做']).filter(x => x[1] !== '未做') };
     this.setState({ wFin: true, wRest: null, wAI: '', sess: [item, ...s.sess.filter(x => x.d !== item.d)], sessId: s.sessId + 1 });
     const K = this.kcalOf(); cheer();
     this.award(50, '', { title: '训练完成！', num: `${K.kcal}`, unit: 'kcal 已燃烧', sub: `${cnt} 组 · 容量 ${vol.toLocaleString()} kg · 本周第 1 / ${s.sched.days.length} 练` });
@@ -752,8 +731,9 @@ class Component extends DCLogic {
       dqSame: () => this.setState({ mealSlot: nx }, () => this.addMeal(fav[1], fav[2], fav[3], '照搬昨天' + nx + ' · 一键记')), dqSameT: '照搬昨天' + nx, dqSameSub: fav[1],
       ...this.vCapture(nx)
     });
-    const END = pd(R_END), dOf = t => { const [m, d] = t.split('/').map(Number); return new Date(2026, m - 1, d); }, dd = (a, b) => Math.round((b - a) / 864e5) + 1, W = 354, H = 140, Pd = 16;
+    const END = pd(R_END), dOf = t => Data.parseMD(t), dd = (a, b) => Math.round((b - a) / 864e5) + 1, W = 354, H = 140, Pd = 16;
     const build = (rows, rg, selI, setSel, fmt, dfmt) => {
+      if (!rows || rows.length < 2) return Data.emptyChart();
       const days = { w1: 7, m1: 30, m3: 90 }[rg] || 0, from = days ? new Date(END - (days - 1) * 864e5) : null, R = from ? rows.filter(r => r.d >= from) : rows, use = R.length >= 2 ? R : rows.slice(-2);
       const vs = use.map(r => r.v), mn = Math.min(...vs), mx = Math.max(...vs), sp = (mx - mn) || 1, n = use.length, step = (W - 2 * Pd) / (n - 1);
       const pts = use.map((r, i) => ({ x: Math.round(Pd + i * step), y: Math.round(Pd + 4 + (1 - (r.v - mn) / sp) * (H - 2 * Pd - 10)) }));
@@ -762,7 +742,7 @@ class Component extends DCLogic {
       return { pts: pts.map(p => p.x + ',' + p.y).join(' '), hits: pts.map((p, i) => ({ x: Math.round(p.x - step / 2), w: Math.max(6, Math.round(step)), tap: () => setSel(si === i ? null : i) })),
         dots: pts.map((p, i) => ({ x: p.x, y: p.y, r: si === i ? 5.5 : n > 12 ? (i === n - 1 ? 3.5 : 0) : 3.5, d: lb.includes(i) ? use[i].lbl : '' })), tipOn: !!tip, tip: tip || {}, first: use[0], last: use[n - 1], n, span: dd(use[0].d, use[n - 1].d), info: `${md(use[0].d)} – ${md(use[n - 1].d)} · ${dd(use[0].d, use[n - 1].d)} 天` };
     };
-    const hd = HIST[s.hEx] || HIST['平板卧推'];
+    const hd = HIST[s.hEx] || Object.values(HIST)[0] || [];
     const ec = build(hd.map(([lbl, w, r]) => ({ d: dOf(lbl), lbl, v: w + r * 0.01, w, r })), s.hxRg || 'm3', s.hxSel, i => this.setState({ hxSel: i }), r => `${f1(r.w)} kg × ${r.r}`, (a, b) => a.w > b.w ? `+${f1(a.w - b.w)} kg` : a.w < b.w ? `−${f1(b.w - a.w)} kg` : a.r > b.r ? `+${a.r - b.r} 下` : a.r < b.r ? `−${b.r - a.r} 下` : '持平');
     const bc = build(BW_ALL, s.bwRg || 'm1', s.bwSel, i => this.setState({ bwSel: i }), r => `${f1(r.v)} kg`);
     const rgs = (list, key, def, selKey) => list.map(([k, l]) => ({ l, ...sel((s[key] || def) === k), pick: () => this.setState({ [key]: k, [selKey]: null }) }));
@@ -772,7 +752,7 @@ class Component extends DCLogic {
       hxPts: ec.pts, hxHits: ec.hits, hxDots: ec.dots, hxTipOn: ec.tipOn, hxTip: ec.tip, hxInfo: `${ec.info} · ${ec.n} 次训练 · 点曲线看每次重量`, hxNow: `${f1(ec.last.w)} kg × ${ec.last.r}`, hxGain: `${ec.span} 天 ${dlt(ec.last.w - ec.first.w)} kg`,
       bwPts: bc.pts, bwHits: bc.hits, bwDots: bc.dots, bwTipOn: bc.tipOn, bwTip: bc.tip, bwInfo: `${bc.info} · 早上空腹 · 点曲线看当天体重`, bwNow: `${f1(bc.last.v)} kg`, bwGain: `${bc.span} 天 ${dlt(bc.last.v - bc.first.v)} kg`
     });
-    const parse = t => { const [m, d] = t.split(' ')[0].split('/').map(Number); return new Date(2026, m - 1, d); };
+    const parse = t => Data.parseMD(t);
     const mon = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); };
     const firstW = x => { const m = /([\d.]+)/.exec((x.ex[0] || [])[1] || ''); return m ? +m[1] : 0; };
     const groups = []; s.sess.forEach(x => { const k = mon(parse(x.d)); let g = groups.find(y => y.k === k); if (!g) groups.push(g = { k, items: [] }); g.items.push(x); });
@@ -813,7 +793,7 @@ class Component extends DCLogic {
     });
     const sp = s.phSplit ?? 50;
     {
-      const H = PH_HIST, nH = H.length, ia = Math.min(s.phA ?? 0, nH - 1), ib = Math.min(s.phB ?? nH - 1, nH - 1), pose = 'front', A = H[ia], B = H[ib];
+      const H = PH_HIST.length ? PH_HIST : Data.phFallback(s.body), nH = H.length, ia = Math.min(s.phA ?? 0, nH - 1), ib = Math.min(s.phB ?? nH - 1, nH - 1), pose = 'front', A = H[ia], B = H[ib];
       const sid = (h, p) => `posture-${p}-${h[0].replace('/', '').padStart(4, '0')}`;
       const dl = h => `${h[0].split('/')[0]}月${h[0].split('/')[1]}日`;
       const day = h => `第 ${h[1]} 天`;
@@ -932,7 +912,7 @@ class Component extends DCLogic {
     o.dGroupsHas = (R.dGroups || []).filter(function (g) { return g.meals.length; }); o.dEmpty = !o.dGroupsHas.length;
     o.dEmptyTxt = '今天还没记。拍一张照就行，会自动归到' + nx + '。';
     o.dManual = function () { self.setState({ mealSheet: true, mealSlot: nx, recs: null }); };
-    var parse = function (t) { var q = t.split(' ')[0].split('/').map(Number); return new Date(2026, q[0] - 1, q[1]); };
+    var parse = function (t) { return Data.parseMD(t); };
     var mon = function (d) { var x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return Math.round(x.getTime() / 864e5); };
     var tm = mon(pd(R_END)), twS = s.sess.filter(function (x) { return mon(parse(x.d)) === tm; }), lwS = s.sess.filter(function (x) { return mon(parse(x.d)) === tm - 7; });
     var vol = function (L) { return L.reduce(function (q, x) { return q + (x.vol || 0); }, 0); }, tv1 = vol(twS), lv1 = vol(lwS);
@@ -952,7 +932,7 @@ class Component extends DCLogic {
     const s = this.state, sc = s.screen, T = this.targets();
     const tabsOf = ['home', 'train', 'diet', 'history', 'report', 'me'], TITLES = { onboard: '', home: '今天', train: `${this.plan().day} · 训练中`, diet: '饮食', history: '进步', report: '进步', me: '我的', api: 'AI 服务', chat: '问 AI 教练', meFeat: '功能开关', mePlan: '训练计划', meRemind: '提醒与休息', meData: '数据与账号', meGame: '积分与奖励', pr: '个人纪录', photo: '身体变化', privacy: '', meHealth: '体检报告' };
     const JL = [['onboard', '首次引导'], ['home', '今日首页'], ['train', '训练录入'], ['diet', '饮食录入'], ['history', '历史与进步曲线'], ['report', 'AI 分析报告'], ['me', '个人资料与目标'], ['api', 'AI 服务'], ['pr', '个人纪录'], ['photo', '身体变化'], ['meHealth', '体检报告'], ['privacy', '首次隐私授权'], ['meFeat', '功能开关'], ['chat', 'AI 对话']];
-    const pp = s.pad, F = { ...DEF_FEAT, ...(s.feat || {}) }, cn = s.coldN, cd = cn ? 4 : 1;
+    const pp = s.pad, F = { ...DEF_FEAT, ...(s.feat || {}) }, cn = s.coldN, cd = Data.daysUsed();
     const v = {
       jumps: JL.map(([k, l]) => ({ label: l, go: () => this.go(k, ['train', 'diet', 'api', 'pr', 'photo', 'meFeat', 'chat', 'meHealth'].includes(k) ? ({ api: 'me', meFeat: 'me', meHealth: 'me', pr: 'history' }[k] || 'home') : null), bg: sc === k ? 'color-mix(in srgb, var(--color-accent) 14%, transparent)' : 'transparent', fg: sc === k ? 'var(--color-accent-200)' : 'var(--color-neutral-400)' })),
       resetAll: this.resetAll, navTitle: TITLES[sc], navBack: !!s.back && !tabsOf.includes(sc), navNoBack: !(s.back && !tabsOf.includes(sc)), goBack: this.goBack,
@@ -1062,7 +1042,7 @@ class Component extends DCLogic {
       : g.sim === 4 ? (() => { const P = this.plan(), left = P.ex.reduce((a, e, i) => a + Math.max(0, e.n - (this.state.wSets[i] || []).length), 0); return [`昨天的${P.day}日还差 ${left} 组没做完`, '可以接着把剩下的练完；也可以算作完成，今天按计划练下一天。', [['接着练完', () => { off(); this.go('train', 'home'); }], ['算作完成，练下一天', () => { off(); this.setState(st => ({ dayIdx: (st.dayIdx + 1) % st.plan.length, wSets: Array.from({ length: 12 }, () => []), wEx: 0, wFin: false })); }]]]; })()
       : g.adj < 1 ? [`${g.adjWhy}进行中`, `今天的建议重量是平时的 ${Math.round(g.adj * 100)}%。`, [['恢复正常重量', () => this.setGame({ adj: 1, adjWhy: '' })]]]
       : g.paused ? ['休息周', '本周不算断签，也不会发提醒。结束后第一次训练重量先降 20%。', [['结束休息周', () => this.setGame({ paused: false, adj: 0.8, adjWhy: '休息周后回归' })]]] : null;
-    const sq = 50, bw = s.profile.weight || 65;
+    const sq = Data.bestOf('深蹲'), bw = s.profile.weight || 65;
     return {
       gStreak: `${wkDone}/${wkGoal}`, gStreakUnit: '本周训练', gStreakSub: g.paused ? '休息周 · 本周不计入连续记录' : `连续 ${g.weeks} 周按计划完成 · 最长 ${g.best} 周`,
       gFlame: h('svg', { width: 40, height: 40, viewBox: '0 0 256 256', style: { flex: 'none', color: s.wFin ? 'var(--color-accent)' : 'var(--color-accent-600)', filter: s.wFin ? 'drop-shadow(0 0 12px color-mix(in srgb, var(--color-accent) 55%, transparent))' : 'none', animation: s.wFin ? 'dcFlick 1.6s ease-in-out infinite' : 'none', transition: 'color .4s' } }, h('path', { d: FIRE, fill: 'currentColor' })),
@@ -1078,7 +1058,7 @@ class Component extends DCLogic {
       ...(() => {
         const ch = on => ({ bd: on ? 'var(--color-accent)' : 'var(--color-divider)', bg: on ? 'color-mix(in srgb, var(--color-accent) 14%, transparent)' : 'transparent', fg: on ? 'var(--color-accent-200)' : 'var(--color-neutral-300)' });
         const fri = Math.max(0, WD.indexOf('周五')), rd = g.rDay ?? fri, rt = g.rTime || '20:00', pl = g.pLen ?? 7, pdp = g.pDrop ?? 20;
-        const end = new Date(2026, 9, 14 + pl - 1), endT = `${end.getMonth() + 1}月${end.getDate()}日`;
+        const end = new Date(Date.now() + (pl - 1) * 864e5), endT = `${end.getMonth() + 1}月${end.getDate()}日`;
         const plL = pl % 7 ? `${pl} 天` : `${pl / 7} 周`;
         return {
           remindOn: !!g.remind,
@@ -1121,7 +1101,7 @@ class Component extends DCLogic {
       });
     }
     if (ss) Object.assign(out, {
-      sessDays: ['10/11 周日', '10/8 周四', '10/7 周三', '10/6 周二', '10/3 周六'].map(d => ({ l: d, ...sel(ss.d === d), pick: () => this.setState({ sessSheet: { ...ss, d } }) })),
+      sessDays: Data.recentDays(5).map(d => ({ l: d, ...sel(ss.d === d), pick: () => this.setState({ sessSheet: { ...ss, d } }) })),
       sessTypes: s.plan.map((d, i) => ({ l: d.day, ...sel(ss.t === i), pick: () => this.setState({ sessSheet: { ...ss, t: i } }) })),
       sessPrev: s.plan[ss.t].ex.map(e => e.name).join('、'), sessAdd: this.sessAdd
     });
@@ -1221,7 +1201,7 @@ class Component extends DCLogic {
     };
   }
   vHistory() {
-    const s = this.state, has = !!HIST[s.hEx], data = HIST[s.hEx] || HIST['平板卧推'], W = 354, H = 140, P = 16;
+    const s = this.state, has = !!HIST[s.hEx], data = HIST[s.hEx] || Object.values(HIST)[0] || [['', 0, 0], ['', 0, 0]], W = 354, H = 140, P = 16;
     const line = (vals) => { const mn = Math.min(...vals), mx = Math.max(...vals), sp = (mx - mn) || 1; return vals.map((v, i) => ({ x: Math.round(P + i * (W - 2 * P) / (vals.length - 1)), y: Math.round(P + (1 - (v - mn) / sp) * (H - 2 * P)) })); };
     const pts = line(data.map(d => d[1] + d[2] * 0.01));
     const bpts = line(BW), first = data[0], lastD = data[data.length - 1];
@@ -1234,7 +1214,7 @@ class Component extends DCLogic {
       hxSessList: (s.hxAll || s.hxEdit ? s.sess : s.sess.slice(0, 3)).map(x => { const open = !!s.hxOpen[x.id]; return { d: x.d, t: x.t, m: `${x.ex.length} 个动作${x.vol ? ` · 容量 ${x.vol.toLocaleString()} kg` : ' · 补录'}`, open, chev: open ? 'rotate(90deg)' : 'none', toggle: () => this.sessToggle(x.id), del: () => this.sessDel(x.id), ex: x.ex.map(([n, v], k) => ({ n, v, del: () => this.sessExDel(x.id, k) })) }; }),
       hxMoreOn: !s.hxEdit && s.sess.length > 3, hxMoreTxt: s.hxAll ? '收起' : `展开全部 ${s.sess.length} 次`, hxMore: () => this.setState({ hxAll: !s.hxAll }),
       hxDash: s.rIn ? 0 : 1, hxDotOp: s.rIn ? 1 : 0,
-      hxSessAdd: () => this.setState({ sessSheet: { d: '10/11 周日', t: 0 } }), hxSessCnt: `${s.sess.length} 次`,
+      hxSessAdd: () => this.setState({ sessSheet: { d: Data.recentDays(1)[0], t: 0 } }), hxSessCnt: `${s.sess.length} 次`,
       hxNow: `${f1(lastD[1])} kg × ${lastD[2]}`, hxGain: `6 周 +${f1(lastD[1] - first[1])} kg`,
       hxPts: pts.map(p => p.x + ',' + p.y).join(' '), hxDots: pts.map((p, i) => ({ x: p.x, y: p.y, lb: f1(data[i][1]), ly: p.y - 8, d: data[i][0] })),
       hxW: W, hxH: H, hxView: `0 0 ${W} ${H}`,
@@ -1303,7 +1283,7 @@ class Component extends DCLogic {
       hWater: wv.toLocaleString(), hWaterT: `/ ${wg.toLocaleString()} ml`, hWaterPct: s.rIn ? Math.min(100, Math.round(wv / wg * 100)) : 0, hWaterFg: wv >= wg ? 'var(--color-accent-300)' : 'var(--color-text)',
       hWaterAdd: () => this.addWater(250, wg), hWaterSub: () => this.addWater(-250, wg),
       cyTitle: CYC.cur, cySub: CYC.curSub, cyOpen: () => this.setState({ cySheet: true }),
-      cyWeeks: [0, 1, 2, 3].map(i => ({ bg: i < 3 ? 'var(--color-accent)' : 'linear-gradient(90deg, var(--color-accent-600) 15%, var(--color-neutral-800) 15%)', sh: i < 3 ? '0 0 6px color-mix(in srgb, var(--color-accent) 45%, transparent)' : 'none' })),
+      cyWeeks: [0, 1, 2, 3].map(i => ({ bg: i < Data.CYC.doneWeeks ? 'var(--color-accent)' : 'linear-gradient(90deg, var(--color-accent-600) 15%, var(--color-neutral-800) 15%)', sh: i < Data.CYC.doneWeeks ? '0 0 6px color-mix(in srgb, var(--color-accent) 45%, transparent)' : 'none' })),
       cyOn: !!s.cySheet, cyK: CYC.k, cyH: CYC.h, cyStats: CYC.stats.map(([l, v, d]) => ({ l, v, d })), cyPR: CYC.pr.map(([n, v]) => ({ n, v })), cyAI: CYC.ai,
       cyShare: () => { this.setState({ cySheet: false }); this.note('✓', '分享图已生成 · 长按保存到相册'); },
       hPhotoCmp: () => { this.setState({ wkSheet: false }); this.go('photo', 'home'); }, hxPR: () => this.go('pr', 'history'),
@@ -1341,7 +1321,7 @@ class Component extends DCLogic {
     return {
       hxPRTxt: `${rows.length} 个动作 · 近 30 天破纪录 ${newN} 次`, prHead: `${rows.length} 个动作的最好成绩`, prSub: `近 30 天破纪录 ${newN} 次`,
       prList: rows.map(r => ({ n: r.n, best: r.w ? `${f1(r.w)} kg × ${r.r}` : `自重 × ${r.r}`, rm: r.w ? `估算 1RM ${f1(e1rm(r.w, r.r))} kg` : '自重动作', d: r.d, gain: r.gain > 0 ? `↑${f1(r.gain)} kg` : '', fg: r.today ? 'var(--color-accent)' : 'var(--color-neutral-500)' })),
-      prMiles: [['深蹲', '1× 体重', 50, bw], ['平板卧推', '0.75× 体重', 40, bw * .75], ['硬拉', '1.25× 体重', 60, bw * 1.25]].map(([n, l, v, t]) => ({ l: `${n} · ${l}`, v: `${f1(v)} / ${f1(t)} kg`, pct: s.rIn ? Math.min(100, Math.round(v / t * 100)) : 0 }))
+      prMiles: [['深蹲', '1× 体重', Data.bestOf('深蹲'), bw], ['平板卧推', '0.75× 体重', Data.bestOf('平板卧推'), bw * .75], ['硬拉', '1.25× 体重', Data.bestOf('硬拉'), bw * 1.25]].map(([n, l, v, t]) => ({ l: `${n} · ${l}`, v: `${f1(v)} / ${f1(t)} kg`, pct: s.rIn ? Math.min(100, Math.round(v / t * 100)) : 0 }))
     };
   }
   pickRange = k => this.setState({ rRange: k, report: null, repErr: '' });
@@ -1374,7 +1354,7 @@ class Component extends DCLogic {
       rSheetOn: !!rs, rSheetClose: () => this.setState({ rSheet: null }), rMin: R_START, rMax: R_END,
       rsFrom: rs ? rs.from : '', rsTo: rs ? rs.to : '', rsOnFrom: ev => ev.target.value && this.setState({ rSheet: { ...rs, from: ev.target.value } }), rsOnTo: ev => ev.target.value && this.setState({ rSheet: { ...rs, to: ev.target.value } }),
       rsInfo: rsDays > 0 ? `${md(pd(rs.from))} – ${md(pd(rs.to))} · 共 ${rsDays} 天` : '开始日期要早于结束日期', rsOk: rsDays > 0, rsApply: () => rsDays > 0 && this.setState({ rRange: 'custom', rFrom: rs.from, rTo: rs.to, rSheet: null, report: null, repErr: '' }),
-      rsQuick: [['本月', '2026-10-01', R_END], ['上个月', '2026-09-01', '2026-09-30'], ['最近两周', '2026-09-29', R_END], ['开始至今', R_START, R_END]].map(([l, a, b]) => ({ l, ...chip(rs && rs.from === a && rs.to === b), pick: () => this.setState({ rSheet: { from: a, to: b } }) })),
+      rsQuick: Data.rsQuick().map(([l, a, b]) => ({ l, ...chip(rs && rs.from === a && rs.to === b), pick: () => this.setState({ rSheet: { from: a, to: b } }) })),
       rSrc: s.report ? `${this.aiName()} · 刚刚生成` : live ? (this.aiOk() ? '按今天的记录汇总 · 点下方按钮让 AI 给建议' : '按今天的记录汇总 · 配置 AI 后可给建议') : (s.api.key ? '示例报告 · 点下方按钮用你的数据生成' : '示例报告 · 配置 API 后可用你的数据生成'),
       rSecs: (live && !s.report ? live.secs : rep).filter(([h]) => s.report || !/建议/.test(h)).map(([h, t]) => ({ h, t })),
       advOn: !s.report, advList: ADV.map(([t, why], i) => { const st = (s.adv || {})[i], set = v => this.setState(x => ({ adv: { ...(x.adv || {}), [i]: v } })); return { n: String(i + 1), t, why, open: !st, done: !!st, st: st === 'ok' ? '已采纳 · 下次训练自动生效' : '没采纳 · 计划保持不变', stFg: st === 'ok' ? 'var(--color-accent-300)' : 'var(--color-neutral-400)', ok: () => { set('ok'); this.note('✓', '已写进下次计划'); }, no: () => set('no'), undo: () => set(null) }; }),
@@ -1411,4 +1391,6 @@ class Component extends DCLogic {
   }
 }
 
-module.exports = { Component, DEF_PROPS: {"weightStep":"2.5","restPreset":"大动作 3 分 / 小动作 90 秒"}, AI_FREE, KEY, PERSIST, FEATS, SYS, PROG_SYS, CHAT_SYS };
+// 跨天时刷新「今天」相关的常量（由 app-logic 在日期变化时调用）
+const refreshDates = () => { R_START = Data.rStart(); R_END = Data.rEnd(); TODAY_WD = Data.todayWd(); };
+module.exports = { Component, refreshDates, PLAN, dayCalc, f1, DEF_PROPS: {"weightStep":"2.5","restPreset":"大动作 3 分 / 小动作 90 秒"}, AI_FREE, KEY, PERSIST, FEATS, SYS, PROG_SYS, CHAT_SYS };

@@ -106,6 +106,11 @@ CamView.prototype.vtype = 'cam';
 class Wave extends React.Component {}
 Wave.prototype.vtype = 'wave';
 
+// 图片位（身体照片等）由页面持有；逻辑层通过这里写入
+let slotSetter = null;
+const setSlot = (id, path) => { if (slotSetter) slotSetter(id, path); };
+const onSlot = fn => { slotSetter = fn; };
+
 // 后台配置的每日免费 AI 次数（启动时写入），默认与原型一致
 let aiFreeN = 20;
 const aiFree = () => aiFreeN;
@@ -119,5 +124,5 @@ const document = {
 
 module.exports = {
   React, DCLogic, localStorage, navigator, window, document, FileReader, requestAnimationFrame, cancelAnimationFrame,
-  cheer, download, wrapFile, persistImage, flushStorage, prefs, CamView, Wave, aiFree, setAiFree
+  cheer, download, wrapFile, persistImage, flushStorage, prefs, CamView, Wave, aiFree, setAiFree, setSlot, onSlot
 };

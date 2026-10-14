@@ -16,6 +16,9 @@
     <dependency><groupId>com.fit</groupId><artifactId>fit-ai</artifactId></dependency>
     <dependency><groupId>com.fit</groupId><artifactId>fit-sync</artifactId></dependency>
     <dependency><groupId>com.fit</groupId><artifactId>fit-notice</artifactId></dependency>
+    <dependency><groupId>com.fit</groupId><artifactId>fit-training</artifactId></dependency>
+    <dependency><groupId>com.fit</groupId><artifactId>fit-nutrition</artifactId></dependency>
+    <dependency><groupId>com.fit</groupId><artifactId>fit-body</artifactId></dependency>
     <dependency><groupId>com.fit</groupId><artifactId>fit-admin</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
     <dependency><groupId>io.micrometer</groupId><artifactId>micrometer-registry-prometheus</artifactId></dependency>

@@ -1,10 +1,30 @@
 // 设计稿逻辑（logic.js，自动生成）之上的「真机」适配：
 // 只替换原型里模拟的部分——登录、隐私授权、AI 调用、相机、网络状态、协议页、注销、云端同步。
 // 界面与交互流程保持原型不变。
-const { Component, DEF_PROPS, SYS, PROG_SYS, CHAT_SYS, FEATS, PERSIST } = require('./logic.js');
+const Data = require('./data.js');
 const Shim = require('../runtime/shims.js');
 const account = require('../services/account');
+const records = require('../services/records');
 const { config } = require('../services/config');
+
+// 启动时先用本机缓存的记录算好派生数据（离线也能看到自己的历史），登录后再以服务端为准刷新
+const REC_CACHE = 'fit-records';
+try { const c = wx.getStorageSync(REC_CACHE); if (c && c.workouts) Data.setAll(c); } catch (e) {}
+let cacheT = null;
+const cacheRecords = () => { clearTimeout(cacheT); cacheT = setTimeout(() => { try { wx.setStorageSync(REC_CACHE, { workouts: Data.workouts, meals: Data.meals, body: Data.body }); } catch (e) {} }, 500); };
+
+// 本机标识：生成记录的客户端 ID（服务端按它去重）
+const DEV = (() => {
+  let d = '';
+  try { d = wx.getStorageSync('fit-dev'); } catch (e) {}
+  if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { wx.setStorageSync('fit-dev', d); } catch (e) {} }
+  return d;
+})();
+
+const { Component, DEF_PROPS, SYS, PROG_SYS, CHAT_SYS, FEATS, PERSIST, refreshDates, dayCalc } = require('./logic.js');
+// 云端快照只同步偏好设置（计划、目标、功能开关等）；训练、饮食、身体记录走正式接口
+const RECORD_KEYS = ['sess', 'meals', 'mealId', 'body', 'supp', 'qc', 'wSets', 'wFin', 'wEx', 'wAI', 'day', 'bodyBase', 'report'];
+const BODY_FIELDS = ['weight', 'bf', 'steps', 'sleep', 'cardio', 'waist', 'chest', 'arm', 'neck', 'hip'];
 
 // 客户端发来的 system 提示词只用于识别场景；真正的系统提示词由服务端按场景拼接（后台可改，防篡改）
 const KNOWN_SYS = [
@@ -44,6 +64,9 @@ class AppLogic extends Component {
     let agreed = 0;
     try { agreed = Number(wx.getStorageSync(POLICY_KEY)) || 0; } catch (e) {}
     if (this.state.privacy && agreed < config.policyVersion) Object.assign(this.state, { privacy: false, screen: 'privacy', back: null });
+    // 跨天：前一天的训练、饮食、状态清空，开始新的一天；再按真实记录刷新派生数据
+    if (this.state.day !== Data.todayIso()) Object.assign(this.state, this.rollover(this.state));
+    Object.assign(this.state, this.derived(this.state));
     // 自带 Key 也只能用 DeepSeek：旧数据里的地址、模型统一纠正
     const a = this.state.api || {};
     if (!DS_MODELS.includes(a.model) || !/^https:\/\/api\.deepseek\.com\/?$/.test(a.url || '')) this.state.api = Object.assign({}, a, { url: DS_URL, model: DS_MODELS.includes(a.model) ? a.model : 'deepseek-flash' });
@@ -52,19 +75,174 @@ class AppLogic extends Component {
   componentDidMount() {
     super.componentDidMount();
     wx.getNetworkType({ success: r => this.setState({ offline: r.networkType === 'none' }) });
-    this._net = r => this.setState({ offline: !r.isConnected });
+    this._net = r => { this.setState({ offline: !r.isConnected }); if (r.isConnected) records.flush(); };
     wx.onNetworkStatusChange(this._net);
     if (this.state.privacy) this.afterConsent(false);
+    this._dayT = setInterval(() => this.checkDay(), 60000);
+  }
+
+  // ── 跨天
+  checkDay() {
+    if (this.state.day === Data.todayIso()) return;
+    refreshDates();
+    Data.rebuild();
+    this._snap = null;
+    this.setState(st => Object.assign(this.rollover(st), this.derived(st)));
+  }
+  rollover(st) {
+    const t = Data.todayIso(), y = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+    // 体重、围度、体脂沿用上一次（界面上显示，「同昨天」可直接确认），但只有今天确认或改过才算今天的记录
+    const carry = {};
+    ['weight', 'bf', 'waist', 'chest', 'arm'].forEach(k => { carry[k] = st.body ? st.body[k] : null; });
+    const ck = st.ck || { done: false, streak: 0 };
+    return {
+      day: t, wSets: Array.from({ length: 12 }, () => []), wFin: false, wEx: 0, wW: null, wR: null, wRest: null, wAI: '', wu: {}, wuSkip: {}, nxDec: {}, feelAsk: false,
+      meals: [], qc: {}, recs: null, report: null, undo: null, ckLater: false,
+      body: Object.assign({ water: 0, steps: null, sleep: null, cardio: null }, carry), bodyBase: carry,
+      supp: { whey: false, creatine: false },
+      ck: { done: false, streak: ck.done && st.day === y ? ck.streak : 0 },
+      game: Object.assign({}, st.game, { prot: false, pain: [], painLvl: 0 }),
+      dayIdx: dayCalc(st.sched.days, st.plan.length).idx
+    };
+  }
+
+  /** 由真实记录推出来的状态：训练历史、计划里的「上次」、新用户阶段、连续完成周数 */
+  derived(st) {
+    const n = Data.workouts.length, keys = Object.keys(Data.HIST), ws = Data.weekStreak();
+    Data.schedCount = (st.sched && st.sched.days.length) || 3;
+    const tracked = st.hxTracked && st.hxTracked.length ? st.hxTracked : keys;
+    return {
+      sess: Data.sessList(),
+      plan: st.plan.map(d => Object.assign({}, d, { ex: d.ex.map(e => Object.assign({}, e, { last: Data.lastOf(e) })) })),
+      coldN: n < 3 ? n : null,
+      hxTracked: tracked,
+      hEx: tracked.includes(st.hEx) ? st.hEx : tracked[0] || st.hEx,
+      game: Object.assign({}, st.game, { weeks: ws.weeks, best: ws.best })
+    };
+  }
+
+  // ── 记录同步：比较前后状态，把变化写进同步队列（练完、补录、删训练、记 / 删饮食、身体数据）
+  syncRecords() {
+    const s = this.state, p = this._snap;
+    this._snap = { wFin: s.wFin, sess: s.sess, meals: s.meals };
+    this.syncBody();
+    if (!p || !s.privacy) return;
+    let changed = false;
+    if (s.wFin && !p.wFin) {
+      const w = this.workoutToday();
+      if (w.exercises.length) { Data.upsertWorkout(w); records.saveWorkout(w); changed = true; }
+    } else if (s.sess !== p.sess) {
+      const cur = new Map(s.sess.map(x => [String(x.id), x]));
+      Data.workouts.slice().forEach(w => {
+        const x = cur.get(w.clientId);
+        if (!x) { Data.removeWorkout(w.clientId); records.deleteWorkout(w.clientId); changed = true; return; }
+        const keep = new Set(x.ex.map(e => e[0])), done = w.exercises.filter(e => e.sets.length);
+        if (x.ex.length < done.length) {
+          const nw = Object.assign({}, w, { exercises: done.filter(e => keep.has(e.name)) });
+          if (nw.exercises.length) { Data.upsertWorkout(nw); records.saveWorkout(nw); } else { Data.removeWorkout(w.clientId); records.deleteWorkout(w.clientId); }
+          changed = true;
+        }
+      });
+      s.sess.forEach(x => {
+        if (Data.workoutByCid(String(x.id))) return;
+        const w = this.workoutFromSess(x); // 补录
+        if (w) { Data.upsertWorkout(w); records.saveWorkout(w); changed = true; }
+      });
+    }
+    if (s.meals !== p.meals) {
+      const before = new Map(p.meals.map(m => [String(m.id), m])), now = new Set(s.meals.map(m => String(m.id)));
+      p.meals.forEach(m => { if (!now.has(String(m.id))) { const cid = this.mealCid(m); Data.removeMeal(cid); records.deleteMeal(cid); } });
+      s.meals.forEach(m => {
+        const o = before.get(String(m.id));
+        if (m.p == null || (o && o.p === m.p && o.kcal === m.kcal && o.text === m.text)) return;
+        const dto = { clientId: this.mealCid(m), date: s.day, slot: m.slot, text: String(m.text).slice(0, 200), protein: clampInt(m.p, 0, 500), kcal: clampInt(m.kcal, 0, 10000), source: String(m.by || '').slice(0, 64) };
+        Data.upsertMeal(dto);
+        records.saveMeal(dto);
+      });
+    }
+    cacheRecords();
+    if (changed) this.setState(st => this.derived(st));
+  }
+  mealCid(m) { return typeof m.id === 'string' ? m.id : `${DEV}-m${m.id}`; }
+  workoutToday() {
+    const s = this.state, P = this.plan(), K = this.kcalOf();
+    return {
+      clientId: `${DEV}-${s.day}-p${s.dayIdx}`, date: s.day, dayName: P.day, planIndex: s.dayIdx, kcal: clampInt(K.kcal, 0, 5000), durationMin: clampInt(K.min, 0, 600),
+      exercises: P.ex.map((e, i) => ({ name: e.name, lo: e.lo, hi: e.hi, big: !!e.big, sets: (s.wSets[i] || []).map(x => ({ w: x.w, r: x.r, f: x.f || '' })) })).filter(e => e.sets.length)
+    };
+  }
+  /** 补录：原型里补录的每个动作是「重量 × 次数·次数」的文字，按计划还原成每一组 */
+  workoutFromSess(x) {
+    const d = Data.parseMD(x.d), pi = Math.max(0, this.state.plan.findIndex(p => p.day === x.t)), P = this.state.plan[pi];
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const exercises = x.ex.map(([name, v]) => {
+      const e = P.ex.find(y => y.name === name) || { lo: 8, hi: 12, big: false }, m = /^([\d.]+|自重)\s*×\s*([\d·]+)$/.exec(String(v).trim());
+      if (!m) return null;
+      const w = m[1] === '自重' ? 0 : parseFloat(m[1]);
+      return { name, lo: e.lo, hi: e.hi, big: !!e.big, sets: m[2].split('·').filter(Boolean).map(r => ({ w, r: parseInt(r, 10), f: '' })) };
+    }).filter(Boolean);
+    return exercises.length ? { clientId: `${DEV}-s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, date: iso, dayName: x.t, planIndex: pi, kcal: 0, durationMin: 0, exercises } : null;
+  }
+  /** 当天身体数据：只提交今天确认或改过的项（沿用的上次数值不算今天的测量）；越界的数值不提交 */
+  syncBody() {
+    const s = this.state;
+    if (!s.privacy || !s.body) return;
+    const base = s.bodyBase || {}, q = s.qc || {}, lim = (account.cachedBoot() || wx.getStorageSync('fit-boot') || {}).limits || {};
+    const dto = { date: s.day, water: s.body.water || null, energy: q.energy != null ? q.energy : null, supp: s.supp || null, pain: (s.game.pain || []).length ? s.game.pain : null, painLevel: (s.game.pain || []).length ? s.game.painLvl || 0 : null };
+    BODY_FIELDS.forEach(k => {
+      let v = s.body[k];
+      if (v == null || (v === base[k] && !(k === 'weight' && q.weight))) v = null;
+      const r = lim['body.' + k];
+      if (v != null && r && ((r.min != null && v < r.min) || (r.max != null && v > r.max))) v = null;
+      dto[k] = v;
+    });
+    const key = JSON.stringify(dto), empty = BODY_FIELDS.every(k => dto[k] == null) && !dto.water && dto.energy == null && !dto.pain && !(dto.supp && Object.values(dto.supp).some(Boolean));
+    if (key === this._bodyKey) return;
+    this._bodyKey = key;
+    if (empty && !Data.body.some(b => b.date === s.day)) return;
+    clearTimeout(this._bodyT);
+    this._bodyT = setTimeout(() => { Data.upsertBody(dto); records.saveBody(dto); cacheRecords(); }, 1500);
+  }
+
+  /** 登录后：先把本机没发出去的发完，再以服务端记录为准刷新 */
+  async loadRecords() {
+    try {
+      const r = await records.loadAll();
+      Data.setAll(r);
+      cacheRecords();
+      const t = Data.todayIso(), today = r.meals.filter(m => m.date === t), b = r.body.find(x => x.date === t);
+      this._snap = null;
+      this.setState(st => {
+        const known = new Set(today.map(m => m.clientId));
+        const local = st.meals.filter(m => !known.has(this.mealCid(m)));
+        const patch = Object.assign(this.derived(st), {
+          meals: [...today.map(m => ({ id: m.clientId, slot: m.slot, text: m.text, p: m.protein, kcal: m.kcal, by: m.source || '' })), ...local]
+        });
+        if (b) {
+          const body = Object.assign({}, st.body);
+          BODY_FIELDS.forEach(k => { if (b[k] != null) body[k] = Number(b[k]); });
+          if (b.water != null) body.water = b.water;
+          patch.body = body;
+          if (b.supp) patch.supp = Object.assign({}, st.supp, b.supp);
+          if (b.energy != null) patch.qc = Object.assign({}, st.qc, { energy: b.energy });
+        }
+        return patch;
+      });
+    } catch (e) {
+      console.warn('记录拉取失败，先用本机缓存', e);
+    }
   }
 
   componentWillUnmount() {
     super.componentWillUnmount();
     if (this._net) wx.offNetworkStatusChange(this._net);
+    clearInterval(this._dayT);
     clearTimeout(this._syncT);
   }
 
   componentDidUpdate() {
     super.componentDidUpdate();
+    this.syncRecords();
     // 已登录：变更后 20 秒合并推送一次云端快照
     if (this.state.user && this.state.user.logged && !this.state.offline) {
       clearTimeout(this._syncT);
@@ -86,6 +264,7 @@ class AppLogic extends Component {
       // 后台远程关闭的功能：直接关掉，且用户不能在「功能开关」里再打开
       const off = Object.keys(b.features || {}).filter(k => b.features[k] === false);
       this.setState(st => ({ remoteFeat: b.features || {}, feat: Object.assign({}, st.feat, Object.fromEntries(off.map(k => [k, false]))) }));
+      await this.loadRecords();
     } catch (e) {
       console.warn('启动配置获取失败，先用本地默认', e);
     }
@@ -161,6 +340,27 @@ class AppLogic extends Component {
     });
   };
 
+  // ── 语音记餐：小程序里没有浏览器语音识别，暂时改为打字（原型的演示模式会自动填示例文字，不能用于真实记录）
+  vcOpen = nx => {
+    this.capKill();
+    this.setState({ mealSlot: nx, mealSheet: true, recs: null });
+    this.note('语音输入暂未开放', '先打字记录');
+  };
+
+  // ── 拍本周身体照片：存在本机（不上传），按今天的日期放进对比列表
+  phShoot = () => {
+    wx.chooseMedia({
+      count: 1, mediaType: ['image'], sourceType: ['camera', 'album'], sizeType: ['compressed'],
+      success: r => {
+        // 与设计稿的图片位编号一致：posture-front-{「M/D」去掉斜杠补足 4 位}
+        const d = new Date(), id = `posture-front-${`${d.getMonth() + 1}/${d.getDate()}`.replace('/', '').padStart(4, '0')}`;
+        Shim.setSlot(id, Shim.persistImage(r.tempFiles[0].tempFilePath));
+        this.setState(st => ({ supp: Object.assign({}, st.supp, { photo: true }) }));
+        this.note('已保存', '照片只存在这台手机里');
+      }
+    });
+  };
+
   // ── 体检报告：原型里是示例解析结果。真实解析（单独授权 + 服务端解析）上线前不展示假数据
   hlLoad = () => { this.note('体检报告', '解析功能即将开放'); };
 
@@ -168,22 +368,20 @@ class AppLogic extends Component {
   async pushCloud() {
     try {
       const keep = {};
-      PERSIST.forEach(k => { keep[k] = this.state[k]; });
+      PERSIST.filter(k => !RECORD_KEYS.includes(k)).forEach(k => { keep[k] = this.state[k]; });
       keep.api = Object.assign({}, keep.api, { key: '' });
       await account.pushSnapshot(1, JSON.stringify(keep));
     } catch (e) { console.warn('云端同步失败，下次再试', e); }
   }
+  /** 换手机 / 重装：本机还没完成引导时，自动恢复云端保存的偏好（计划、目标、功能开关…） */
   async pullCloud() {
     const snap = await account.pullSnapshot();
-    if (!snap || !snap.data) return false;
+    if (!snap || !snap.data || this.state.onboarded) return false;
     const j = JSON.parse(snap.data);
-    return new Promise(resolve => wx.showModal({
-      title: '发现云端记录', content: `云端有 ${(j.sess || []).length} 次训练记录，要恢复到这台手机吗？本机现有记录会被替换。`,
-      confirmText: '恢复', cancelText: '保留本机',
-      success: r => {
-        if (r.confirm) { j.api = Object.assign({}, j.api, { key: this.state.api.key }); this.setState(Object.assign({}, j, { screen: 'me', back: null })); resolve(true); } else resolve(false);
-      }
-    }));
+    RECORD_KEYS.forEach(k => delete j[k]);
+    j.api = Object.assign({}, j.api, { key: this.state.api.key });
+    this.setState(st => Object.assign({}, j, this.derived(Object.assign({}, st, j)), { screen: 'me', back: null }));
+    return true;
   }
 
   openDoc(kind) {
@@ -214,6 +412,9 @@ class AppLogic extends Component {
       return r;
     });
     if (s.cam) R.resRetry = () => this.camOpen(s.mealSlot);
+    // 「照搬昨天 / 常吃」：没有历史记录时不显示空条目
+    R.dFav = (R.dFav || []).filter(x => x.t);
+    if (!R.dqSameSub) R.dqSame = () => this.note('还没有可以照搬的记录', '先拍照或手动记一次');
     R.uLogin = () => {
       if (s.loginBusy) return;
       this.setState({ loginBusy: true });
@@ -233,4 +434,6 @@ class AppLogic extends Component {
   }
 }
 
-module.exports = { AppLogic };
+const clampInt = (v, a, b) => Math.max(a, Math.min(b, Math.round(Number(v) || 0)));
+
+module.exports = { AppLogic, DEV };
