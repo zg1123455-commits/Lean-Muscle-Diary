@@ -1,1 +1,1 @@
-<canvas type="2d" id="c" class="c" style="width:{{size}}px;height:{{size}}px"/>
+<image src="{{src}}" style="display:block;width:{{size}}px;height:{{size}}px"/>

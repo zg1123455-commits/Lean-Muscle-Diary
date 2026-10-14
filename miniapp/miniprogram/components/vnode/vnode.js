@@ -6,6 +6,8 @@ const BARS = Array.from({ length: N }, (_, i) => {
 });
 
 Component({
+  // 不生成 <vnode> 外壳节点：设计稿里 width:100% 等布局是相对真实父元素的，多一层外壳会把按钮挤成窄条
+  options: { virtualHost: true },
   properties: { n: { type: Object, value: null } },
   data: { bars: BARS },
   methods: {
