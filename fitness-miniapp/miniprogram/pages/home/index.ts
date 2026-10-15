@@ -100,9 +100,11 @@ Page({
     pad: { show: false, key: '', label: '', unit: '', value: null as number | null, decimal: true },
     checkin: false, pain: false, weeklySheet: false, bodyFat: false, rings: [], rows: [], week: []
   } as Record<string, any>,
-  ui: { statusOpen: false, waterOpen: false } as HomeUi,
+  /** 页面内状态（在 onLoad 里初始化） */
+  ui: null as any,
 
   onLoad() {
+    this.ui = { statusOpen: false, waterOpen: false };
     const s = getState();
     // 还没同意隐私 / 没做完引导：先去对应页面
     if (!s.privacy) { wx.reLaunch({ url: '/pages/privacy/index' }); return; }

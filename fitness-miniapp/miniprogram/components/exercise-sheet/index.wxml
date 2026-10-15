@@ -1,0 +1,42 @@
+<view wx:if="{{show}}" class="sheet-wrap">
+  <view class="sheet-mask" bindtap="onClose"></view>
+  <view class="sheet">
+    <view class="head">
+      <text class="sheet-title">{{v.title}}</text>
+      <view wx:if="{{v.editOn}}" class="moves">
+        <view class="move" data-d="-1" bindtap="onMove">前移</view>
+        <view class="move" data-d="1" bindtap="onMove">后移</view>
+      </view>
+    </view>
+    <input class="name" value="{{form.name}}" bindinput="onName" placeholder="动作名称，例如 哑铃卧推" placeholder-class="ph"/>
+    <view wx:if="{{v.lib.length}}" class="lib">
+      <view wx:for="{{v.lib}}" wx:key="n" class="lib-item" style="border-color:{{item.bd}};color:{{item.fg}}" data-n="{{item.n}}" bindtap="onLib">{{item.n}}</view>
+    </view>
+    <view class="group">
+      <text class="group-h">每组次数</text>
+      <view class="grid3">
+        <view wx:for="{{v.ranges}}" wx:key="i" class="opt" style="border-color:{{item.bd}};color:{{item.fg}}" data-i="{{item.i}}" bindtap="onRange">
+          <text class="opt-l">{{item.l}}</text><text class="opt-sub">{{item.sub}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="group">
+      <text class="group-h">类型</text>
+      <view class="grid2">
+        <view wx:for="{{v.reqs}}" wx:key="l" class="opt" style="border-color:{{item.bd}};color:{{item.fg}}" data-val="{{item.val}}" bindtap="onReq">
+          <text class="opt-l">{{item.l}}</text><text class="opt-sub">{{item.sub}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="sets">
+      <text class="sets-l">组数</text>
+      <view class="step" bindtap="onMinus">−</view>
+      <text class="sets-n">{{form.n}}</text>
+      <view class="step" bindtap="onPlus">+</view>
+    </view>
+    <view class="btns">
+      <view wx:if="{{v.editOn}}" class="remove" bindtap="onRemove">移除</view>
+      <view class="btn-primary save" bindtap="onSave" hover-class="press" hover-stay-time="100">{{v.saveText}}</view>
+    </view>
+  </view>
+</view>

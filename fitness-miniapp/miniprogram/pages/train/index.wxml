@@ -1,1 +1,198 @@
-<view class="page"><nav-bar title="train" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="{{navTitle}}"/>
+  <!-- 顶部：第几个动作、进度、动作列表 -->
+  <view class="top">
+    <view class="pos" bindtap="onToggleList"><text>{{pos}}</text><view class="pos-chev" style="transform:{{posChev}}"><svg-icon name="caretDown" color="#e4e7f5" size="12"/></view></view>
+    <view class="prog"><view class="prog-fill" style="width:{{progPct}}%"></view></view>
+    <view wx:if="{{listOpen}}" class="dropdown">
+      <view wx:for="{{tabs}}" wx:key="i" class="dd-item" style="color:{{item.fg}}" data-i="{{item.i}}" bindtap="onPickExercise">
+        <text class="dd-name">{{item.name}}</text><text class="dd-cnt" style="color:{{item.cntFg}}">{{item.cnt}}</text>
+      </view>
+      <view class="dd-switch" bindtap="onSwitchView">{{switchText}}</view>
+    </view>
+  </view>
+
+  <block wx:if="{{!fin}}">
+    <view class="page-body main">
+      <!-- 单个动作 -->
+      <block wx:if="{{focus}}">
+        <view class="ex-box">
+          <view class="ex-head">
+            <text class="ex-name">{{name}}</text>
+            <view class="more" style="background:{{menuBg}}" bindtap="onToggleMenu" hover-class="press-light" hover-stay-time="100"><svg-icon name="dots" color="#e4e7f5" size="20"/></view>
+          </view>
+          <view class="chips">
+            <block wx:for="{{chips}}" wx:key="i">
+              <view wx:if="{{item.done}}" class="chip-done" data-i="{{item.i}}" bindtap="onDeleteSet" hover-class="chip-done-press" hover-stay-time="100"><text>{{item.l}}</text><view class="chip-x"><svg-icon name="close" color="#d0fd95" size="10"/></view></view>
+              <view wx:else class="chip-todo" style="border-style:{{item.bs}};border-color:{{item.bd}};color:{{item.fg}}">{{item.l}}</view>
+            </block>
+          </view>
+          <view wx:if="{{menuOpen}}" class="menu" bindtap="onToggleMenu">
+            <view wx:for="{{menu}}" wx:key="k" class="menu-item" data-k="{{item.k}}" catchtap="onMenu" hover-class="menu-press" hover-stay-time="100"><text class="menu-l">{{item.l}}</text><text class="menu-sub">{{item.sub}}</text></view>
+          </view>
+          <view wx:if="{{tipOpen}}" class="tip">
+            <view class="tip-head"><text class="tip-t">动作要点</text><view class="tip-close" bindtap="onCloseTip">收起</view></view>
+            <view class="tip-img">
+              <image wx:if="{{tipImage}}" class="tip-pic" src="{{tipImage}}" mode="aspectFill"/>
+              <view wx:else class="tip-empty"><image class="tip-ic" src="/assets/slot.svg"/><text class="tip-cap">动作示意图由后台配置</text></view>
+            </view>
+            <view wx:for="{{tips}}" wx:key="n" class="tip-row"><text class="tip-n">{{item.n}}</text><text>{{item.t}}</text></view>
+          </view>
+        </view>
+
+        <!-- 热身 -->
+        <view wx:if="{{wuPending}}" class="wu">
+          <view class="wu-head"><text class="wu-h">{{wuHead}}</text><view class="wu-skip" bindtap="onSkipWarmup" hover-class="wu-skip-press" hover-stay-time="100">跳过热身</view></view>
+          <text class="wu-now">{{wuNow}}</text>
+          <view class="wu-bars"><view wx:for="{{wuBars}}" wx:key="i" class="wu-bar" style="background:{{item.bar}}"></view></view>
+        </view>
+
+        <!-- 重量、次数 -->
+        <view wx:if="{{notPaused}}" class="inputs">
+          <view class="stepper">
+            <view class="step" data-f="w" data-d="-1" bindtap="onAdjust" hover-class="step-press" hover-stay-time="100"><svg-icon name="minus" color="{{iconText}}" size="20"/></view>
+            <view class="val" bindtap="onPadWeight"><text class="val-n">{{w}}</text><text class="val-u">kg</text><text wx:if="{{upOn}}" class="val-up">{{up}}</text></view>
+            <view class="step" data-f="w" data-d="1" bindtap="onAdjust" hover-class="step-press" hover-stay-time="100"><svg-icon name="plus" color="{{iconText}}" size="20"/></view>
+          </view>
+          <view class="stepper">
+            <view class="step" data-f="r" data-d="-1" bindtap="onAdjust" hover-class="step-press" hover-stay-time="100"><svg-icon name="minus" color="{{iconText}}" size="20"/></view>
+            <view class="val" bindtap="onPadReps"><text class="val-n">{{r}}</text><text class="val-u">次</text><text class="val-rng">{{range}}</text></view>
+            <view class="step" data-f="r" data-d="1" bindtap="onAdjust" hover-class="step-press" hover-stay-time="100"><svg-icon name="plus" color="{{iconText}}" size="20"/></view>
+          </view>
+          <view class="hint" bindtap="onToggleWhy" hover-class="hint-press" hover-stay-time="100"><text class="hint-t">{{hint}}</text><text class="hint-why">{{whyText}}</text></view>
+          <view wx:if="{{progOn}}" class="prog-box">
+            <view class="prog-head">
+              <svg-icon name="sparkle" color="{{iconAccent}}" size="14"/>
+              <text class="prog-by">{{progBy}}</text>
+              <view class="prog-ask" bindtap="onAskProg" hover-class="entry-press" hover-stay-time="100">{{progAskText}}</view>
+              <view class="prog-fold" bindtap="onToggleWhy">收起</view>
+            </view>
+            <text class="prog-why">{{progWhy}}</text>
+            <view class="prog-opts">
+              <view wx:for="{{progOpts}}" wx:key="k" class="prog-opt" style="border-color:{{item.bd}};background:{{item.bg}}" data-k="{{item.k}}" bindtap="onPickProg" hover-class="press-scale" hover-stay-time="100">
+                <view class="prog-dot" style="border-color:{{item.bd}};background:{{item.dot}}"></view>
+                <view class="prog-txt"><text class="prog-l" style="color:{{item.fg}}">{{item.l}}</text><text class="prog-sub">{{item.sub}}</text></view>
+                <text class="prog-tag">{{item.tag}}</text>
+              </view>
+            </view>
+            <view class="prog-ignore" bindtap="onIgnoreProg" hover-class="wu-skip-press" hover-stay-time="100">忽略建议，按上次练</view>
+          </view>
+          <view wx:if="{{progOff}}" class="why-box">
+            <view class="why-txt"><text class="why-k">{{whyKicker}}</text><text class="why-t">{{why}}</text></view>
+            <view wx:if="{{rejOn}}" class="why-rej" bindtap="onToggleReject">{{rejText}}</view>
+          </view>
+          <view wx:if="{{failOn}}" class="fail">
+            <text class="fail-t">做到力竭前，先确认有保护</text>
+            <text class="fail-d">卧推用安全杠或请人保护；深蹲在架子里把保护杠调到最低点下方；戴好护腕、腰带。没有保护，请停在还剩 1–2 下。</text>
+          </view>
+          <view wx:if="{{rirOn}}" class="rir"><text class="rir-t">每组留 1–2 下余力，别做到力竭</text><view class="rir-ok" bindtap="onRirOk">知道了</view></view>
+        </view>
+      </block>
+
+      <!-- 列表 -->
+      <view wx:else class="list">
+        <block wx:for="{{list}}" wx:for-item="x" wx:key="i">
+          <view wx:if="{{!x.open}}" class="li-shut" data-i="{{x.i}}" bindtap="onPickExercise" hover-class="press-light" hover-stay-time="100">
+            <text class="li-mark" style="color:{{x.markFg}}">{{x.mark}}</text>
+            <view class="li-name-box"><text class="li-name" style="color:{{x.nameFg}}">{{x.name}}</text><text class="req" style="border-color:{{x.reqBd}};background:{{x.reqBg}};color:{{x.reqFg}}">{{x.req}}</text></view>
+            <text class="li-brief">{{x.brief}}</text>
+          </view>
+          <view wx:else class="li-open" style="box-shadow:inset 0 0 0 1px {{x.bd}}">
+            <view class="li-head" data-i="{{x.i}}" bindtap="onPickExercise">
+              <view class="li-head-txt">
+                <view class="li-title-row"><text class="li-title">{{x.name}}</text><text class="req" style="border-color:{{x.reqBd}};background:{{x.reqBg}};color:{{x.reqFg}}">{{x.req}}</text></view>
+                <text class="li-sub">{{x.sub}}</text>
+              </view>
+              <text class="li-cnt">{{x.cnt}}</text>
+            </view>
+            <view class="grid grid-head"><text>组</text><text>上次</text><text>本次</text><text></text></view>
+            <view wx:for="{{x.rows}}" wx:for-item="r" wx:key="no" class="grid grid-row" style="background:{{r.bg}}">
+              <text class="g-no">{{r.no}}</text><text class="g-prev">{{r.prev}}</text><text class="g-v" style="color:{{r.fg}}">{{r.v}}</text>
+              <view class="g-mark" style="border-color:{{r.mbd}};background:{{r.mbg}}">{{r.mark}}</view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 底部操作区 -->
+    <view class="bottom">
+      <view wx:if="{{undoOn}}" class="undo"><text class="undo-t">{{undoText}}</text><view class="undo-btn" bindtap="onUndo" hover-class="undo-press" hover-stay-time="100">撤销</view></view>
+      <view wx:if="{{restOn}}" class="rest">
+        <text class="rest-l">组间休息</text>
+        <text class="rest-v" style="color:{{restFg}}">{{restText}}</text>
+        <view class="rest-bar"><view class="rest-fill" style="width:{{restPct}}%"></view></view>
+        <view class="rest-add" bindtap="onRestAdd">+30 秒</view>
+        <view class="rest-skip" bindtap="onRestSkip" hover-class="undo-press" hover-stay-time="100">跳过</view>
+      </view>
+      <text wx:if="{{paused}}" class="pause">{{pauseText}}</text>
+      <view wx:if="{{notPaused && feelAsk}}" class="feel">
+        <text class="feel-q">刚才这组？</text>
+        <view wx:for="{{feels}}" wx:key="i" class="feel-chip" data-i="{{item.i}}" bindtap="onFeel" hover-class="entry-press" hover-stay-time="100">{{item.l}}</view>
+        <view class="feel-skip" bindtap="onFeelSkip">跳过</view>
+      </view>
+      <view class="actions">
+        <view wx:if="{{extra}}" class="btn-extra" bindtap="onExtraSet" hover-class="press-light" hover-stay-time="100">再加一组</view>
+        <view class="btn-primary btn-main" bindtap="onPrimary" hover-class="press press-scale" hover-stay-time="100">{{primary}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 练完 -->
+  <block wx:else>
+    <view class="page-body fin">
+      <view class="fin-head">
+        <text class="fin-k">训练完成 · 已保存</text>
+        <text class="fin-t">下次这样练</text>
+        <text class="fin-sum">{{sum}}</text>
+      </view>
+      <view class="kc">
+        <view class="kc-row" bindtap="onToggleKcal"><text>这次约消耗</text><text class="kc-n">{{kcal}}</text><text>kcal</text><text class="kc-how">{{finKcalText}}</text></view>
+        <text wx:if="{{finKcal}}" class="kc-txt">{{kcalHow}}</text>
+      </view>
+      <view class="nexts">
+        <view wx:for="{{next}}" wx:key="i" class="nx divider-fade">
+          <view class="nx-head"><text class="nx-name">{{item.name}}</text><text class="nx-did">{{item.did}}</text></view>
+          <text class="nx-t">{{item.nx}}</text>
+          <view wx:if="{{item.canDec}}" class="nx-btns">
+            <view class="nx-ok" data-name="{{item.name}}" data-v="ok" bindtap="onNextDecide" hover-class="nx-ok-press" hover-stay-time="100">采纳</view>
+            <view class="nx-no" data-name="{{item.name}}" data-v="no" bindtap="onNextDecide" hover-class="nx-no-press" hover-stay-time="100">按上次练</view>
+          </view>
+          <view wx:if="{{item.done}}" class="nx-done"><text style="color:{{item.stFg}}">{{item.stTxt}}</text><view class="nx-undo" data-name="{{item.name}}" bindtap="onNextUndo">改</view></view>
+        </view>
+      </view>
+      <text wx:if="{{ai}}" class="ai">{{ai}}</text>
+    </view>
+    <view class="fin-actions">
+      <view class="btn-ask" bindtap="onAskAi" hover-class="press-light" hover-stay-time="100">{{askText}}</view>
+      <view class="btn-primary btn-home" bindtap="onHome" hover-class="press" hover-stay-time="100">回到今天</view>
+    </view>
+  </block>
+
+  <!-- 换动作 -->
+  <view wx:if="{{swap}}" class="sheet-wrap">
+    <view class="sheet-mask" bindtap="onSwapClose"></view>
+    <view class="sheet">
+      <view class="sw-head"><text class="sheet-title">器械被占？换一个</text><text class="sw-sub">{{sw.sub}}</text></view>
+      <view class="sw-by-row">
+        <svg-icon name="sparkle" color="{{iconAccent}}" size="14"/>
+        <text class="sw-by">{{sw.by}}</text>
+        <view wx:if="{{sw.canAsk}}" class="sw-ask" bindtap="onSwapAsk" hover-class="entry-press" hover-stay-time="100">AI 重新估算</view>
+      </view>
+      <view wx:if="{{sw.busy}}" class="sw-list"><view wx:for="{{[1, 2, 3]}}" wx:key="*this" class="sw-skel"></view></view>
+      <view wx:else class="sw-list">
+        <view wx:for="{{sw.list}}" wx:key="n" class="sw-item" data-n="{{item.n}}" data-w="{{item.w}}" bindtap="onSwapPick" hover-class="entry-press" hover-stay-time="100">
+          <view class="sw-item-row"><text class="sw-n">{{item.n}}</text><text class="sw-w">{{item.label}}</text></view>
+          <text wx:if="{{item.why}}" class="sw-why">{{item.why}}</text>
+        </view>
+      </view>
+      <text class="sw-note">换完先做 1 组试重量，太轻或太重直接调，下次按这组的表现给建议。</text>
+    </view>
+  </view>
+
+  <exercise-sheet show="{{exSheet.show}}" di="{{exSheet.di}}" ei="{{exSheet.ei}}" context="train" bind:close="onExSheetClose" bind:change="onExSheetChange"/>
+  <glossary-sheet show="{{glossary}}" bind:close="onGlossaryClose"/>
+  <num-pad show="{{pad.show}}" label="{{pad.label}}" unit="{{pad.unit}}" value="{{pad.value}}" decimal="{{pad.decimal}}" bind:confirm="onPadConfirm" bind:close="onPadClose"/>
+  <toast/>
+  <celebrate/>
+</view>

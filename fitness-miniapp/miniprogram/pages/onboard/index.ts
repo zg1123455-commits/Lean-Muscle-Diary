@@ -42,9 +42,13 @@ function buildView(s: AppState, open: Record<number, boolean>) {
 Page({
   data: { pad: { show: false, key: '', label: '', unit: '', value: null as number | null, decimal: true }, glossary: false } as Record<string, any>,
   /** 页面内状态：展开的训练日、数字键盘、常见说法 */
-  ui: { open: {} as Record<number, boolean> },
+  /** 页面内状态（在 onLoad 里初始化） */
+  ui: null as any,
 
-  onLoad() { connect(this as any); },
+  onLoad() {
+    this.ui = { open: {} };
+    connect(this as any);
+  },
   onShow() { setVisible(this as any, true); },
   onHide() { setVisible(this as any, false); },
   onUnload() { disconnect(this as any); },

@@ -1,0 +1,21 @@
+.head { display: flex; align-items: center; justify-content: space-between; }
+.moves { display: flex; gap: var(--space-1); }
+.move { height: 30px; display: flex; align-items: center; padding: 0 var(--space-3); border: 1px solid var(--color-divider); border-radius: var(--radius-md); color: var(--color-neutral-300); font-size: 12px; line-height: normal; }
+.name { height: 48px; padding: 0 var(--space-4); border: 1px solid var(--color-divider); border-radius: var(--radius-md); background: var(--color-bg); color: var(--color-text); font-size: 16px; }
+.ph { color: #75798c; }
+.lib { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.lib-item { height: 30px; display: flex; align-items: center; padding: 0 var(--space-3); border: 1px solid; border-radius: 15px; font-size: 13px; line-height: normal; }
+.group { display: flex; flex-direction: column; gap: var(--space-2); }
+.group-h { font-size: 12px; color: var(--color-neutral-500); }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 52px; border: 1px solid; border-radius: var(--radius-md); line-height: normal; }
+.opt-l { font-size: 15px; }
+.opt-sub { font-size: 11px; color: var(--color-neutral-500); }
+.sets { display: flex; align-items: center; gap: var(--space-3); }
+.sets-l { flex: 1; font-size: 15px; color: var(--color-neutral-400); }
+.step { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); background: rgba(233,233,237,0.06); font-size: 18px; line-height: normal; }
+.sets-n { width: 32px; text-align: center; font-size: 22px; font-weight: 500; }
+.btns { display: flex; gap: var(--space-3); }
+.remove { flex: none; height: 52px; display: flex; align-items: center; padding: 0 var(--space-4); border: 1px solid var(--color-divider); border-radius: var(--radius-md); color: var(--color-neutral-300); font-size: 15px; line-height: normal; }
+.save { flex: 1; }

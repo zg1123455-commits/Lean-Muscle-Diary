@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="./nocturne.css">
+<style>
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body)}
+a:hover{color:var(--color-accent-300)}
+.dv-turn{padding:44px 48px 40px;scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}
+.dv-tid{font:500 11px/1 var(--font-body);padding:4px 7px;background:var(--color-text);color:var(--color-bg);border-radius:var(--radius-sm);text-decoration:none}
+.dv-tname{font:500 20px/1.2 var(--font-heading);color:var(--color-text)}
+.dv-opts{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start}
+.dv-opt{flex:none;width:402px;display:flex;flex-direction:column;gap:var(--space-4);scroll-margin-top:16px}
+.dv-oid{font:500 11px/1 var(--font-body);padding:4px 7px;background:var(--color-neutral-800);color:var(--color-neutral-100);border-radius:var(--radius-sm);text-decoration:none}
+.dv-olabel{display:flex;align-items:center;gap:var(--space-3);font:500 16px/1.3 var(--font-heading);color:var(--color-text)}
+.dv-opt:target .dv-oid{background:var(--color-accent);color:var(--color-bg)}
+.dv-next{margin:36px 0 0;font:13px/1.6 var(--font-body);color:var(--color-neutral-500)}
+</style>
+</helmet>
+<section class="dv-turn" id="t1">
+  <div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">训练录入页 · 三种方案</span></div>
+  <div style="max-width:780px; display:flex; flex-direction:column; gap:var(--space-2); margin:0 0 var(--space-8); font-size:14px; line-height:1.7; color:var(--color-neutral-400)">
+    <p style="margin:0">场景：组间休息 1–3 分钟，人在器械旁，单手拿手机。记一组要在两秒内完成。</p>
+    <p style="margin:0">三个方案用同一份数据：今天是推日（内置推 / 拉 / 腿模板）。每个动作按上次成绩给出今天的目标：上次每组都做满，就加重量；没做满，重量不变、每组多做 1 下。这条规则在本地计算，不调用 AI。</p>
+    <p style="margin:0">三台手机都能直接操作：<a class="dv-oid" href="#1a">1a</a> 点 ± 和「完成」，<a class="dv-oid" href="#1b">1b</a> 按住「按住 说话」或切到键盘，<a class="dv-oid" href="#1c">1c</a> 点格子。</p>
+  </div>
+  <div class="dv-opts">
+    <div class="dv-opt" id="1a">
+      <div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>逐组打卡</div>
+      <div style="display:flex; flex-direction:column; gap:var(--space-1); font-size:13px; line-height:1.65; color:var(--color-neutral-400)">
+        <span>一次只看一个动作。重量、次数按今天目标预填，做完点「完成」，自动开始组间休息。</span>
+        <span style="color:var(--color-neutral-500)">记一组：1 次点击 · 改数字：点 ± 或点数字输入 · 代价：看不到整场进度</span>
+      </div>
+      <div style="border-radius:48px; box-shadow:var(--shadow-lg)"><x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" time="18:52" hint-size="402px,874px">
+<div style="position:relative; height:874px; display:flex; flex-direction:column; padding-top:58px; box-sizing:border-box; background:var(--color-bg); color:var(--color-text); font-family:var(--font-body); font-variant-numeric:tabular-nums; overflow:hidden">
+  <div style="position:relative; flex:none; height:44px; display:flex; align-items:center; gap:var(--space-1); padding:0 var(--space-2)">
+    <div style="width:40px; height:44px; display:flex; align-items:center; justify-content:center"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path></svg></div>
+    <span style="font-size:16px; font-weight:500">推 · 训练中</span>
+    <div style="position:absolute; right:7px; top:6px; width:87px; height:32px; box-sizing:border-box; border-radius:16px; border:1px solid var(--color-divider); background:color-mix(in srgb, var(--color-text) 6%, transparent); display:flex; align-items:center">
+      <div style="flex:1; display:flex; justify-content:center; align-items:center; gap:3px"><span style="width:4px; height:4px; border-radius:50%; background:var(--color-text)"></span><span style="width:6px; height:6px; border-radius:50%; background:var(--color-text)"></span><span style="width:4px; height:4px; border-radius:50%; background:var(--color-text)"></span></div>
+      <div style="width:1px; height:18px; background:var(--color-divider)"></div>
+      <div style="flex:1; display:flex; justify-content:center; align-items:center"><span style="width:17px; height:17px; box-sizing:border-box; border-radius:50%; border:2px solid var(--color-text); display:flex; align-items:center; justify-content:center"><span style="width:5px; height:5px; border-radius:50%; background:var(--color-text)"></span></span></div>
+    </div>
+  </div>
+  <div style="flex:none; display:flex; gap:var(--space-6); padding:var(--space-2) var(--space-6) 0; overflow-x:auto; scrollbar-width:none">
+    <sc-for list="{{ aTabs }}" as="t" hint-placeholder-count="5">
+      <div onClick="{{ t.go }}" style="flex:none; display:flex; flex-direction:column; gap:var(--space-1); padding:var(--space-2) 0; cursor:pointer">
+        <span style="font-size:14px; white-space:nowrap; color:{{ t.fg }}">{{ t.name }}</span>
+        <span style="font-size:11px; color:{{ t.cntFg }}">{{ t.cnt }}</span>
+        <span style="width:18px; height:2px; border-radius:1px; background:{{ t.bar }}"></span>
+      </div>
+    </sc-for>
+  </div>
+  <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-6) var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-6)">
+    <div style="display:flex; flex-direction:column; gap:var(--space-1)">
+      <span style="font-size:12px; color:var(--color-neutral-500)">{{ aKicker }}</span>
+      <span style="font-size:32px; font-weight:500; line-height:1.15; letter-spacing:-0.015em">{{ aName }}</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:var(--space-3)">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:14px"><span style="color:var(--color-neutral-500)">上次 · 10月5日</span><span>{{ aLastTxt }}</span></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; color:var(--color-accent-300)">
+        <span style="display:flex; align-items:center; gap:var(--space-2); font-size:14px"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.880L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"></path></svg>今天目标</span>
+        <span style="font-size:16px; font-weight:500">{{ aTgtTxt }}</span>
+      </div>
+      <span style="font-size:12px; color:var(--color-neutral-500)">{{ aWhy }}</span>
+    </div>
+    <div style="display:flex; flex-direction:column">
+      <sc-for list="{{ aRows }}" as="x" hint-placeholder-count="1">
+        <div style="display:flex; align-items:center; gap:var(--space-4); min-height:48px; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+          <span style="width:44px; font-size:12px; color:var(--color-neutral-500)">第 {{ x.no }} 组</span>
+          <span style="flex:1; font-size:17px">{{ x.w }} kg × {{ x.r }}</span>
+          <span style="font-size:12px; color:var(--color-accent-300)">{{ x.diff }}</span>
+          <button onClick="{{ x.del }}" aria-label="删除这组" style="width:36px; height:36px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:transparent; color:var(--color-neutral-500); cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button>
+        </div>
+      </sc-for>
+      <sc-if value="{{ aFin }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:var(--space-4); padding:var(--space-4); border-radius:var(--radius-md); box-shadow:0 0 0 1px var(--color-accent), 0 0 24px color-mix(in srgb, var(--color-accent) 20%, transparent); display:flex; flex-direction:column; gap:var(--space-1)">
+          <span style="font-size:15px; color:var(--color-accent-300)">推日完成</span>
+          <span style="font-size:13px; color:var(--color-neutral-400)">{{ aFinTxt }}</span>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  <div style="flex:none; display:flex; flex-direction:column; gap:var(--space-4); padding:var(--space-4) var(--space-6) 40px; background:var(--color-surface); border-radius:var(--radius-lg) var(--radius-lg) 0 0; box-shadow:var(--shadow-sm)">
+    <sc-if value="{{ aRestOn }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex; align-items:center; gap:var(--space-4); height:32px">
+        <span style="font-size:12px; color:var(--color-neutral-500)">组间休息</span>
+        <span style="font-size:18px; font-weight:500; min-width:64px; color:{{ aRestFg }}">{{ aRestTxt }}</span>
+        <div style="flex:1; height:2px; border-radius:1px; background:var(--color-neutral-800); overflow:hidden"><div style="height:100%; background:var(--color-accent); width:{{ aRestPct }}%"></div></div>
+        <button onClick="{{ aSkip }}" style="height:32px; padding:0 var(--space-3); border:0; border-radius:var(--radius-md); background:transparent; color:var(--color-accent-300); font-family:inherit; font-size:13px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 10%, transparent)">跳过</button>
+      </div>
+    </sc-if>
+    <div style="display:flex; justify-content:space-between; align-items:baseline"><span style="font-size:15px; font-weight:500">{{ aSetLabel }}</span><span style="font-size:12px; color:var(--color-neutral-500)">{{ aSetHint }}</span></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3)">
+      <div style="display:flex; flex-direction:column; gap:var(--space-2); padding:var(--space-3); border-radius:var(--radius-md); box-shadow:0 0 0 1px var(--color-divider)">
+        <span style="font-size:12px; color:var(--color-neutral-500)">重量 · kg</span>
+        <div style="display:flex; align-items:center; justify-content:space-between">
+          <button onClick="{{ aWMinus }}" aria-label="减重量" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"></path></svg></button>
+          <button onClick="{{ aPadW }}" style="border:0; background:transparent; color:var(--color-text); font-family:inherit; font-size:28px; font-weight:500; cursor:pointer; padding:0 var(--space-1); font-variant-numeric:tabular-nums">{{ aW }}</button>
+          <button onClick="{{ aWPlus }}" aria-label="加重量" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg></button>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:var(--space-2); padding:var(--space-3); border-radius:var(--radius-md); box-shadow:0 0 0 1px var(--color-divider)">
+        <span style="font-size:12px; color:var(--color-neutral-500)">次数</span>
+        <div style="display:flex; align-items:center; justify-content:space-between">
+          <button onClick="{{ aRMinus }}" aria-label="减次数" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"></path></svg></button>
+          <button onClick="{{ aPadR }}" style="border:0; background:transparent; color:var(--color-text); font-family:inherit; font-size:28px; font-weight:500; cursor:pointer; padding:0 var(--space-1); font-variant-numeric:tabular-nums">{{ aR }}</button>
+          <button onClick="{{ aRPlus }}" aria-label="加次数" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg></button>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:var(--space-3)">
+      <sc-if value="{{ aExtra }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ aOnExtra }}" style="flex:none; height:52px; padding:0 var(--space-6); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; font-size:15px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">再加一组</button>
+      </sc-if>
+      <button onClick="{{ aOnPrimary }}" style="flex:1; height:52px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer; box-shadow:0 0 24px color-mix(in srgb, var(--color-accent) 22%, transparent)" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">{{ aPrimary }}</button>
+    </div>
+  </div>
+  <sc-if value="{{ aPadOn }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ aPadClose }}" style="position:absolute; inset:0; z-index:5; background:color-mix(in srgb, var(--color-neutral-900) 60%, transparent)"></div>
+    <div style="position:absolute; left:0; right:0; bottom:0; z-index:6; display:flex; flex-direction:column; gap:var(--space-4); padding:var(--space-6) var(--space-6) 40px; background:var(--color-surface); border-radius:var(--radius-lg) var(--radius-lg) 0 0; box-shadow:var(--shadow-md)">
+      <div style="display:flex; align-items:baseline; gap:var(--space-3)">
+        <span style="font-size:13px; color:var(--color-neutral-500)">{{ aPadLabel }}</span>
+        <span style="font-size:40px; font-weight:500; line-height:1">{{ aPadVal }}</span>
+        <span style="font-size:15px; color:var(--color-neutral-500)">{{ aPadUnit }}</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--space-2)">
+        <sc-for list="{{ aKeys }}" as="k" hint-placeholder-count="12">
+          <button onClick="{{ k.on }}" style="height:52px; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:{{ k.fg }}; font-family:inherit; font-size:22px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">{{ k.k }}</button>
+        </sc-for>
+      </div>
+      <button onClick="{{ aPadOk }}" style="height:52px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)">确定</button>
+    </div>
+  </sc-if>
+</div>
+</x-import></div>
+    </div>
+    <div class="dv-opt" id="1b">
+      <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>说一句</div>
+      <div style="display:flex; flex-direction:column; gap:var(--space-1); font-size:13px; line-height:1.65; color:var(--color-neutral-400)">
+        <span>按住说话，或切到键盘打一行字。「卧推三十公斤八下三组」直接变成记录，吃的和体重也这样记。上方按钮：按计划记下一个动作、再来一组。</span>
+        <span style="color:var(--color-neutral-500)">记一组：说一句 · 代价：要 AI 解析（每句约 1 秒），健身房嘈杂时识别会差</span>
+      </div>
+      <div style="border-radius:48px; box-shadow:var(--shadow-lg)"><x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" time="18:52" hint-size="402px,874px">
+<div style="position:relative; height:874px; display:flex; flex-direction:column; padding-top:58px; box-sizing:border-box; background:var(--color-bg); color:var(--color-text); font-family:var(--font-body); font-variant-numeric:tabular-nums; overflow:hidden">
+  <div style="position:relative; flex:none; height:44px; display:flex; align-items:center; gap:var(--space-1); padding:0 var(--space-2)">
+    <div style="width:40px; height:44px; display:flex; align-items:center; justify-content:center"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path></svg></div>
+    <span style="font-size:16px; font-weight:500">今天</span>
+    <div style="position:absolute; right:7px; top:6px; width:87px; height:32px; box-sizing:border-box; border-radius:16px; border:1px solid var(--color-divider); background:color-mix(in srgb, var(--color-text) 6%, transparent); display:flex; align-items:center">
+      <div style="flex:1; display:flex; justify-content:center; align-items:center; gap:3px"><span style="width:4px; height:4px; border-radius:50%; background:var(--color-text)"></span><span style="width:6px; height:6px; border-radius:50%; background:var(--color-text)"></span><span style="width:4px; height:4px; border-radius:50%; background:var(--color-text)"></span></div>
+      <div style="width:1px; height:18px; background:var(--color-divider)"></div>
+      <div style="flex:1; display:flex; justify-content:center; align-items:center"><span style="width:17px; height:17px; box-sizing:border-box; border-radius:50%; border:2px solid var(--color-text); display:flex; align-items:center; justify-content:center"><span style="width:5px; height:5px; border-radius:50%; background:var(--color-text)"></span></span></div>
+    </div>
+  </div>
+  <div style="flex:none; display:flex; flex-direction:column; gap:var(--space-1); padding:var(--space-4) var(--space-6) var(--space-2)">
+    <span style="font-size:12px; color:var(--color-neutral-500)">10月12日 · 推日</span>
+    <span style="font-size:25px; font-weight:500; letter-spacing:-0.015em">今天的记录</span>
+    <span style="font-size:13px; color:var(--color-neutral-400)">{{ bSum }}</span>
+  </div>
+  <div ref="{{ bRef }}" style="flex:1; min-height:0; overflow-y:auto; padding:0 var(--space-6) var(--space-4)">
+    <sc-for list="{{ bEntries }}" as="x" hint-placeholder-count="2">
+      <div style="display:flex; flex-direction:column; gap:var(--space-1); padding:var(--space-4) 0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+        <div style="display:flex; align-items:center; gap:var(--space-2); font-size:12px; color:var(--color-neutral-500); min-height:24px">
+          <span>{{ x.t }}</span>
+          <span style="flex:none; padding:1px 6px; border-radius:var(--radius-sm); background:var(--color-neutral-800); color:var(--color-neutral-100); font-size:11px">{{ x.tag }}</span>
+          <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ x.said }}</span>
+          <sc-if value="{{ x.canUndo }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ x.undo }}" style="flex:none; height:24px; padding:0 var(--space-2); border:0; border-radius:var(--radius-sm); background:transparent; color:var(--color-accent-300); font-family:inherit; font-size:12px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 10%, transparent)">撤销</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{ x.isSet }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-3)"><span style="font-size:17px">{{ x.name }}</span><span style="font-size:17px; font-weight:500">{{ x.val }}</span></div>
+          <span style="font-size:12px; color:var(--color-accent-300)">{{ x.note }}</span>
+        </sc-if>
+        <sc-if value="{{ x.isFood }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-3)"><span style="font-size:17px">{{ x.slot }}</span><span style="font-size:17px; font-weight:500">{{ x.pTxt }}</span></div>
+          <span style="font-size:12px; color:var(--color-neutral-500)">{{ x.kTxt }}</span>
+        </sc-if>
+        <sc-if value="{{ x.isBody }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-3)"><span style="font-size:17px">体重</span><span style="font-size:17px; font-weight:500">{{ x.bw }}</span></div>
+        </sc-if>
+        <sc-if value="{{ x.isFail }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size:14px; color:var(--color-neutral-400)">没认出来。可以这样说：卧推 30 公斤 8 下 3 组</span>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="flex:none; display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-4) var(--space-6) 40px; background:var(--color-surface); border-radius:var(--radius-lg) var(--radius-lg) 0 0; box-shadow:var(--shadow-sm)">
+    <sc-if value="{{ bListen }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex; flex-direction:column; gap:var(--space-1); padding:var(--space-1) 0">
+        <span style="font-size:12px; color:var(--color-accent-300)">正在听… 松开就记录</span>
+        <span style="font-size:18px; min-height:28px">{{ bHeard }}</span>
+      </div>
+    </sc-if>
+    <div style="display:flex; gap:var(--space-2); overflow-x:auto; scrollbar-width:none">
+      <sc-for list="{{ bChips }}" as="c" hint-placeholder-count="2">
+        <button onClick="{{ c.on }}" style="flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:var(--space-2) var(--space-3); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; text-align:left; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">
+          <span style="font-size:11px; color:var(--color-neutral-500)">{{ c.k }}</span>
+          <span style="font-size:14px; white-space:nowrap">{{ c.v }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display:flex; gap:var(--space-2); align-items:center">
+      <button onClick="{{ bToggle }}" aria-label="切换语音或键盘" style="flex:none; width:48px; height:48px; display:flex; align-items:center; justify-content:center; border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-text); cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">
+        <sc-if value="{{ bVoice }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192Zm-16-64a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,128Zm0-32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,96ZM72,160a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h8A8,8,0,0,1,72,160Zm96,0a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,160Zm40,0a8,8,0,0,1-8,8h-8a8,8,0,0,1,0-16h8A8,8,0,0,1,208,160Z"></path></svg></sc-if>
+        <sc-if value="{{ bTextMode }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V232a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"></path></svg></sc-if>
+      </button>
+      <sc-if value="{{ bVoice }}" hint-placeholder-val="{{ true }}">
+        <div ref="{{ bHoldRef }}" style="flex:1; height:48px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:var(--space-2); border-radius:var(--radius-md); border-width:1px; border-style:solid; border-color:{{ bHoldBd }}; color:{{ bHoldFg }}; box-shadow:{{ bHoldSh }}; font-size:16px; font-weight:500; cursor:pointer; user-select:none; touch-action:none"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V232a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"></path></svg>{{ bHoldTxt }}</div>
+      </sc-if>
+      <sc-if value="{{ bTextMode }}" hint-placeholder-val="{{ false }}">
+        <input value="{{ bText }}" onChange="{{ bOnText }}" onKeyDown="{{ bKey }}" placeholder="卧推30kg 8下3组" style="flex:1; min-width:0; height:48px; box-sizing:border-box; padding:0 var(--space-4); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:var(--color-bg); color:var(--color-text); font-family:inherit; font-size:15px; caret-color:var(--color-accent)" style-focus="border-color:var(--color-accent); outline:none">
+        <button onClick="{{ bSend }}" style="flex:none; height:48px; padding:0 var(--space-4); border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:15px; font-weight:500; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)">记录</button>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-import></div>
+    </div>
+    <div class="dv-opt" id="1c">
+      <div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>整页速记</div>
+      <div style="display:flex; flex-direction:column; gap:var(--space-1); font-size:13px; line-height:1.65; color:var(--color-neutral-400)">
+        <span>一页列出今天所有组，格子里是预填的目标。点一下 = 照目标完成；再点一下可改数字，改完后面的组跟着变。</span>
+        <span style="color:var(--color-neutral-500)">一场训练约 15 次点击 · 代价：格子小，数字经常变的话不如 1a 顺手</span>
+      </div>
+      <div style="border-radius:48px; box-shadow:var(--shadow-lg)"><x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" time="18:52" hint-size="402px,874px">
+<div style="position:relative; height:874px; display:flex; flex-direction:column; padding-top:58px; box-sizing:border-box; background:var(--color-bg); color:var(--color-text); font-family:var(--font-body); font-variant-numeric:tabular-nums; overflow:hidden">
+  <div style="position:relative; flex:none; height:44px; display:flex; align-items:center; gap:var(--space-1); padding:0 var(--space-2)">
+    <div style="width:40px; height:44px; display:flex; align-items:center; justify-content:center"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path></svg></div>
+    <span style="font-size:16px; font-weight:500">推 · 速记</span>
+    <div style="position:absolute; right:7px; top:6px; width:87px; height:32px; box-sizing:border-box; border-radius:16px; border:1px solid var(--color-divider); background:color-mix(in srgb, var(--color-text) 6%, transparent); display:flex; align-items:center">
+      <div style="flex:1; display:flex; justify-content:center; align-items:center; gap:3px"><span style="width:4px; height:4px; border-radius:50%; background:var(--color-text)"></span><span style="width:6px; height:6px; border-radius:50%; background:var(--color-text)"></span><span style="width:4px; height:4px; border-radius:50%; background:var(--color-text)"></span></div>
+      <div style="width:1px; height:18px; background:var(--color-divider)"></div>
+      <div style="flex:1; display:flex; justify-content:center; align-items:center"><span style="width:17px; height:17px; box-sizing:border-box; border-radius:50%; border:2px solid var(--color-text); display:flex; align-items:center; justify-content:center"><span style="width:5px; height:5px; border-radius:50%; background:var(--color-text)"></span></span></div>
+    </div>
+  </div>
+  <div style="flex:none; display:flex; flex-direction:column; gap:var(--space-1); padding:var(--space-4) var(--space-6) var(--space-3)">
+    <span style="font-size:12px; color:var(--color-neutral-500)">10月12日 · 推日 · 胸 / 肩 / 三头</span>
+    <div style="display:flex; align-items:baseline; gap:var(--space-3)"><span style="font-size:25px; font-weight:500; letter-spacing:-0.015em">{{ cProg }}</span><span style="font-size:13px; color:var(--color-neutral-400)">{{ cVol }}</span></div>
+    <span style="font-size:12px; color:var(--color-neutral-500)">点格子 = 照目标做完 · 再点一次可改数字</span>
+  </div>
+  <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-2) var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-6)">
+    <sc-for list="{{ cBlocks }}" as="b" hint-placeholder-count="5">
+      <div style="display:flex; flex-direction:column; gap:var(--space-2)">
+        <div style="display:flex; align-items:baseline; gap:var(--space-2)">
+          <span style="font-size:15px; font-weight:500">{{ b.name }}</span>
+          <span style="font-size:12px; color:{{ b.cntFg }}">{{ b.cnt }}</span>
+          <span style="margin-left:auto; font-size:12px; color:var(--color-neutral-500)">{{ b.lastTxt }}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--space-2)">
+          <sc-for list="{{ b.cells }}" as="c" hint-placeholder-count="3">
+            <button onClick="{{ c.tap }}" style="height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-width:1px; border-style:{{ c.bs }}; border-color:{{ c.bd }}; border-radius:var(--radius-md); background:{{ c.bg }}; color:{{ c.fg }}; box-shadow:{{ c.sh }}; font-family:inherit; cursor:pointer; font-variant-numeric:tabular-nums">
+              <span style="font-size:17px; font-weight:500; line-height:1.2">{{ c.w }}</span>
+              <span style="font-size:12px; line-height:1.2">× {{ c.r }}</span>
+            </button>
+          </sc-for>
+          <button onClick="{{ b.add }}" aria-label="加一组" style="height:56px; display:flex; align-items:center; justify-content:center; border:1px dashed var(--color-neutral-700); border-radius:var(--radius-md); background:transparent; color:var(--color-neutral-500); cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)"><svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg></button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="flex:none; display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-4) var(--space-6) 40px; background:var(--color-surface); border-radius:var(--radius-lg) var(--radius-lg) 0 0; box-shadow:var(--shadow-sm)">
+    <sc-if value="{{ cRestOn }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex; align-items:center; gap:var(--space-4); height:32px">
+        <span style="font-size:12px; color:var(--color-neutral-500); white-space:nowrap">休息 · {{ cRestName }}</span>
+        <span style="font-size:18px; font-weight:500; min-width:64px; color:{{ cRestFg }}">{{ cRestTxt }}</span>
+        <div style="flex:1; height:2px; border-radius:1px; background:var(--color-neutral-800); overflow:hidden"><div style="height:100%; background:var(--color-accent); width:{{ cRestPct }}%"></div></div>
+        <button onClick="{{ cSkip }}" style="height:32px; padding:0 var(--space-3); border:0; border-radius:var(--radius-md); background:transparent; color:var(--color-accent-300); font-family:inherit; font-size:13px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 10%, transparent)">跳过</button>
+      </div>
+    </sc-if>
+    <button onClick="{{ cFinish }}" style="height:48px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">{{ cFinTxt }}</button>
+  </div>
+  <sc-if value="{{ cSelOn }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ cClose }}" style="position:absolute; inset:0; z-index:5; background:color-mix(in srgb, var(--color-neutral-900) 60%, transparent)"></div>
+    <div style="position:absolute; left:0; right:0; bottom:0; z-index:6; display:flex; flex-direction:column; gap:var(--space-4); padding:var(--space-6) var(--space-6) 40px; background:var(--color-surface); border-radius:var(--radius-lg) var(--radius-lg) 0 0; box-shadow:var(--shadow-md)">
+      <div style="display:flex; align-items:center; justify-content:space-between">
+        <span style="font-size:15px; font-weight:500">{{ cSelTitle }}</span>
+        <button onClick="{{ cDel }}" style="height:32px; padding:0 var(--space-3); border:0; border-radius:var(--radius-md); background:transparent; color:var(--color-neutral-400); font-family:inherit; font-size:13px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">删除这组</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3)">
+        <button onClick="{{ cFocusW }}" style="display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:var(--space-3); border-width:1px; border-style:solid; border-color:{{ cWBd }}; border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; cursor:pointer; font-variant-numeric:tabular-nums">
+          <span style="font-size:12px; color:var(--color-neutral-500)">重量 · kg</span>
+          <span style="font-size:28px; font-weight:500; line-height:1.1">{{ cTmpW }}</span>
+        </button>
+        <button onClick="{{ cFocusR }}" style="display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:var(--space-3); border-width:1px; border-style:solid; border-color:{{ cRBd }}; border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; cursor:pointer; font-variant-numeric:tabular-nums">
+          <span style="font-size:12px; color:var(--color-neutral-500)">次数</span>
+          <span style="font-size:28px; font-weight:500; line-height:1.1">{{ cTmpR }}</span>
+        </button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--space-2)">
+        <sc-for list="{{ cKeys }}" as="k" hint-placeholder-count="12">
+          <button onClick="{{ k.on }}" style="height:48px; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:{{ k.fg }}; font-family:inherit; font-size:22px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">{{ k.k }}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex; gap:var(--space-2)">
+        <button onClick="{{ cMinus }}" style="flex:none; width:72px; height:48px; border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; font-size:15px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">−{{ cStep }}</button>
+        <button onClick="{{ cPlus }}" style="flex:none; width:72px; height:48px; border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; font-size:15px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">+{{ cStep }}</button>
+        <button onClick="{{ cOk }}" style="flex:1; height:48px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)">确定</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-import></div>
+    </div>
+  </div>
+  <p class="dv-next">可以接着说：「按 <a class="dv-oid" href="#1a">1a</a> 做完整原型，加上 <a class="dv-oid" href="#1b">1b</a> 的语音」·「<a class="dv-oid" href="#1c">1c</a> 的格子再大一点」·「换一批思路」</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;weightStep&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;2.5&quot;,&quot;1&quot;,&quot;5&quot;],&quot;default&quot;:&quot;2.5&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;restPreset&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;大动作 3 分 / 小动作 90 秒&quot;,&quot;大动作 2 分 / 小动作 60 秒&quot;,&quot;不计时&quot;],&quot;default&quot;:&quot;大动作 3 分 / 小动作 90 秒&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const EX = [
+  { name: '上斜卧推', lo: 4, hi: 6, n: 3, big: true, last: [30, [6, 6, 6]] },
+  { name: '平板卧推', lo: 4, hi: 6, n: 3, big: true, last: [40, [6, 5, 5]] },
+  { name: '杠铃肩推', lo: 4, hi: 6, n: 3, big: true, last: [25, [5, 5, 4]] },
+  { name: '侧平举', lo: 8, hi: 12, n: 3, big: false, step: 1, last: [6, [12, 12, 11]] },
+  { name: '三头下压', lo: 8, hi: 12, n: 3, big: false, last: [20, [12, 12, 12]] }
+];
+const NAMES = [['上斜卧推', 0], ['平板卧推', 1], ['杠铃肩推', 2], ['侧平举', 3], ['三头下压', 4], ['上斜', 0], ['卧推', 1], ['肩推', 2], ['推举', 2], ['侧平', 3], ['下压', 4], ['深蹲', '深蹲'], ['硬拉', '硬拉'], ['引体', '引体向上'], ['划船', '杠铃划船'], ['面拉', '面拉'], ['弯举', '二头弯举'], ['臀桥', '臀桥'], ['俯卧撑', '俯卧撑']];
+const FOOD = [['鸡蛋', 6, 70, 1], ['鸡胸', 23, 120, 100], ['牛肉', 20, 150, 100], ['鱼', 18, 110, 100], ['虾', 20, 90, 100], ['米饭', 4, 230, 1], ['牛奶', 8, 85, 250], ['酸奶', 10, 100, 1], ['蛋白粉', 24, 120, 1], ['面包', 4, 80, 1], ['面', 10, 380, 1], ['豆腐', 8, 80, 100], ['西兰花', 3, 35, 1], ['青菜', 2, 30, 1]];
+const SLOT = [[/早/, '早餐'], [/午|中饭/, '午餐'], [/晚/, '晚餐'], [/加餐|零食/, '加餐']];
+const SAMPLES = ['平板卧推 四十公斤 六个 三组', '肩推 二十五公斤 五下 三组', '晚饭 牛肉两百克 米饭一碗', '侧平举 六公斤 十二个 三组', '体重 六十五点二'];
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'];
+const DG = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+const cn = s => s.replace(/[零一二两三四五六七八九十百]+(?:点[零一二三四五六七八九]+)?/g, m => {
+  const [ip, fp] = m.split('点'); let n = 0, cur = 0;
+  for (const ch of ip) { if (ch === '百') { n += (cur || 1) * 100; cur = 0; } else if (ch === '十') { n += (cur || 1) * 10; cur = 0; } else cur = DG[ch]; }
+  n += cur;
+  return fp ? n + '.' + [...fp].map(c => DG[c]).join('') : String(n);
+});
+const f1 = v => String(Math.round(v * 10) / 10);
+const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const tgt = (e, bar) => {
+  const [w, r] = e.last, st = e.step || bar;
+  if (r.every(x => x >= e.hi)) return { w: w + st, r: e.lo, why: `上次 ${r.length} 组都做满 ${e.hi} 下，今天加 ${f1(st)} kg` };
+  const nr = Math.min(e.hi, Math.min(...r) + 1);
+  return { w, r: nr, why: `上次没全做满，重量不变，每组争取 ${nr} 下` };
+};
+const keyed = (p, k) => {
+  if (k === '⌫') return p.fresh ? '' : p.buf.slice(0, -1);
+  const b = p.fresh ? '' : p.buf;
+  if (k === '.') return (b || '0') + '.';
+  if (b.length >= 5) return b;
+  return b === '0' ? k : b + k;
+};
+function parseSeg(seg) {
+  if (/体重/.test(seg)) {
+    const m = cn(seg).match(/\d+(?:\.\d+)?/);
+    if (m) { let w = +m[0]; if (/斤/.test(seg) && !/公斤/.test(seg)) w /= 2; return { kind: 'body', w }; }
+  }
+  for (const [a, ex] of NAMES) {
+    const k = seg.indexOf(a);
+    if (k < 0) continue;
+    const rest = cn(seg.slice(k + a.length)).replace(/公斤|千克/g, 'kg');
+    const nums = (rest.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+    let w, r, s = 1;
+    if (nums.length >= 3) [w, r, s] = nums;
+    else if (nums.length === 2 && /组/.test(rest) && !/kg|斤/.test(rest)) { w = 0; [r, s] = nums; }
+    else if (nums.length === 2) [w, r] = nums;
+    else return { kind: 'fail' };
+    if (/斤/.test(rest)) w /= 2;
+    return { kind: 'set', ex, name: typeof ex === 'number' ? EX[ex].name : ex, w, r, s };
+  }
+  let work = seg, p = 0, kcal = 0, hit = false;
+  for (const [key, fp, fk, base] of FOOD) {
+    const k = work.indexOf(key);
+    if (k < 0) continue;
+    hit = true;
+    const after = cn(work.slice(k + key.length, k + key.length + 8));
+    const before = cn(work.slice(Math.max(0, k - 4), k));
+    let q = 1, unit = '';
+    const ma = after.match(/^[^\d，,]{0,2}?(\d+(?:\.\d+)?)\s*(g|克|ml|毫升|个|碗|杯|勺|份|片)?/);
+    const mb = before.match(/(\d+(?:\.\d+)?)\s*(个|碗|杯|勺|份|片)?$/);
+    if (ma) { q = +ma[1]; unit = ma[2] || ''; } else if (mb) { q = +mb[1]; unit = mb[2] || ''; }
+    const fac = /g|克|ml|毫升/.test(unit) ? q / base : (base > 1 && q > 20 ? q / base : q);
+    p += fp * fac; kcal += fk * fac;
+    work = work.slice(0, k) + ' '.repeat(key.length) + work.slice(k + key.length);
+  }
+  const sm = SLOT.find(([re]) => re.test(seg));
+  if (!hit && !sm && !/吃/.test(seg)) return { kind: 'fail' };
+  return { kind: 'food', slot: sm ? sm[1] : '晚餐', p: hit ? Math.round(p) : null, kcal: hit ? Math.round(kcal / 10) * 10 : null };
+}
+const parse = text => text.split(/[，,；;。\n]+/).map(x => x.trim()).filter(Boolean).map(seg => ({ ...parseSeg(seg), seg }));
+const setVal = x => `${x.w ? f1(x.w) + ' kg' : '自重'} × ${x.r}${x.s > 1 ? ` × ${x.s} 组` : ''}`;
+const setNote = x => {
+  if (typeof x.ex !== 'number') return '计划外动作，已加到今天';
+  const [lw, lr] = EX[x.ex].last;
+  if (x.w > lw) return `比上次重 ${f1(x.w - lw)} kg`;
+  if (x.w < lw) return `比上次轻 ${f1(lw - x.w)} kg`;
+  if (x.s < lr.length) return '同重量，已追加 1 组';
+  const d = x.r * x.s - lr.reduce((a, b) => a + b, 0);
+  return d > 0 ? `同重量，比上次多 ${d} 下` : d === 0 ? '和上次持平' : `同重量，比上次少 ${-d} 下`;
+};
+const aDiff = (x, e, i) => {
+  const [lw, lr] = e.last, p = lr[i];
+  if (x.w > lw) return `+${f1(x.w - lw)} kg`;
+  if (p == null || x.w < lw) return '';
+  return x.r > p ? `+${x.r - p} 下` : x.r === p ? '持平' : '';
+};
+
+class Component extends DCLogic {
+  state = this.init();
+  bRef = React.createRef();
+
+  init() {
+    const now = Date.now();
+    return {
+      now,
+      aEx: 0, aSets: [[{ w: 32.5, r: 4 }], [], [], [], []], aW: null, aR: null,
+      aRest: { end: now + 128000, total: 180, name: '上斜卧推' }, aPad: null, aFin: false,
+      bLog: [
+        { id: 1, t: '12:20', seg: '午饭 鸡胸肉一百五十克 米饭一碗', kind: 'food', slot: '午餐', p: 39, kcal: 410 },
+        { id: 2, t: '18:31', seg: '上斜 三十二点五公斤 四个 三组', kind: 'set', ex: 0, name: '上斜卧推', w: 32.5, r: 4, s: 3 }
+      ],
+      bId: 3, bMin: 18 * 60 + 52, bMode: 'voice', bText: '', bListen: false, bHeard: '', bSample: 0,
+      cCells: EX.map((e, k) => { const t = tgt(e, 2.5); return Array.from({ length: e.n }, (_, i) => ({ w: t.w, r: t.r, done: k === 0 && i < 2 })); }),
+      cSel: null, cTmp: null, cField: 'w', cFresh: true,
+      cRest: { end: now + 95000, total: 180, name: '上斜卧推' }, cFin: false
+    };
+  }
+
+  componentDidMount() {
+    this._bLen = this.state.bLog.length;
+    this.tick = setInterval(() => { if (this.state.aRest || this.state.cRest) this.setState({ now: Date.now() }); }, 500);
+    setTimeout(() => { const el = this.bRef.current; if (el) el.scrollTop = el.scrollHeight; }, 300);
+  }
+  componentWillUnmount() { clearInterval(this.tick); clearInterval(this.bTimer); }
+  componentDidUpdate() {
+    const n = this.state.bLog.length;
+    if (this._bLen !== n) { this._bLen = n; const el = this.bRef.current; if (el) el.scrollTop = el.scrollHeight; }
+  }
+
+  bar() { return parseFloat(this.props.weightStep ?? '2.5') || 2.5; }
+  stepOf(e) { return e.step || this.bar(); }
+  restOf(e) {
+    const p = this.props.restPreset ?? '大动作 3 分 / 小动作 90 秒';
+    if (p === '不计时') return 0;
+    const short = p.indexOf('2 分') >= 0;
+    return e.big ? (short ? 120 : 180) : (short ? 60 : 90);
+  }
+  startRest(e) { const sec = this.restOf(e); return sec ? { end: Date.now() + sec * 1000, total: sec, name: e.name } : null; }
+  restView(r) {
+    if (!r) return { on: false, txt: '', pct: 0, color: '' };
+    const rem = Math.max(0, Math.ceil((r.end - this.state.now) / 1000));
+    return { on: true, txt: rem === 0 ? '可以开始了' : `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`, pct: Math.round(rem / r.total * 1000) / 10, color: rem === 0 ? 'var(--color-accent-300)' : 'var(--color-text)' };
+  }
+
+  aCur() {
+    const s = this.state, e = EX[s.aEx], sets = s.aSets[s.aEx], l = sets[sets.length - 1], t = tgt(e, this.bar());
+    return { e, t, sets, w: s.aW ?? (l ? l.w : t.w), r: s.aR ?? (l ? l.r : t.r) };
+  }
+  aGo = i => this.setState({ aEx: i, aW: null, aR: null, aPad: null });
+  aAdj = (f, d) => {
+    const c = this.aCur();
+    if (f === 'w') this.setState({ aW: Math.max(0, Math.round((c.w + d * this.stepOf(c.e)) * 10) / 10) });
+    else this.setState({ aR: Math.max(1, c.r + d) });
+  };
+  aDone = () => {
+    const c = this.aCur();
+    this.setState(s => ({ aSets: s.aSets.map((x, i) => i === s.aEx ? [...x, { w: c.w, r: c.r }] : x), aW: null, aR: null, aRest: this.startRest(c.e), now: Date.now() }));
+  };
+  aNext = () => this.setState(s => ({ aEx: Math.min(EX.length - 1, s.aEx + 1), aW: null, aR: null }));
+  aDel = i => this.setState(s => ({ aSets: s.aSets.map((x, k) => k === s.aEx ? x.filter((_, j) => j !== i) : x) }));
+  aFinish = () => this.setState({ aFin: true, aRest: null });
+  aSkip = () => this.setState({ aRest: null });
+  aPadOpen = f => { const c = this.aCur(); this.setState({ aPad: { f, buf: f1(f === 'w' ? c.w : c.r), fresh: true } }); };
+  aPadKey = k => this.setState(s => {
+    const p = s.aPad;
+    if (!p || (k === '.' && (p.f === 'r' || (!p.fresh && p.buf.includes('.'))))) return null;
+    return { aPad: { ...p, buf: keyed(p, k), fresh: false } };
+  });
+  aPadOk = () => {
+    const p = this.state.aPad, v = parseFloat(p.buf), patch = { aPad: null };
+    if (!isNaN(v)) { if (p.f === 'w') patch.aW = v; else patch.aR = Math.max(1, Math.round(v)); }
+    this.setState(patch);
+  };
+  aPadClose = () => this.setState({ aPad: null });
+
+  bAddItems(items) {
+    this.setState(s => {
+      let id = s.bId;
+      const add = items.map(it => ({ ...it, id: id++, t: hm(s.bMin) }));
+      return { bLog: [...s.bLog, ...add], bId: id, bMin: s.bMin + 2 };
+    });
+  }
+  bDown = () => {
+    if (this.state.bListen) return;
+    const text = SAMPLES[this.state.bSample % SAMPLES.length];
+    let i = 0;
+    this.setState({ bListen: true, bHeard: '' });
+    clearInterval(this.bTimer);
+    this.bTimer = setInterval(() => { i += 1; this.setState({ bHeard: text.slice(0, i) }); if (i >= text.length) clearInterval(this.bTimer); }, 80);
+  };
+  bUp = () => {
+    if (!this.state.bListen) return;
+    clearInterval(this.bTimer);
+    const heard = this.state.bHeard.length > 0, text = SAMPLES[this.state.bSample % SAMPLES.length];
+    this.setState(s => ({ bListen: false, bHeard: '', bSample: heard ? s.bSample + 1 : s.bSample }));
+    if (heard) this.bAddItems(parse(text));
+  };
+  bHoldRef = el => {
+    if (this.bHoldEl) { const o = this.bHoldEl; o.removeEventListener('pointerdown', this.bDown); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => o.removeEventListener(t, this.bUp)); }
+    this.bHoldEl = el;
+    if (el) { el.addEventListener('pointerdown', this.bDown); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, this.bUp)); }
+  };
+  bToggle = () => this.setState(s => ({ bMode: s.bMode === 'voice' ? 'text' : 'voice' }));
+  bOnText = ev => this.setState({ bText: ev.target.value });
+  bSend = () => { const t = this.state.bText.trim(); if (!t) return; this.bAddItems(parse(t)); this.setState({ bText: '' }); };
+  bKey = ev => { if (ev.key === 'Enter') this.bSend(); };
+  bUndo = id => this.setState(s => ({ bLog: s.bLog.filter(x => x.id !== id) }));
+  bQuick = (ex, w, r, n, label) => this.bAddItems([{ kind: 'set', ex, name: typeof ex === 'number' ? EX[ex].name : ex, w, r, s: n, seg: label, tap: true }]);
+
+  cTap = (k, i) => {
+    const c = this.state.cCells[k][i];
+    if (!c.done) this.setState(st => ({ cCells: st.cCells.map((row, kk) => kk !== k ? row : row.map((x, ii) => ii === i ? { ...x, done: true } : x)), cRest: this.startRest(EX[k]), now: Date.now(), cFin: false }));
+    else this.setState({ cSel: { k, i }, cTmp: { w: f1(c.w), r: String(c.r) }, cField: 'w', cFresh: true });
+  };
+  cAdd = k => this.setState(st => ({ cCells: st.cCells.map((row, kk) => { if (kk !== k) return row; const l = row[row.length - 1] || tgt(EX[k], this.bar()); return [...row, { w: l.w, r: l.r, done: false }]; }) }));
+  cFocus = f => this.setState({ cField: f, cFresh: true });
+  cKey = key => this.setState(st => {
+    const f = st.cField, p = { f, buf: st.cTmp[f], fresh: st.cFresh };
+    if (key === '.' && (f === 'r' || (!p.fresh && p.buf.includes('.')))) return null;
+    return { cTmp: { ...st.cTmp, [f]: keyed(p, key) }, cFresh: false };
+  });
+  cAdj = d => this.setState(st => {
+    const v = Math.max(0, Math.round(((parseFloat(st.cTmp.w) || 0) + d * this.stepOf(EX[st.cSel.k])) * 10) / 10);
+    return { cTmp: { ...st.cTmp, w: f1(v) }, cField: 'w', cFresh: true };
+  });
+  cOk = () => this.setState(st => {
+    const { k, i } = st.cSel, w = parseFloat(st.cTmp.w) || 0, r = Math.max(1, parseInt(st.cTmp.r, 10) || 1);
+    return { cCells: st.cCells.map((row, kk) => kk !== k ? row : row.map((x, ii) => ii === i ? { w, r, done: true } : (ii > i && !x.done ? { ...x, w, r } : x))), cSel: null };
+  });
+  cDel = () => this.setState(st => { const { k, i } = st.cSel; return { cCells: st.cCells.map((row, kk) => kk !== k ? row : row.filter((_, ii) => ii !== i)), cSel: null }; });
+  cClose = () => this.setState({ cSel: null });
+  cSkip = () => this.setState({ cRest: null });
+  cFinish = () => this.setState({ cFin: true, cRest: null });
+
+  renderVals() {
+    const s = this.state, bar = this.bar();
+    const a = this.aCur(), ae = a.e, aAll = a.sets.length >= ae.n, aLast = s.aEx === EX.length - 1, ar = this.restView(s.aRest), p = s.aPad;
+    const aVol = s.aSets.reduce((t, row) => t + row.reduce((u, x) => u + x.w * x.r, 0), 0);
+    const aCount = s.aSets.reduce((t, row) => t + row.length, 0);
+
+    const logged = new Set(s.bLog.filter(x => x.kind === 'set' && typeof x.ex === 'number').map(x => x.ex));
+    const ni = EX.findIndex((e, i) => !logged.has(i));
+    const lastSet = [...s.bLog].reverse().find(x => x.kind === 'set');
+    const bChips = [];
+    if (ni >= 0) { const t = tgt(EX[ni], bar); bChips.push({ k: '按计划', v: `${EX[ni].name} ${f1(t.w)}×${t.r}×${EX[ni].n}`, on: () => this.bQuick(ni, t.w, t.r, EX[ni].n, '按计划') }); }
+    if (lastSet) bChips.push({ k: '再来一组', v: `${lastSet.name} ${f1(lastSet.w)}×${lastSet.r}`, on: () => this.bQuick(lastSet.ex, lastSet.w, lastSet.r, 1, '再来一组') });
+    const bP = s.bLog.reduce((t, x) => t + (x.kind === 'food' && x.p ? x.p : 0), 0);
+
+    const sel = s.cSel, cAllCells = s.cCells.flat(), cDoneCells = cAllCells.filter(x => x.done), cr = this.restView(s.cRest);
+
+    return {
+      aTabs: EX.map((e, i) => {
+        const n = s.aSets[i].length, on = i === s.aEx, done = n >= e.n;
+        return { name: e.name, cnt: done ? `✓ ${n}/${e.n}` : `${n}/${e.n}`, fg: on ? 'var(--color-text)' : 'var(--color-neutral-500)', cntFg: done ? 'var(--color-accent-300)' : 'var(--color-neutral-500)', bar: on ? 'var(--color-accent)' : 'transparent', go: () => this.aGo(i) };
+      }),
+      aKicker: `第 ${s.aEx + 1} / ${EX.length} 个 · ${ae.lo}–${ae.hi} 下 × ${ae.n} 组`, aName: ae.name,
+      aLastTxt: `${f1(ae.last[0])} kg × ${ae.last[1].join(' · ')}`, aTgtTxt: `${f1(a.t.w)} kg × ${a.t.r}`, aWhy: a.t.why,
+      aRows: a.sets.map((x, i) => ({ no: i + 1, w: f1(x.w), r: x.r, diff: aDiff(x, ae, i), del: () => this.aDel(i) })),
+      aFin: s.aFin, aFinTxt: `${aCount} 组 · 容量 ${Math.round(aVol).toLocaleString()} kg · 下次目标已更新`,
+      aRestOn: ar.on && !s.aFin, aRestTxt: ar.txt, aRestPct: ar.pct, aRestFg: ar.color, aSkip: this.aSkip,
+      aSetLabel: aAll ? `${ae.n} 组已完成` : `第 ${a.sets.length + 1} 组`, aSetHint: a.sets.length ? '沿用上一组' : '按今天目标',
+      aW: f1(a.w), aR: a.r,
+      aWMinus: () => this.aAdj('w', -1), aWPlus: () => this.aAdj('w', 1), aRMinus: () => this.aAdj('r', -1), aRPlus: () => this.aAdj('r', 1),
+      aPadW: () => this.aPadOpen('w'), aPadR: () => this.aPadOpen('r'),
+      aPrimary: s.aFin ? '已保存' : aAll ? (aLast ? '完成训练' : `下一个：${EX[s.aEx + 1].name}`) : `完成第 ${a.sets.length + 1} 组`,
+      aOnPrimary: s.aFin ? null : aAll ? (aLast ? this.aFinish : this.aNext) : this.aDone,
+      aExtra: aAll && !s.aFin, aOnExtra: this.aDone,
+      aPadOn: !!p, aPadLabel: p ? (p.f === 'w' ? '重量' : '次数') : '', aPadUnit: p ? (p.f === 'w' ? 'kg' : '下') : '', aPadVal: p ? (p.buf || '0') : '',
+      aKeys: KEYS.map(k => ({ k, on: () => this.aPadKey(k), fg: k === '.' && p && p.f === 'r' ? 'var(--color-neutral-700)' : 'var(--color-text)' })),
+      aPadOk: this.aPadOk, aPadClose: this.aPadClose,
+
+      bEntries: s.bLog.map((x, i) => ({
+        t: x.t, said: x.tap ? x.seg : `“${x.seg}”`, tag: { set: '训练', food: '饮食', body: '身体', fail: '没认出' }[x.kind],
+        isSet: x.kind === 'set', isFood: x.kind === 'food', isBody: x.kind === 'body', isFail: x.kind === 'fail',
+        name: x.name, val: x.kind === 'set' ? setVal(x) : '', note: x.kind === 'set' ? setNote(x) : '',
+        slot: x.slot, pTxt: x.p == null ? '待估算' : `≈ ${x.p} g 蛋白质`, kTxt: x.kcal == null ? '配置 AI 后自动估算' : `≈ ${x.kcal} kcal · AI 估算`,
+        bw: x.kind === 'body' ? `${f1(x.w)} kg` : '',
+        canUndo: i === s.bLog.length - 1 && x.id > 2, undo: () => this.bUndo(x.id)
+      })),
+      bChips, bSum: `训练 ${logged.size}/${EX.length} 个动作 · 蛋白质 ${bP}/130 g`,
+      bVoice: s.bMode === 'voice', bTextMode: s.bMode === 'text', bListen: s.bListen, bHeard: s.bHeard || '…',
+      bHoldTxt: s.bListen ? '松开 记录' : '按住 说话', bHoldBd: s.bListen ? 'var(--color-accent)' : 'var(--color-divider)', bHoldFg: s.bListen ? 'var(--color-accent-300)' : 'var(--color-text)',
+      bHoldSh: s.bListen ? '0 0 24px color-mix(in srgb, var(--color-accent) 30%, transparent)' : 'none',
+      bDown: this.bDown, bUp: this.bUp, bToggle: this.bToggle, bText: s.bText, bOnText: this.bOnText, bSend: this.bSend, bKey: this.bKey, bRef: this.bRef, bHoldRef: this.bHoldRef,
+
+      cBlocks: EX.map((e, k) => {
+        const row = s.cCells[k], d = row.filter(x => x.done).length;
+        return {
+          name: e.name, lastTxt: `上次 ${f1(e.last[0])}×${e.last[1].join('·')}`, cnt: `${d}/${row.length}`, cntFg: d >= row.length && row.length ? 'var(--color-accent-300)' : 'var(--color-neutral-500)',
+          cells: row.map((c, i) => {
+            const on = !!sel && sel.k === k && sel.i === i;
+            return { w: f1(c.w), r: c.r, tap: () => this.cTap(k, i), bs: c.done || on ? 'solid' : 'dashed', bd: on ? 'var(--color-text)' : c.done ? 'var(--color-accent)' : 'var(--color-neutral-700)', bg: c.done ? 'color-mix(in srgb, var(--color-accent) 12%, transparent)' : 'transparent', fg: c.done ? 'var(--color-accent-200)' : 'var(--color-neutral-500)', sh: c.done ? '0 0 16px color-mix(in srgb, var(--color-accent) 18%, transparent)' : 'none' };
+          }),
+          add: () => this.cAdd(k)
+        };
+      }),
+      cProg: `${cDoneCells.length} / ${cAllCells.length} 组`, cVol: `容量 ${Math.round(cDoneCells.reduce((t, x) => t + x.w * x.r, 0)).toLocaleString()} kg`,
+      cRestOn: cr.on && !s.cFin, cRestTxt: cr.txt, cRestPct: cr.pct, cRestFg: cr.color, cRestName: s.cRest ? s.cRest.name : '', cSkip: this.cSkip,
+      cFinTxt: s.cFin ? '已保存 · 下次目标已更新' : '结束训练', cFinish: s.cFin ? null : this.cFinish,
+      cSelOn: !!sel, cSelTitle: sel ? `${EX[sel.k].name} · 第 ${sel.i + 1} 组` : '', cTmpW: sel ? (s.cTmp.w || '0') : '', cTmpR: sel ? (s.cTmp.r || '0') : '',
+      cWBd: s.cField === 'w' ? 'var(--color-accent)' : 'var(--color-divider)', cRBd: s.cField === 'r' ? 'var(--color-accent)' : 'var(--color-divider)',
+      cFocusW: () => this.cFocus('w'), cFocusR: () => this.cFocus('r'),
+      cKeys: KEYS.map(k => ({ k, on: () => this.cKey(k), fg: k === '.' && s.cField === 'r' ? 'var(--color-neutral-700)' : 'var(--color-text)' })),
+      cStep: sel ? f1(this.stepOf(EX[sel.k])) : '', cMinus: () => this.cAdj(-1), cPlus: () => this.cAdj(1), cOk: this.cOk, cDel: this.cDel, cClose: this.cClose
+    };
+  }
+}
+</script>
+</body>
+</html>

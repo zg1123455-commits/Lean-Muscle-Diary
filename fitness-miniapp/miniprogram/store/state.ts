@@ -83,6 +83,8 @@ export interface AppState {
   /** 不采纳建议，按上次练 */
   rej: Record<string, boolean>;
   wRest: RestTimer | null;
+  /** 看过「每组留 1–2 下余力」提示 */
+  rirSeen: boolean;
 
   // ── 历史与进步
   sess: SessionItem[];
@@ -118,7 +120,7 @@ export interface AppState {
 export const PERSIST_KEYS: (keyof AppState)[] = [
   'privacy', 'onboarded', 'obStep', 'user', 'profile', 'api', 'quota', 'feat',
   'day', 'body', 'bodyBase', 'supp', 'qc', 'meals', 'mealId', 'mealSlot', 'recs', 'recBy', 'ck', 'ckDays',
-  'plan', 'sched', 'dayIdx', 'wEx', 'wSets', 'wFin', 'wAI', 'wu', 'wuSkip', 'nxDec', 'prog', 'progAI', 'rej',
+  'plan', 'sched', 'dayIdx', 'wEx', 'wSets', 'wFin', 'wAI', 'wu', 'wuSkip', 'nxDec', 'prog', 'progAI', 'rej', 'rirSeen',
   'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'report', 'adv', 'rRange', 'rFrom', 'rTo',
   'game', 'health', 'chat', 'chatAgreed'
 ];
@@ -149,7 +151,7 @@ export function initialState(): AppState {
     plan: records.withLast(PLAN),
     sched: { mode: 'rec', days: [0, 2, 4] },
     dayIdx: 0, wEx: 0, wSets: emptySets(), wFin: false, wAI: '',
-    wu: {}, wuSkip: {}, nxDec: {}, prog: {}, progAI: {}, rej: {}, wRest: null,
+    wu: {}, wuSkip: {}, nxDec: {}, prog: {}, progAI: {}, rej: {}, wRest: null, rirSeen: false,
 
     sess: records.sessionList(), hxTracked: tracked, hEx: tracked[0] || '平板卧推',
     hxRg: 'm3', bwRg: 'm1', prRg: 'all',

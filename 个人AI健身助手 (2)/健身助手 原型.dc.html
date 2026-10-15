@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/nocturne-2a58c966-eaab-40fb-b64f-2f793e0f4177/styles.css">
+<script src="_ds/nocturne-2a58c966-eaab-40fb-b64f-2f793e0f4177/_ds_bundle.js"></script>
+<style>
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body)}
+a{color:var(--color-accent-300)}a:hover{color:var(--color-accent-200)}
+</style>
+</helmet>
+<div style="min-height:100vh; display:flex; flex-wrap:wrap; gap:48px; justify-content:center; align-items:flex-start; padding:40px 24px; box-sizing:border-box">
+  <div style="width:220px; display:flex; flex-direction:column; gap:var(--space-4); padding-top:var(--space-6)">
+    <div style="display:flex; flex-direction:column; gap:var(--space-1)">
+      <span style="font-size:20px; font-weight:500">AI 健身助手</span>
+      <span style="font-size:13px; line-height:1.6; color:var(--color-neutral-400)">微信小程序原型 · 可直接操作。数据存在本机，刷新不丢。</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2px">
+      <sc-for list="{{ jumps }}" as="j" hint-placeholder-count="9">
+        <button onClick="{{ j.go }}" style="display:flex; align-items:center; gap:var(--space-2); height:34px; padding:0 var(--space-3); border:0; border-radius:var(--radius-md); background:{{ j.bg }}; color:{{ j.fg }}; font-family:inherit; font-size:14px; text-align:left; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">{{ j.label }}</button>
+      </sc-for>
+    </div>
+    <button onClick="{{ resetAll }}" style="align-self:flex-start; height:32px; padding:0 var(--space-3); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-neutral-400); font-family:inherit; font-size:12px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">重置示例数据</button>
+  </div>
+  <div style="border-radius:48px; box-shadow:var(--shadow-lg)"><x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" time="18:52" hint-size="402px,874px">
+<div style="position:relative; height:874px; display:flex; flex-direction:column; padding-top:58px; box-sizing:border-box; background:var(--color-bg); color:var(--color-text); font-family:var(--font-body); font-variant-numeric:tabular-nums; overflow:hidden">
+  <div style="position:relative; flex:none; height:44px; display:flex; align-items:center; gap:var(--space-1); padding:0 var(--space-2)">
+    <sc-if value="{{ navBack }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ goBack }}" aria-label="返回" style="width:40px; height:44px; display:flex; align-items:center; justify-content:center; border:0; background:transparent; color:var(--color-text); cursor:pointer"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path></svg></button>
+    </sc-if>
+    <sc-if value="{{ navNoBack }}" hint-placeholder-val="{{ true }}"><span style="width:var(--space-4)"></span></sc-if>
+    <span style="font-size:16px; font-weight:500">{{ navTitle }}</span>
+    <div style="position:absolute; right:7px; top:6px; width:87px; height:32px; box-sizing:border-box; border-radius:16px; border:1px solid var(--color-divider); background:color-mix(in srgb, var(--color-text) 6%, transparent); display:flex; align-items:center">
+      <div style="flex:1; display:flex; justify-content:center; align-items:center; gap:3px"><span style="width:4px; height:4px; border-radius:50%; background:var(--color-text)"></span><span style="width:6px; height:6px; border-radius:50%; background:var(--color-text)"></span><span style="width:4px; height:4px; border-radius:50%; background:var(--color-text)"></span></div>
+      <div style="width:1px; height:18px; background:var(--color-divider)"></div>
+      <div style="flex:1; display:flex; justify-content:center; align-items:center"><span style="width:17px; height:17px; box-sizing:border-box; border-radius:50%; border:2px solid var(--color-text); display:flex; align-items:center; justify-content:center"><span style="width:5px; height:5px; border-radius:50%; background:var(--color-text)"></span></span></div>
+    </div>
+  </div>
+  <div style="flex:1; min-height:0; display:flex; flex-direction:column">
+    <sc-if value="{{ isOnboard }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-6) var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-6)">
+        <span style="font-size:12px; color:var(--color-neutral-500)">{{ obKicker }}</span>
+        <sc-if value="{{ ob0 }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex; flex-direction:column; gap:var(--space-2)">
+            <span style="font-size:28px; font-weight:500; line-height:1.25; letter-spacing:-0.015em">你现在想先做哪件事？</span>
+            <span style="font-size:14px; line-height:1.6; color:var(--color-neutral-400)">决定每天吃多少。训练计划都一样：每周三练，记下重量和次数，一次比一次多一点。</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:var(--space-3)">
+            <sc-for list="{{ obGoals }}" as="g" hint-placeholder-count="3">
+              <button onClick="{{ g.pick }}" style="display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-1); padding:var(--space-4); border-width:1px; border-style:solid; border-color:{{ g.bd }}; border-radius:var(--radius-md); background:transparent; color:{{ g.fg }}; font-family:inherit; text-align:left; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 5%, transparent)">
+                <span style="font-size:17px; font-weight:500">{{ g.l }}</span>
+                <span style="font-size:13px; color:var(--color-neutral-400)">{{ g.d }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ ob1 }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; gap:var(--space-2)">
+            <span style="font-size:28px; font-weight:500; line-height:1.25; letter-spacing:-0.015em">基本信息</span>
+            <span style="font-size:14px; line-height:1.6; color:var(--color-neutral-400)">用来算每天的蛋白质和热量目标，之后在「我的」里随时改。</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3)">
+            <sc-for list="{{ obSex }}" as="x" hint-placeholder-count="2">
+              <button onClick="{{ x.pick }}" style="height:48px; border-width:1px; border-style:solid; border-color:{{ x.bd }}; border-radius:var(--radius-md); background:transparent; color:{{ x.fg }}; font-family:inherit; font-size:16px; cursor:pointer">{{ x.l }}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex; flex-direction:column">
+            <sc-for list="{{ obFields }}" as="f" hint-placeholder-count="3">
+              <button onClick="{{ f.open }}" style="display:flex; align-items:center; gap:var(--space-3); min-height:56px; padding:0; border:0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px; color:var(--color-text); font-family:inherit; text-align:left; cursor:pointer">
+                <span style="flex:1; font-size:15px; color:var(--color-neutral-400)">{{ f.l }}</span>
+                <span style="font-size:20px; font-weight:500">{{ f.v }}</span>
+                <span style="width:28px; font-size:13px; color:var(--color-neutral-500)">{{ f.u }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:var(--space-1); padding:var(--space-4); border-radius:var(--radius-md); box-shadow:0 0 0 1px var(--color-accent), 0 0 24px color-mix(in srgb, var(--color-accent) 18%, transparent)">
+            <span style="font-size:16px; color:var(--color-accent-200)">{{ obTarget }}</span>
+            <span style="font-size:12px; line-height:1.6; color:var(--color-neutral-400)">{{ obTargetWhy }}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ ob2 }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; gap:var(--space-2)">
+            <span style="font-size:28px; font-weight:500; line-height:1.25; letter-spacing:-0.015em">训练计划：推 / 拉 / 腿</span>
+            <span style="font-size:14px; line-height:1.6; color:var(--color-neutral-400)">大动作每组 4–6 下做 3 组，小动作 8–12 下。动作和日期可以在「我的」里改。</span>
+          </div>
+          <div style="display:flex; flex-direction:column">
+            <sc-for list="{{ obPlan }}" as="d" hint-placeholder-count="3">
+              <div style="display:flex; flex-direction:column; gap:var(--space-1); padding:var(--space-4) 0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+                <div style="display:flex; align-items:baseline; gap:var(--space-2)"><span style="font-size:16px; font-weight:500">{{ d.day }}</span><span style="font-size:12px; color:var(--color-neutral-500)">{{ d.sub }}</span></div>
+                <span style="font-size:13px; line-height:1.6; color:var(--color-neutral-400)">{{ d.ex }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <span style="font-size:12px; line-height:1.6; color:var(--color-neutral-500)">AI 分析需要你自己的 API Key（默认 DeepSeek），可以稍后在「我的 → AI 接口设置」里填。不填也能记录。</span>
+        </sc-if>
+      </div>
+      <div style="flex:none; display:flex; gap:var(--space-3); padding:var(--space-4) var(--space-6) 40px">
+        <sc-if value="{{ obHasPrev }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ obPrev }}" style="flex:none; height:52px; padding:0 var(--space-6); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; font-size:15px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">上一步</button>
+        </sc-if>
+        <button onClick="{{ obNext }}" style="flex:1; height:52px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer; box-shadow:0 0 24px color-mix(in srgb, var(--color-accent) 22%, transparent)" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)">{{ obBtn }}</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-4) var(--space-6) var(--space-8); display:flex; flex-direction:column; gap:var(--space-8)">
+        <div style="display:flex; flex-direction:column; gap:var(--space-3)">
+          <div style="display:flex; flex-direction:column; gap:var(--space-1)">
+            <span style="font-size:12px; color:var(--color-neutral-500)">{{ hDate }}</span>
+            <div style="display:flex; align-items:baseline; gap:var(--space-3)"><span style="font-size:32px; font-weight:500; letter-spacing:-0.015em">{{ hTitle }}</span><span style="font-size:13px; color:{{ hStatusFg }}">{{ hStatus }}</span></div>
+            <span style="font-size:13px; color:var(--color-neutral-400)">{{ hSub }}</span>
+          </div>
+          <button onClick="{{ hStart }}" style="height:52px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer; box-shadow:0 0 24px color-mix(in srgb, var(--color-accent) 22%, transparent)" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">{{ hBtn }}</button>
+          <div style="display:flex; gap:var(--space-2); align-items:flex-start; color:var(--color-accent-300)">
+            <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="flex:none; margin-top:3px"><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.740,4.74L191.85,144Z"></path></svg>
+            <span style="font-size:13px; line-height:1.6; color:var(--color-neutral-400)">{{ hTip }}</span>
+          </div>
+        </div>
+        <div onClick="{{ hDiet }}" style="display:flex; flex-direction:column; gap:var(--space-3); cursor:pointer">
+          <div style="display:flex; align-items:baseline; justify-content:space-between"><span style="font-size:15px; font-weight:500">饮食</span><span style="font-size:13px; color:var(--color-accent-300)">记一餐 ›</span></div>
+          <div style="display:flex; align-items:baseline; gap:var(--space-2)"><span style="font-size:28px; font-weight:500">{{ hP }}</span><span style="font-size:13px; color:var(--color-neutral-400)">{{ hPT }}</span><span style="margin-left:auto; font-size:13px; color:var(--color-neutral-400)">{{ hK }}</span></div>
+          <div style="height:4px; border-radius:2px; background:var(--color-neutral-800); overflow:hidden"><div style="height:100%; border-radius:2px; background:var(--color-accent); width:{{ hPPct }}%"></div></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--color-neutral-500)"><span>{{ hPLeft }}</span><span>{{ hMeals }}</span></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:var(--space-3)">
+          <span style="font-size:15px; font-weight:500">身体 · 每天</span>
+          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-2)">
+            <sc-for list="{{ hDaily }}" as="t" hint-placeholder-count="4">
+              <button onClick="{{ t.open }}" style="display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:var(--space-3); border:0; border-radius:var(--radius-md); background:var(--color-surface); color:var(--color-text); font-family:inherit; text-align:left; cursor:pointer; font-variant-numeric:tabular-nums" style-hover="background:color-mix(in srgb, var(--color-text) 8%, var(--color-surface))">
+                <span style="font-size:12px; color:var(--color-neutral-500)">{{ t.l }}</span>
+                <span style="display:flex; align-items:baseline; gap:4px"><span style="font-size:20px; font-weight:500; color:{{ t.fg }}">{{ t.v }}</span><span style="font-size:12px; color:var(--color-neutral-500)">{{ t.u }}</span></span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-2)">
+            <sc-for list="{{ hSupp }}" as="t" hint-placeholder-count="2">
+              <button onClick="{{ t.flip }}" style="display:flex; align-items:center; gap:var(--space-2); padding:var(--space-3); border-width:1px; border-style:solid; border-color:{{ t.bd }}; border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; text-align:left; cursor:pointer">
+                <span style="flex:1; display:flex; flex-direction:column; gap:2px"><span style="font-size:15px">{{ t.l }}</span><span style="font-size:11px; color:var(--color-neutral-500)">{{ t.sub }}</span></span>
+                <span style="font-size:13px; color:{{ t.fg }}">{{ t.t }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:var(--space-3)">
+          <div style="display:flex; align-items:baseline; justify-content:space-between"><span style="font-size:15px; font-weight:500">身体 · 每周一次</span><span style="font-size:12px; color:var(--color-neutral-500)">早上空腹测</span></div>
+          <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--space-2)">
+            <sc-for list="{{ hWeekly }}" as="t" hint-placeholder-count="4">
+              <button onClick="{{ t.open }}" style="display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:var(--space-2) var(--space-3); border:0; border-radius:var(--radius-md); background:var(--color-surface); color:var(--color-text); font-family:inherit; text-align:left; cursor:pointer; font-variant-numeric:tabular-nums" style-hover="background:color-mix(in srgb, var(--color-text) 8%, var(--color-surface))">
+                <span style="font-size:11px; color:var(--color-neutral-500)">{{ t.l }}</span>
+                <span style="font-size:16px; font-weight:500; color:{{ t.fg }}">{{ t.v }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display:flex; align-items:center; gap:var(--space-3); min-height:48px; padding:0 var(--space-3); border-radius:var(--radius-md); background:var(--color-surface)">
+            <span style="font-size:15px">体态照片</span>
+            <span style="flex:1; font-size:12px; color:var(--color-neutral-500)">{{ hPhoto }}</span>
+            <button onClick="{{ hPhotoTap }}" style="height:32px; padding:0 var(--space-3); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; font-size:13px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">{{ hPhotoBtn }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isTrain }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:none; display:flex; gap:var(--space-6); padding:var(--space-2) var(--space-6) 0; overflow-x:auto; scrollbar-width:none">
+        <sc-for list="{{ wTabs }}" as="t" hint-placeholder-count="5">
+          <div onClick="{{ t.go }}" style="flex:none; display:flex; flex-direction:column; gap:var(--space-1); padding:var(--space-2) 0; cursor:pointer">
+            <span style="font-size:14px; white-space:nowrap; color:{{ t.fg }}">{{ t.name }}</span>
+            <span style="font-size:11px; color:{{ t.cntFg }}">{{ t.cnt }}</span>
+            <span style="width:18px; height:2px; border-radius:1px; background:{{ t.bar }}"></span>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ wLive }}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-6) var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-6)">
+          <div style="display:flex; flex-direction:column; gap:var(--space-1)">
+            <span style="font-size:12px; color:var(--color-neutral-500)">{{ wKicker }}</span>
+            <span style="font-size:32px; font-weight:500; line-height:1.15; letter-spacing:-0.015em">{{ wName }}</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:var(--space-3)">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:14px"><span style="color:var(--color-neutral-500)">上次</span><span>{{ wLastTxt }}</span></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; color:var(--color-accent-300)"><span style="font-size:14px">今天目标</span><span style="font-size:16px; font-weight:500">{{ wTgtTxt }}</span></div>
+            <span style="font-size:12px; color:var(--color-neutral-500)">{{ wWhy }}</span>
+          </div>
+          <div style="display:flex; flex-direction:column">
+            <sc-for list="{{ wRows }}" as="x" hint-placeholder-count="0">
+              <div style="display:flex; align-items:center; gap:var(--space-4); min-height:48px; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+                <span style="width:44px; font-size:12px; color:var(--color-neutral-500)">第 {{ x.no }} 组</span>
+                <span style="flex:1; font-size:17px">{{ x.v }}</span>
+                <span style="font-size:12px; color:var(--color-accent-300)">{{ x.diff }}</span>
+                <button onClick="{{ x.del }}" aria-label="删除这组" style="width:36px; height:36px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:transparent; color:var(--color-neutral-500); cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="flex:none; display:flex; flex-direction:column; gap:var(--space-4); padding:var(--space-4) var(--space-6) 40px; background:var(--color-surface); border-radius:var(--radius-lg) var(--radius-lg) 0 0; box-shadow:var(--shadow-sm)">
+          <sc-if value="{{ wRestOn }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; gap:var(--space-4); height:32px">
+              <span style="font-size:12px; color:var(--color-neutral-500)">组间休息</span>
+              <span style="font-size:18px; font-weight:500; min-width:64px; color:{{ wRestFg }}">{{ wRestTxt }}</span>
+              <div style="flex:1; height:2px; border-radius:1px; background:var(--color-neutral-800); overflow:hidden"><div style="height:100%; background:var(--color-accent); width:{{ wRestPct }}%"></div></div>
+              <button onClick="{{ wSkip }}" style="height:32px; padding:0 var(--space-3); border:0; border-radius:var(--radius-md); background:transparent; color:var(--color-accent-300); font-family:inherit; font-size:13px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 10%, transparent)">跳过</button>
+            </div>
+          </sc-if>
+          <div style="display:flex; justify-content:space-between; align-items:baseline"><span style="font-size:15px; font-weight:500">{{ wSetLabel }}</span><span style="font-size:12px; color:var(--color-neutral-500)">{{ wSetHint }}</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3)">
+            <div style="display:flex; flex-direction:column; gap:var(--space-2); padding:var(--space-3); border-radius:var(--radius-md); box-shadow:0 0 0 1px var(--color-divider)">
+              <span style="font-size:12px; color:var(--color-neutral-500); white-space:nowrap">{{ wWUnit }}</span>
+              <div style="display:flex; align-items:center; justify-content:space-between">
+                <button onClick="{{ wWMinus }}" aria-label="减重量" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); cursor:pointer" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"></path></svg></button>
+                <button onClick="{{ wPadW }}" style="border:0; background:transparent; color:var(--color-text); font-family:inherit; font-size:28px; font-weight:500; cursor:pointer; padding:0 var(--space-1); font-variant-numeric:tabular-nums">{{ wW }}</button>
+                <button onClick="{{ wWPlus }}" aria-label="加重量" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); cursor:pointer" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg></button>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:var(--space-2); padding:var(--space-3); border-radius:var(--radius-md); box-shadow:0 0 0 1px var(--color-divider)">
+              <span style="font-size:12px; color:var(--color-neutral-500)">次数</span>
+              <div style="display:flex; align-items:center; justify-content:space-between">
+                <button onClick="{{ wRMinus }}" aria-label="减次数" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); cursor:pointer" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"></path></svg></button>
+                <button onClick="{{ wPadR }}" style="border:0; background:transparent; color:var(--color-text); font-family:inherit; font-size:28px; font-weight:500; cursor:pointer; padding:0 var(--space-1); font-variant-numeric:tabular-nums">{{ wR }}</button>
+                <button onClick="{{ wRPlus }}" aria-label="加次数" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); cursor:pointer" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg></button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:var(--space-3)">
+            <sc-if value="{{ wExtra }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ wOnExtra }}" style="flex:none; height:52px; padding:0 var(--space-6); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; font-size:15px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">再加一组</button>
+            </sc-if>
+            <button onClick="{{ wOnPrimary }}" style="flex:1; height:52px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer; box-shadow:0 0 24px color-mix(in srgb, var(--color-accent) 22%, transparent)" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">{{ wPrimary }}</button>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ wFin }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-6) var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-6)">
+          <div style="display:flex; flex-direction:column; gap:var(--space-1)">
+            <span style="font-size:12px; color:var(--color-accent-300)">训练完成 · 已保存</span>
+            <span style="font-size:28px; font-weight:500; letter-spacing:-0.015em">下次这样练</span>
+            <span style="font-size:13px; color:var(--color-neutral-400)">{{ wSum }}</span>
+          </div>
+          <div style="display:flex; flex-direction:column">
+            <sc-for list="{{ wNext }}" as="n" hint-placeholder-count="5">
+              <div style="display:flex; flex-direction:column; gap:2px; padding:var(--space-3) 0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-3)"><span style="font-size:15px">{{ n.name }}</span><span style="font-size:12px; color:var(--color-neutral-500)">{{ n.did }}</span></div>
+                <span style="font-size:14px; color:var(--color-accent-300)">{{ n.nx }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ wAIOn }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:var(--space-4); border-radius:var(--radius-md); background:var(--color-surface); font-size:14px; line-height:1.7; white-space:pre-wrap; color:var(--color-neutral-200)">{{ wAI }}</div>
+          </sc-if>
+        </div>
+        <div style="flex:none; display:flex; gap:var(--space-3); padding:var(--space-4) var(--space-6) 40px">
+          <button onClick="{{ wAsk }}" style="flex:1; height:52px; border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-text); font-family:inherit; font-size:15px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">{{ wAskTxt }}</button>
+          <button onClick="{{ wHome }}" style="flex:1; height:52px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)">回到今天</button>
+        </div>
+      </sc-if>
+    </sc-if>
+    <sc-if value="{{ isDiet }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-4) var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-6)">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4)">
+          <div style="display:flex; flex-direction:column; gap:var(--space-2)">
+            <span style="font-size:12px; color:var(--color-neutral-500)">蛋白质</span>
+            <span style="display:flex; align-items:baseline; gap:4px"><span style="font-size:28px; font-weight:500">{{ dP }}</span><span style="font-size:12px; color:var(--color-neutral-400)">{{ dPT }}</span></span>
+            <div style="height:4px; border-radius:2px; background:var(--color-neutral-800); overflow:hidden"><div style="height:100%; background:var(--color-accent); width:{{ dPPct }}%"></div></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:var(--space-2)">
+            <span style="font-size:12px; color:var(--color-neutral-500)">热量</span>
+            <span style="display:flex; align-items:baseline; gap:4px"><span style="font-size:28px; font-weight:500">{{ dK }}</span><span style="font-size:12px; color:var(--color-neutral-400)">{{ dKT }}</span></span>
+            <div style="height:4px; border-radius:2px; background:var(--color-neutral-800); overflow:hidden"><div style="height:100%; background:var(--color-neutral-400); width:{{ dKPct }}%"></div></div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column">
+          <sc-for list="{{ dMeals }}" as="m" hint-placeholder-count="2">
+            <div style="display:flex; gap:var(--space-3); align-items:flex-start; padding:var(--space-3) 0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+              <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:2px">
+                <span style="font-size:12px; color:var(--color-neutral-500)">{{ m.slot }} · {{ m.by }}</span>
+                <span style="font-size:15px; line-height:1.5">{{ m.text }}</span>
+              </div>
+              <div style="flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:2px">
+                <span style="font-size:15px; font-weight:500">{{ m.p }}</span>
+                <span style="font-size:12px; color:var(--color-neutral-500)">{{ m.k }}</span>
+              </div>
+              <button onClick="{{ m.del }}" aria-label="删除" style="flex:none; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--radius-md); background:transparent; color:var(--color-neutral-500); cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="flex:none; display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-4) var(--space-6) 40px; background:var(--color-surface); border-radius:var(--radius-lg) var(--radius-lg) 0 0; box-shadow:var(--shadow-sm)">
+        <div style="display:flex; gap:var(--space-1)">
+          <sc-for list="{{ dSlots }}" as="x" hint-placeholder-count="4">
+            <button onClick="{{ x.pick }}" style="flex:1; height:36px; border-width:1px; border-style:solid; border-color:{{ x.bd }}; border-radius:var(--radius-md); background:transparent; color:{{ x.fg }}; font-family:inherit; font-size:14px; cursor:pointer">{{ x.l }}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex; gap:var(--space-2); overflow-x:auto; scrollbar-width:none">
+          <sc-for list="{{ dQuick }}" as="q" hint-placeholder-count="5">
+            <button onClick="{{ q.on }}" style="flex:none; height:30px; padding:0 var(--space-3); border:1px solid var(--color-divider); border-radius:15px; background:transparent; color:var(--color-neutral-300); font-family:inherit; font-size:13px; white-space:nowrap; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">+ {{ q.t }}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex; gap:var(--space-2)">
+          <input value="{{ dText }}" onChange="{{ dOnText }}" onKeyDown="{{ dKey }}" placeholder="牛肉面一碗 加个蛋" style="flex:1; min-width:0; height:48px; box-sizing:border-box; padding:0 var(--space-4); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:var(--color-bg); color:var(--color-text); font-family:inherit; font-size:15px; caret-color:var(--color-accent)" style-focus="border-color:var(--color-accent); outline:none">
+          <button onClick="{{ dAdd }}" style="flex:none; height:48px; padding:0 var(--space-4); border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:15px; font-weight:500; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)">{{ dBtn }}</button>
+        </div>
+        <span style="font-size:12px; color:var(--color-neutral-500)">{{ dHint }}</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-4) var(--space-6) var(--space-8); display:flex; flex-direction:column; gap:var(--space-8)">
+        <div style="display:flex; flex-direction:column; gap:var(--space-3)">
+          <div style="display:flex; gap:var(--space-2); overflow-x:auto; scrollbar-width:none">
+            <sc-for list="{{ hxChips }}" as="c" hint-placeholder-count="4">
+              <button onClick="{{ c.pick }}" style="flex:none; height:32px; padding:0 var(--space-3); border-width:1px; border-style:solid; border-color:{{ c.bd }}; border-radius:16px; background:transparent; color:{{ c.fg }}; font-family:inherit; font-size:13px; cursor:pointer">{{ c.l }}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:var(--space-3)"><span style="font-size:28px; font-weight:500">{{ hxNow }}</span><span style="font-size:13px; color:var(--color-accent-300)">{{ hxGain }}</span></div>
+          <span style="font-size:12px; color:var(--color-neutral-500)">每次训练的最大重量 · 同重量次数多也算进步</span>
+          <svg width="100%" viewBox="{{ hxView }}" style="overflow:visible">
+            <polyline points="{{ hxPts }}" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+            <sc-for list="{{ hxDots }}" as="d" hint-placeholder-count="6">
+              <circle cx="{{ d.x }}" cy="{{ d.y }}" r="3.5" fill="var(--color-bg)" stroke="var(--color-accent)" stroke-width="2"></circle>
+              <text x="{{ d.x }}" y="{{ d.ly }}" text-anchor="middle" font-size="11" fill="var(--color-neutral-300)">{{ d.lb }}</text>
+              <text x="{{ d.x }}" y="156" text-anchor="middle" font-size="10" fill="var(--color-neutral-500)">{{ d.d }}</text>
+            </sc-for>
+          </svg>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:var(--space-3); padding-top:var(--space-4)">
+          <div style="display:flex; align-items:baseline; gap:var(--space-3)"><span style="font-size:15px; font-weight:500">体重</span><span style="font-size:20px; font-weight:500">{{ bwNow }}</span><span style="font-size:13px; color:var(--color-accent-300)">{{ bwGain }}</span></div>
+          <svg width="100%" viewBox="{{ hxView }}" style="overflow:visible">
+            <polyline points="{{ bwPts }}" fill="none" stroke="var(--color-neutral-300)" stroke-width="1.5" stroke-linejoin="round"></polyline>
+          </svg>
+        </div>
+        <div style="display:flex; flex-direction:column">
+          <span style="font-size:15px; font-weight:500; padding-bottom:var(--space-2)">训练记录</span>
+          <sc-for list="{{ hxSess }}" as="x" hint-placeholder-count="4">
+            <div style="display:flex; align-items:center; gap:var(--space-3); min-height:56px; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+              <span style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:var(--radius-md); background:var(--color-accent-900); color:var(--color-accent-200); font-size:14px">{{ x.t }}</span>
+              <span style="flex:1; display:flex; flex-direction:column; gap:2px"><span style="font-size:14px">{{ x.d }}</span><span style="font-size:12px; color:var(--color-neutral-500)">{{ x.m }}</span></span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-4) var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-6)">
+        <div style="display:flex; flex-direction:column; gap:var(--space-1)">
+          <span style="font-size:12px; color:var(--color-neutral-500)">10月6日 – 12日</span>
+          <span style="font-size:28px; font-weight:500; letter-spacing:-0.015em">本周报告</span>
+          <span style="font-size:12px; color:var(--color-neutral-500)">{{ rSrc }}</span>
+        </div>
+        <sc-for list="{{ rSecs }}" as="x" hint-placeholder-count="4">
+          <div style="display:flex; flex-direction:column; gap:var(--space-2)">
+            <div style="display:flex; align-items:center; gap:var(--space-2)"><span style="width:12px; height:2px; border-radius:1px; background:var(--color-accent)"></span><span style="font-size:15px; font-weight:500">{{ x.h }}</span></div>
+            <span style="font-size:14px; line-height:1.75; white-space:pre-wrap; color:var(--color-neutral-300); text-wrap:pretty">{{ x.t }}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{ rErrOn }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size:13px; color:var(--color-neutral-300); padding:var(--space-3); border-radius:var(--radius-md); background:var(--color-surface)">没连上：{{ rErr }}。检查「我的 → AI 接口设置」。</span>
+        </sc-if>
+      </div>
+      <div style="flex:none; padding:var(--space-3) var(--space-6) var(--space-4)">
+        <button onClick="{{ rGo }}" style="width:100%; height:48px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)">{{ rBtnTxt }}</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isMe }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-4) var(--space-6) var(--space-8); display:flex; flex-direction:column; gap:var(--space-8)">
+        <div style="display:flex; flex-direction:column; gap:var(--space-3)">
+          <span style="font-size:15px; font-weight:500">目标</span>
+          <div style="display:flex; gap:var(--space-1)">
+            <sc-for list="{{ mGoals }}" as="g" hint-placeholder-count="3">
+              <button onClick="{{ g.pick }}" style="flex:1; height:36px; border-width:1px; border-style:solid; border-color:{{ g.bd }}; border-radius:var(--radius-md); background:var(--color-surface); color:{{ g.fg }}; font-family:inherit; font-size:14px; cursor:pointer">{{ g.l }}</button>
+            </sc-for>
+          </div>
+          <span style="font-size:13px; color:var(--color-accent-300)">{{ mTarget }}</span>
+        </div>
+        <div style="display:flex; flex-direction:column">
+          <span style="font-size:15px; font-weight:500; padding-bottom:var(--space-1)">个人资料</span>
+          <sc-for list="{{ mFields }}" as="f" hint-placeholder-count="3">
+            <button onClick="{{ f.open }}" style="display:flex; align-items:center; min-height:48px; padding:0; border:0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px; color:var(--color-text); font-family:inherit; cursor:pointer">
+              <span style="flex:1; text-align:left; font-size:15px; color:var(--color-neutral-400)">{{ f.l }}</span><span style="font-size:15px">{{ f.v }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex; flex-direction:column">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; padding-bottom:var(--space-1)"><span style="font-size:15px; font-weight:500">训练计划</span><span style="font-size:12px; color:var(--color-neutral-500)">推 / 拉 / 腿 · 每周三练</span></div>
+          <sc-for list="{{ mPlan }}" as="d" hint-placeholder-count="3">
+            <div style="display:flex; flex-direction:column; gap:2px; padding:var(--space-3) 0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+              <span style="font-size:14px">{{ d.day }}</span>
+              <span style="font-size:12px; line-height:1.7; color:var(--color-neutral-500)">{{ d.ex }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex; flex-direction:column">
+          <button onClick="{{ mGoApi }}" style="display:flex; align-items:center; gap:var(--space-2); min-height:48px; padding:0; border:0; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px; color:var(--color-text); font-family:inherit; cursor:pointer">
+            <span style="flex:1; text-align:left; font-size:15px">AI 接口设置</span><span style="font-size:13px; color:{{ mApiFg }}">{{ mApi }}</span><span style="color:var(--color-neutral-500)">›</span>
+          </button>
+          <button onClick="{{ mRedo }}" style="display:flex; align-items:center; min-height:48px; padding:0; border:0; background:transparent; color:var(--color-text); font-family:inherit; cursor:pointer"><span style="flex:1; text-align:left; font-size:15px">重新走一遍引导</span><span style="color:var(--color-neutral-500)">›</span></button>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isApi }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1; min-height:0; overflow-y:auto; padding:var(--space-4) var(--space-6) var(--space-8); display:flex; flex-direction:column; gap:var(--space-6)">
+        <span style="font-size:13px; line-height:1.7; color:var(--color-neutral-400)">支持任何 OpenAI 兼容接口。默认 DeepSeek，Key 在 platform.deepseek.com 申请。Key 只存在你的手机上。</span>
+        <div style="display:flex; flex-direction:column; gap:var(--space-2)">
+          <span style="font-size:12px; color:var(--color-neutral-500)">接口地址</span>
+          <input value="{{ aUrl }}" onChange="{{ aOnUrl }}" style="height:48px; box-sizing:border-box; padding:0 var(--space-4); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:var(--color-surface); color:var(--color-text); font-family:inherit; font-size:15px" style-focus="border-color:var(--color-accent); outline:none">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:var(--space-2)">
+          <span style="font-size:12px; color:var(--color-neutral-500)">API Key</span>
+          <div style="display:flex; gap:var(--space-2)">
+            <input type="{{ aKeyType }}" value="{{ aKey }}" onChange="{{ aOnKey }}" placeholder="sk-..." style="flex:1; min-width:0; height:48px; box-sizing:border-box; padding:0 var(--space-4); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:var(--color-surface); color:var(--color-text); font-family:inherit; font-size:15px" style-focus="border-color:var(--color-accent); outline:none">
+            <button onClick="{{ aToggleKey }}" style="flex:none; height:48px; padding:0 var(--space-3); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-neutral-300); font-family:inherit; font-size:13px; cursor:pointer">{{ aEye }}</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:var(--space-2)">
+          <span style="font-size:12px; color:var(--color-neutral-500)">模型</span>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-2)">
+            <sc-for list="{{ aModels }}" as="m" hint-placeholder-count="2">
+              <button onClick="{{ m.pick }}" style="height:40px; border-width:1px; border-style:solid; border-color:{{ m.bd }}; border-radius:var(--radius-md); background:transparent; color:{{ m.fg }}; font-family:inherit; font-size:14px; cursor:pointer">{{ m.m }}</button>
+            </sc-for>
+          </div>
+          <input value="{{ aModel }}" onChange="{{ aOnModel }}" placeholder="或填其他模型名" style="height:44px; box-sizing:border-box; padding:0 var(--space-4); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:var(--color-surface); color:var(--color-text); font-family:inherit; font-size:14px" style-focus="border-color:var(--color-accent); outline:none">
+        </div>
+        <sc-if value="{{ aMsgOn }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size:13px; line-height:1.6; color:{{ aMsgFg }}">{{ aMsg }}</span>
+        </sc-if>
+        <div style="display:flex; gap:var(--space-3)">
+          <button onClick="{{ aClear }}" style="flex:none; height:48px; padding:0 var(--space-4); border:1px solid var(--color-divider); border-radius:var(--radius-md); background:transparent; color:var(--color-neutral-300); font-family:inherit; font-size:15px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)">清除 Key</button>
+          <button onClick="{{ aTest }}" style="flex:1; height:48px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)">{{ aTestTxt }}</button>
+        </div>
+        <span style="font-size:12px; line-height:1.7; color:var(--color-neutral-500)">AI 用到的地方：训练后点评、饮食估算、每周报告。只发送你的记录数据，不发头像和照片。</span>
+      </div>
+    </sc-if>
+  </div>
+  <sc-if value="{{ tabOn }}" hint-placeholder-val="{{ true }}">
+    <div style="flex:none; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); padding:var(--space-2) 0 30px; background:var(--color-surface); box-shadow:0 -1px 0 var(--color-divider)">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+        <button onClick="{{ t.go }}" style="height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; border:0; background:transparent; color:{{ t.fg }}; font-family:inherit; font-size:13px; cursor:pointer">
+          <span>{{ t.label }}</span>
+          <span style="width:16px; height:2px; border-radius:1px; background:{{ t.bar }}"></span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ padOn }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ padClose }}" style="position:absolute; inset:0; z-index:5; background:color-mix(in srgb, var(--color-neutral-900) 60%, transparent)"></div>
+    <div style="position:absolute; left:0; right:0; bottom:0; z-index:6; display:flex; flex-direction:column; gap:var(--space-4); padding:var(--space-6) var(--space-6) 40px; background:var(--color-surface); border-radius:var(--radius-lg) var(--radius-lg) 0 0; box-shadow:var(--shadow-md)">
+      <div style="display:flex; align-items:baseline; gap:var(--space-3)">
+        <span style="font-size:13px; color:var(--color-neutral-500)">{{ padLabel }}</span>
+        <span style="font-size:40px; font-weight:500; line-height:1">{{ padVal }}</span>
+        <span style="font-size:15px; color:var(--color-neutral-500)">{{ padUnit }}</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--space-2)">
+        <sc-for list="{{ padKeys }}" as="k" hint-placeholder-count="12">
+          <button onClick="{{ k.on }}" style="height:52px; border:0; border-radius:var(--radius-md); background:color-mix(in srgb, var(--color-text) 6%, transparent); color:{{ k.fg }}; font-family:inherit; font-size:22px; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 12%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">{{ k.k }}</button>
+        </sc-for>
+      </div>
+      <button onClick="{{ padOk }}" style="height:52px; border:1px solid var(--color-accent); border-radius:var(--radius-md); background:transparent; color:var(--color-accent); font-family:inherit; font-size:16px; font-weight:500; cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-accent) 12%, transparent)">确定</button>
+    </div>
+  </sc-if>
+</div>
+</x-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;weightStep&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;2.5&quot;,&quot;1&quot;,&quot;5&quot;],&quot;default&quot;:&quot;2.5&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;restPreset&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;大动作 3 分 / 小动作 90 秒&quot;,&quot;大动作 2 分 / 小动作 60 秒&quot;,&quot;不计时&quot;],&quot;default&quot;:&quot;大动作 3 分 / 小动作 90 秒&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const KEY = 'fitlog-proto-v1';
+const PLAN = [
+  { day: '推', sub: '胸 / 肩 / 三头', ex: [
+    { name: '上斜卧推', lo: 4, hi: 6, n: 3, big: true, last: [30, [6, 6, 6]] },
+    { name: '平板卧推', lo: 4, hi: 6, n: 3, big: true, last: [40, [6, 5, 5]] },
+    { name: '杠铃肩推', lo: 4, hi: 6, n: 3, big: true, last: [25, [5, 5, 4]] },
+    { name: '侧平举', lo: 8, hi: 12, n: 3, step: 1, last: [6, [12, 12, 11]] },
+    { name: '三头下压', lo: 8, hi: 12, n: 3, last: [20, [12, 12, 12]] }] },
+  { day: '拉', sub: '背 / 二头', ex: [
+    { name: '硬拉', lo: 4, hi: 6, n: 3, big: true, last: [60, [6, 6, 6]] },
+    { name: '引体向上', lo: 4, hi: 6, n: 3, big: true, last: [0, [6, 5, 5]] },
+    { name: '杠铃划船', lo: 4, hi: 6, n: 3, big: true, last: [40, [6, 6, 5]] },
+    { name: '面拉', lo: 8, hi: 12, n: 3, last: [15, [12, 12, 12]] },
+    { name: '二头弯举', lo: 8, hi: 12, n: 3, step: 1, last: [10, [10, 10, 9]] }] },
+  { day: '腿', sub: '腿 / 外形补强', ex: [
+    { name: '深蹲', lo: 4, hi: 6, n: 3, big: true, last: [50, [6, 6, 5]] },
+    { name: '杠铃肩推', lo: 4, hi: 6, n: 3, big: true, last: [25, [5, 5, 5]] },
+    { name: '侧平举', lo: 8, hi: 12, n: 3, step: 1, last: [6, [12, 11, 11]] },
+    { name: '臀桥', lo: 8, hi: 12, n: 3, last: [40, [12, 12, 12]] },
+    { name: '卷腹', lo: 10, hi: 15, n: 3, last: [0, [15, 15, 13]] }] }
+];
+const FOOD = [['鸡蛋', 6, 70, 1], ['鸡胸', 23, 120, 100], ['牛肉', 20, 150, 100], ['鱼', 18, 110, 100], ['虾', 20, 90, 100], ['米饭', 4, 230, 1], ['牛奶', 8, 85, 250], ['酸奶', 10, 100, 1], ['蛋白粉', 24, 120, 1], ['面包', 4, 80, 1], ['面', 10, 380, 1], ['豆腐', 8, 80, 100], ['西兰花', 3, 35, 1], ['青菜', 2, 30, 1], ['燕麦', 5, 150, 1], ['香蕉', 1, 100, 1], ['奶茶', 2, 350, 1]];
+const DG = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+const cn = s => s.replace(/[零一二两三四五六七八九十百]+/g, m => { let n = 0, c = 0; for (const ch of m) { if (ch === '百') { n += (c || 1) * 100; c = 0; } else if (ch === '十') { n += (c || 1) * 10; c = 0; } else c = DG[ch]; } return String(n + c); });
+const localEst = text => {
+  let w = text, p = 0, k = 0, hit = 0;
+  for (const [key, fp, fk, base] of FOOD) {
+    const i = w.indexOf(key); if (i < 0) continue; hit++;
+    const aft = cn(w.slice(i + key.length, i + key.length + 8)), bef = cn(w.slice(Math.max(0, i - 4), i));
+    let q = 1, u = '';
+    const ma = aft.match(/^[^\d，,]{0,2}?(\d+(?:\.\d+)?)\s*(g|克|ml|毫升|个|碗|杯|勺|份|片)?/), mb = bef.match(/(\d+(?:\.\d+)?)\s*(个|碗|杯|勺|份|片)?$/);
+    if (ma) { q = +ma[1]; u = ma[2] || ''; } else if (mb) { q = +mb[1]; u = mb[2] || ''; }
+    const f = /g|克|ml|毫升/.test(u) ? q / base : (base > 1 && q > 20 ? q / base : q);
+    p += fp * f; k += fk * f; w = w.slice(0, i) + ' '.repeat(key.length) + w.slice(i + key.length);
+  }
+  return hit ? { p: Math.round(p), kcal: Math.round(k / 10) * 10 } : { p: 15, kcal: 400 };
+};
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'];
+const f1 = v => String(Math.round(v * 10) / 10);
+const BODY_F = { weight: ['体重', 'kg', 1], bf: ['体脂率', '%', 1], steps: ['步数', '步', 0], sleep: ['睡眠', '小时', 1], cardio: ['有氧', '分钟', 0], waist: ['腰围', 'cm', 1], chest: ['胸围', 'cm', 1], arm: ['臂围', 'cm', 1] };
+const PROF_F = { height: ['身高', 'cm', 0], weight: ['体重', 'kg', 1], age: ['年龄', '岁', 0] };
+const GOALS = [['bulk', '先增肌', '偏瘦、肌肉量不足', 250], ['cut', '先减脂', '有肚子、体脂偏高', -400], ['recomp', '一起来', '新手，增肌减脂同时进行', 0]];
+const HIST = {
+  '平板卧推': [['8/31', 32.5, 6], ['9/7', 32.5, 6], ['9/14', 35, 5], ['9/21', 35, 6], ['9/28', 37.5, 5], ['10/5', 40, 6]],
+  '深蹲': [['9/4', 40, 6], ['9/11', 42.5, 6], ['9/18', 45, 5], ['9/25', 45, 6], ['10/2', 47.5, 6], ['10/9', 50, 6]],
+  '硬拉': [['9/2', 45, 6], ['9/9', 50, 5], ['9/16', 50, 6], ['9/23', 55, 6], ['9/30', 57.5, 6], ['10/10', 60, 6]],
+  '杠铃肩推': [['8/31', 20, 6], ['9/7', 20, 6], ['9/14', 22.5, 5], ['9/21', 22.5, 6], ['9/28', 25, 4], ['10/5', 25, 5]]
+};
+const BW = [66.4, 66.3, 66.5, 66.1, 66.0, 66.2, 65.9, 65.8, 65.9, 65.6, 65.7, 65.5, 65.4, 65.2];
+const SESS = [['10/10 周六', '拉', '5 个动作 · 15 组 · 容量 4,820 kg'], ['10/9 周五', '腿', '5 个动作 · 15 组 · 容量 5,210 kg'], ['10/5 周一', '推', '5 个动作 · 15 组 · 容量 3,960 kg'], ['10/2 周五', '腿', '5 个动作 · 14 组 · 容量 4,980 kg']];
+const SAMPLE_REPORT = [
+  ['训练', '本周练了 3 次（推 / 拉 / 腿），全部按计划完成。硬拉 60 kg 三组都做满 6 下，平板卧推 40 kg 做到 6/5/5，杠铃肩推连续两周停在 25 kg。'],
+  ['饮食', '蛋白质 7 天里有 4 天达到 130 g，周三和周六只有 90 g 左右，都是晚餐蛋白质偏少。热量平均每天 2,050 kcal，比目标少约 100 kcal，在减脂范围内。'],
+  ['身体', '体重从 66.2 kg 降到 65.2 kg，每周约 0.5 kg，速度合适。睡眠平均 6.8 小时，周四只睡了 5.5 小时，那周五的深蹲次数下降。'],
+  ['下周建议', '1. 平板卧推保持 40 kg，目标每组 6 下，做满再加 2.5 kg。\n2. 杠铃肩推卡住两周，可以先降到 22.5 kg 做 3 组 6 下，再往上加。\n3. 晚餐固定加一份蛋白质（鸡胸 150 g 或鸡蛋 3 个），把低于 130 g 的天数补上。\n4. 尽量睡够 7 小时，步数保持每天 8,000 以上。']
+];
+const SYS = '你是用户的私人健身助手。原则：薄肌=有一定肌肉量+较低体脂；坚持渐进式超负荷（下次加重量，加不上就同重量多做次数）；大动作4–6次×3组，小动作8–12次×3–4组；蛋白质每天约等于体重斤数的克数；偏瘦小幅热量盈余，偏胖适度缺口；少加工糖。回答用中文，简洁、具体到数字，不说空话。';
+
+const seed = () => ({
+  onboarded: false, obStep: 0, screen: 'onboard', back: null,
+  profile: { sex: '男', height: 175, weight: 65.2, age: 26, goal: 'cut' },
+  api: { url: 'https://api.deepseek.com', key: '', model: 'deepseek-chat' },
+  body: { weight: 65.2, bf: null, steps: 6420, sleep: 7.5, cardio: null, waist: 76, chest: 92, arm: null },
+  supp: { whey: false, creatine: true },
+  meals: [{ id: 1, slot: '早餐', text: '鸡蛋两个 牛奶一杯 燕麦', p: 20, kcal: 380, by: '本地估算' }, { id: 2, slot: '午餐', text: '鸡胸肉150克 米饭一碗 西兰花', p: 42, kcal: 440, by: '本地估算' }],
+  mealId: 3, mealSlot: '晚餐', mealText: '', mealBusy: false,
+  dayIdx: 0, wEx: 0, wSets: [[], [], [], [], []], wW: null, wR: null, wRest: null, wFin: false, wAI: '', wAIBusy: false,
+  hEx: '平板卧推', report: null, repBusy: false, repErr: '', apiMsg: '', apiBusy: false, showKey: false
+});
+
+class Component extends DCLogic {
+  state = (() => { const s = seed(); try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) Object.assign(s, j, { wRest: null, mealBusy: false, repBusy: false, wAIBusy: false, apiBusy: false }); } catch (e) {} return { ...s, now: Date.now(), pad: null }; })();
+
+  componentDidMount() { this.tick = setInterval(() => { if (this.state.wRest) this.setState({ now: Date.now() }); }, 500); }
+  componentWillUnmount() { clearInterval(this.tick); }
+  componentDidUpdate() {
+    const s = this.state, keep = {};
+    ['onboarded', 'obStep', 'screen', 'back', 'profile', 'api', 'body', 'supp', 'meals', 'mealId', 'mealSlot', 'wEx', 'wSets', 'wFin', 'wAI', 'hEx', 'report'].forEach(k => keep[k] = s[k]);
+    try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch (e) {}
+  }
+  resetAll = () => this.setState({ ...seed(), now: Date.now(), pad: null });
+
+  go = (screen, back) => this.setState({ screen, back: back || null, pad: null });
+  goBack = () => this.go(this.state.back || 'home');
+
+  async ai(messages) {
+    const { url, key, model } = this.state.api;
+    if (!key) throw new Error('还没配置 API Key');
+    const r = await fetch(url.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model, messages, temperature: 0.3 }) });
+    if (!r.ok) throw new Error('请求失败 HTTP ' + r.status);
+    const j = await r.json();
+    return j.choices[0].message.content.trim();
+  }
+
+  plan() { return PLAN[this.state.dayIdx]; }
+  stepOf(e) { return e.step || parseFloat(this.props.weightStep ?? '2.5') || 2.5; }
+  tgt(e) {
+    const [w, r] = e.last, st = this.stepOf(e);
+    if (r.every(x => x >= e.hi)) return { w: w + st, r: e.lo, why: `上次 ${r.length} 组都做满 ${e.hi} 下，今天加 ${f1(st)} kg` };
+    const nr = Math.min(e.hi, Math.min(...r) + 1);
+    return { w, r: nr, why: `上次没全做满，重量不变，每组争取 ${nr} 下` };
+  }
+  next(e, sets) {
+    if (!sets.length) return '今天没做，下次照旧';
+    const w = Math.max(...sets.map(x => x.w)), top = sets.filter(x => x.w === w);
+    if (top.length >= e.n && top.every(x => x.r >= e.hi)) return `下次 ${f1(w + this.stepOf(e))} kg × ${e.lo}`;
+    return `下次 ${w ? f1(w) + ' kg' : '自重'}，每组争取 ${Math.min(e.hi, Math.min(...top.map(x => x.r)) + 1)} 下`;
+  }
+  wCur() {
+    const s = this.state, e = this.plan().ex[s.wEx], sets = s.wSets[s.wEx], l = sets[sets.length - 1], t = this.tgt(e);
+    return { e, t, sets, w: s.wW ?? (l ? l.w : t.w), r: s.wR ?? (l ? l.r : t.r) };
+  }
+  restSec(e) { const p = this.props.restPreset ?? '大动作 3 分 / 小动作 90 秒'; if (p === '不计时') return 0; const sh = p.indexOf('2 分') >= 0; return e.big ? (sh ? 120 : 180) : (sh ? 60 : 90); }
+  wAdj = (f, d) => { const c = this.wCur(); if (f === 'w') this.setState({ wW: Math.max(0, Math.round((c.w + d * this.stepOf(c.e)) * 10) / 10) }); else this.setState({ wR: Math.max(1, c.r + d) }); };
+  wDone = () => {
+    const c = this.wCur(), sec = this.restSec(c.e);
+    this.setState(s => ({ wSets: s.wSets.map((x, i) => i === s.wEx ? [...x, { w: c.w, r: c.r }] : x), wW: null, wR: null, wRest: sec ? { end: Date.now() + sec * 1000, total: sec } : null, now: Date.now() }));
+  };
+  wFinish = () => this.setState({ wFin: true, wRest: null, wAI: '' });
+  wAsk = async () => {
+    const ex = this.plan().ex, s = this.state;
+    const sum = ex.map((e, i) => `${e.name}：${s.wSets[i].map(x => `${x.w || '自重'}kg×${x.r}`).join('，') || '未做'}（上次 ${e.last[0]}kg×${e.last[1].join('/')}，目标 ${e.lo}–${e.hi} 下）`).join('\n');
+    this.setState({ wAIBusy: true, wAI: '' });
+    try { const t = await this.ai([{ role: 'system', content: SYS }, { role: 'user', content: `今天${this.plan().day}日训练：\n${sum}\n请逐个动作告诉我下次加重量还是加次数，最后一句话总评。不超过120字。` }]); this.setState({ wAI: t, wAIBusy: false }); }
+    catch (e) { this.setState({ wAI: e.message + '。上面的「下次目标」是本地按渐进超负荷规则算的，不依赖 AI。', wAIBusy: false }); }
+  };
+
+  openPad = (key, label, unit, val, dec) => this.setState({ pad: { key, label, unit, dec, buf: val == null ? '' : f1(val), fresh: true } });
+  padKey = k => this.setState(s => {
+    const p = s.pad; if (!p) return null;
+    if (k === '.' && (!p.dec || (!p.fresh && p.buf.includes('.')))) return null;
+    let b = p.fresh ? '' : p.buf;
+    if (k === '⌫') b = b.slice(0, -1); else if (k === '.') b = (b || '0') + '.'; else if (b.length < 6) b = b === '0' ? k : b + k;
+    return { pad: { ...p, buf: b, fresh: false } };
+  });
+  padOk = () => {
+    const p = this.state.pad, v = p.buf === '' ? null : parseFloat(p.buf), [g, f] = p.key.split('.'), patch = { pad: null };
+    if (g === 'w') { if (v != null) patch[f === 'w' ? 'wW' : 'wR'] = f === 'w' ? v : Math.max(1, Math.round(v)); }
+    else { patch[g] = { ...this.state[g], [f]: v }; if (g === 'profile' && f === 'weight' && v) patch.body = { ...this.state.body, weight: v }; if (g === 'body' && f === 'weight' && v) patch.profile = { ...this.state.profile, weight: v }; }
+    this.setState(patch);
+  };
+  padClose = () => this.setState({ pad: null });
+
+  mealAdd = async () => {
+    const text = this.state.mealText.trim(); if (!text) return;
+    const id = this.state.mealId, slot = this.state.mealSlot;
+    this.setState(s => ({ meals: [...s.meals, { id, slot, text, p: null, kcal: null, by: '估算中…' }], mealId: id + 1, mealText: '', mealBusy: true }));
+    let r, by = 'AI 估算';
+    try {
+      const t = await this.ai([{ role: 'system', content: '你是营养估算助手。只输出JSON：{"protein":克数,"kcal":千卡}，按中国常见份量估算。' }, { role: 'user', content: text }]);
+      const j = JSON.parse(t.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); r = { p: Math.round(j.protein), kcal: Math.round(j.kcal) };
+    } catch (e) { r = localEst(text); by = this.state.api.key ? 'AI 失败 · 本地估算' : '本地估算'; }
+    this.setState(s => ({ meals: s.meals.map(m => m.id === id ? { ...m, ...r, by } : m), mealBusy: false }));
+  };
+  analyze = async () => {
+    const s = this.state, pt = this.targets();
+    const data = `目标：${GOALS.find(g => g[0] === s.profile.goal)[1]}；${s.profile.sex} ${s.profile.height}cm ${s.profile.weight}kg；蛋白质目标 ${pt.p}g，热量目标 ${pt.kcal}kcal。\n近14天体重：${BW.join(',')}\n主要动作记录：${Object.entries(HIST).map(([k, v]) => k + ' ' + v.map(x => `${x[0]} ${x[1]}kg×${x[2]}`).join('；')).join('\n')}\n今天饮食：${s.meals.map(m => m.slot + ' ' + m.text).join('；')}\n睡眠 ${s.body.sleep ?? '-'}h，步数 ${s.body.steps ?? '-'}`;
+    this.setState({ repBusy: true, repErr: '' });
+    try {
+      const t = await this.ai([{ role: 'system', content: SYS }, { role: 'user', content: data + '\n\n写一份本周报告，严格分四段，每段以【训练】【饮食】【身体】【下周建议】开头。下周建议用 1. 2. 3. 编号，每条具体到重量/克数。' }]);
+      const parts = []; t.replace(/【([^】]+)】([\s\S]*?)(?=【|$)/g, (m, h, b) => { parts.push([h, b.trim()]); return m; });
+      this.setState({ report: parts.length ? parts : [['分析', t]], repBusy: false });
+    } catch (e) { this.setState({ repBusy: false, repErr: e.message }); }
+  };
+  testApi = async () => {
+    this.setState({ apiBusy: true, apiMsg: '' });
+    try { await this.ai([{ role: 'user', content: '回复：连接成功' }]); this.setState({ apiBusy: false, apiMsg: 'ok' }); }
+    catch (e) { this.setState({ apiBusy: false, apiMsg: e.message }); }
+  };
+  setApi = k => ev => this.setState({ api: { ...this.state.api, [k]: ev.target.value }, apiMsg: '' });
+  targets() {
+    const p = this.state.profile, g = GOALS.find(x => x[0] === p.goal) || GOALS[2];
+    const bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age + (p.sex === '男' ? 5 : -161);
+    return { p: Math.round(p.weight * 2), kcal: Math.round((bmr * 1.45 + g[3]) / 50) * 50, g };
+  }
+
+  renderVals() {
+    const s = this.state, sc = s.screen, T = this.targets();
+    const tabsOf = ['home', 'history', 'report', 'me'], TITLES = { onboard: '', home: '今天', train: `${this.plan().day} · 训练中`, diet: '饮食', history: '历史', report: 'AI 分析', me: '我的', api: 'AI 接口设置' };
+    const JL = [['onboard', '首次引导'], ['home', '今日首页'], ['train', '训练录入'], ['diet', '饮食录入'], ['history', '历史与进步曲线'], ['report', 'AI 分析报告'], ['me', '个人资料与目标'], ['api', 'API 设置']];
+    const pp = s.pad;
+    const v = {
+      jumps: JL.map(([k, l]) => ({ label: l, go: () => this.go(k, ['train', 'diet', 'api'].includes(k) ? (k === 'api' ? 'me' : 'home') : null), bg: sc === k ? 'color-mix(in srgb, var(--color-accent) 14%, transparent)' : 'transparent', fg: sc === k ? 'var(--color-accent-200)' : 'var(--color-neutral-400)' })),
+      resetAll: this.resetAll, navTitle: TITLES[sc], navBack: !!s.back && !tabsOf.includes(sc), navNoBack: !(s.back && !tabsOf.includes(sc)), goBack: this.goBack,
+      tabOn: tabsOf.includes(sc),
+      tabs: [['home', '今天'], ['history', '历史'], ['report', '分析'], ['me', '我的']].map(([k, l]) => ({ label: l, go: () => this.go(k), fg: sc === k ? 'var(--color-text)' : 'var(--color-neutral-500)', bar: sc === k ? 'var(--color-accent)' : 'transparent' })),
+      padOn: !!pp, padLabel: pp ? pp.label : '', padUnit: pp ? pp.unit : '', padVal: pp ? (pp.buf || '—') : '',
+      padKeys: KEYS.map(k => ({ k, on: () => this.padKey(k), fg: k === '.' && pp && !pp.dec ? 'var(--color-neutral-700)' : 'var(--color-text)' })),
+      padOk: this.padOk, padClose: this.padClose,
+      isOnboard: sc === 'onboard', isHome: sc === 'home', isTrain: sc === 'train', isDiet: sc === 'diet', isHistory: sc === 'history', isReport: sc === 'report', isMe: sc === 'me', isApi: sc === 'api'
+    };
+    return Object.assign(v, this.vOnboard(T), this.vHome(T), this.vTrain(), this.vDiet(T), this.vHistory(), this.vReport(), this.vMe(T), this.vApi());
+  }
+  vOnboard(T) {
+    const s = this.state, st = s.obStep, p = s.profile;
+    const selB = on => on ? 'var(--color-accent)' : 'var(--color-divider)';
+    return {
+      ob0: st === 0, ob1: st === 1, ob2: st === 2, obKicker: `${st + 1} / 3`,
+      obGoals: GOALS.map(([k, l, d]) => ({ l, d, bd: selB(p.goal === k), fg: p.goal === k ? 'var(--color-accent-200)' : 'var(--color-text)', pick: () => this.setState({ profile: { ...p, goal: k } }) })),
+      obSex: ['男', '女'].map(x => ({ l: x, bd: selB(p.sex === x), fg: p.sex === x ? 'var(--color-accent-200)' : 'var(--color-text)', pick: () => this.setState({ profile: { ...p, sex: x } }) })),
+      obFields: Object.entries(PROF_F).map(([k, [l, u, d]]) => ({ l, u, v: p[k] == null ? '—' : f1(p[k]), open: () => this.openPad('profile.' + k, l, u, p[k], d) })),
+      obTarget: `每天蛋白质 ${T.p} g · 热量约 ${T.kcal.toLocaleString()} kcal`,
+      obTargetWhy: `蛋白质 = 体重的斤数（${f1(p.weight * 2)} 斤）；热量按「${T.g[1]}」${T.g[3] > 0 ? '小幅盈余' : T.g[3] < 0 ? '适度缺口' : '持平'}`,
+      obPlan: PLAN.map((d, i) => ({ day: ['周一', '周三', '周五'][i] + ' · ' + d.day, sub: d.sub, ex: d.ex.map(e => e.name).join('、') })),
+      obPrev: () => this.setState({ obStep: Math.max(0, st - 1) }), obHasPrev: st > 0,
+      obNext: () => st < 2 ? this.setState({ obStep: st + 1 }) : this.setState({ onboarded: true, screen: 'home', back: null }),
+      obBtn: st < 2 ? '下一步' : '开始记录'
+    };
+  }
+  vHome(T) {
+    const s = this.state, d = this.plan(), done = s.wSets.reduce((a, x) => a + x.length, 0), all = d.ex.reduce((a, e) => a + e.n, 0);
+    const pS = s.meals.reduce((a, m) => a + (m.p || 0), 0), kS = s.meals.reduce((a, m) => a + (m.kcal || 0), 0);
+    const tile = (k) => { const [l, u, dec] = BODY_F[k], val = s.body[k]; return { l, u: val == null ? '' : u, v: val == null ? '记录' : (k === 'steps' ? val.toLocaleString() : f1(val)), fg: val == null ? 'var(--color-neutral-500)' : 'var(--color-text)', open: () => this.openPad('body.' + k, l, u, val, dec) }; };
+    const tog = (k, l, sub) => ({ l, sub, on: s.supp[k], fg: s.supp[k] ? 'var(--color-accent-200)' : 'var(--color-neutral-400)', bd: s.supp[k] ? 'var(--color-accent)' : 'var(--color-divider)', t: s.supp[k] ? '已吃' : '没吃', flip: () => this.setState({ supp: { ...s.supp, [k]: !s.supp[k] } }) });
+    return {
+      hDate: '10月12日 周一', hTitle: `今天练${d.day}`, hSub: `${d.sub} · ${d.ex.length} 个动作 · ${all} 组`,
+      hStatus: s.wFin ? '已完成' : done ? `进行中 ${done}/${all} 组` : '未开始', hStatusFg: s.wFin ? 'var(--color-accent-300)' : 'var(--color-neutral-500)',
+      hBtn: s.wFin ? '查看今天的训练' : done ? '继续训练' : '开始训练', hStart: () => this.go('train', 'home'),
+      hTip: '上次拉日：硬拉 60 kg 三组都做满 6 下，下次加到 62.5 kg；引体向上停在 5 下，下次每组争取 6 下。',
+      hP: `${pS}`, hPT: `/ ${T.p} g 蛋白质`, hPPct: Math.min(100, Math.round(pS / T.p * 100)), hK: `${kS.toLocaleString()} / ${T.kcal.toLocaleString()} kcal`,
+      hPLeft: pS >= T.p ? '今天蛋白质够了' : `还差 ${T.p - pS} g，约等于鸡胸肉 ${Math.round((T.p - pS) / 23 * 100 / 10) * 10} g`,
+      hMeals: s.meals.length ? s.meals.map(m => m.slot).filter((x, i, a) => a.indexOf(x) === i).join(' · ') + ' 已记' : '还没记',
+      hDiet: () => this.go('diet', 'home'),
+      hDaily: ['weight', 'steps', 'sleep', 'cardio'].map(tile), hWeekly: ['bf', 'waist', 'chest', 'arm'].map(tile),
+      hSupp: [tog('whey', '蛋白粉', '1 勺 ≈ 24 g 蛋白质'), tog('creatine', '肌酸', '5 g')],
+      hPhoto: s.supp.photo ? '本周已拍 · 10月12日' : '本周还没拍', hPhotoBtn: s.supp.photo ? '重拍' : '拍照',
+      hPhotoTap: () => this.setState({ supp: { ...s.supp, photo: true } })
+    };
+  }
+  vTrain() {
+    const s = this.state, ex = this.plan().ex, c = this.wCur(), e = c.e, all = c.sets.length >= e.n, last = s.wEx === ex.length - 1;
+    let rest = { on: false, txt: '', pct: 0, fg: '' };
+    if (s.wRest) { const rem = Math.max(0, Math.ceil((s.wRest.end - s.now) / 1000)); rest = { on: true, txt: rem ? `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}` : '可以开始了', pct: Math.round(rem / s.wRest.total * 1000) / 10, fg: rem ? 'var(--color-text)' : 'var(--color-accent-300)' }; }
+    const diff = (x, i) => { const [lw, lr] = e.last; if (x.w > lw) return `+${f1(x.w - lw)} kg`; if (lr[i] == null || x.w < lw) return ''; return x.r > lr[i] ? `+${x.r - lr[i]} 下` : x.r === lr[i] ? '持平' : ''; };
+    const wl = w => w ? f1(w) : '自重';
+    const vol = s.wSets.reduce((t, r) => t + r.reduce((u, x) => u + x.w * x.r, 0), 0), cnt = s.wSets.reduce((t, r) => t + r.length, 0);
+    return {
+      wFin: s.wFin, wLive: !s.wFin,
+      wTabs: ex.map((x, i) => { const n = s.wSets[i].length, on = i === s.wEx, d = n >= x.n; return { name: x.name, cnt: d ? `✓ ${n}/${x.n}` : `${n}/${x.n}`, fg: on ? 'var(--color-text)' : 'var(--color-neutral-500)', cntFg: d ? 'var(--color-accent-300)' : 'var(--color-neutral-500)', bar: on ? 'var(--color-accent)' : 'transparent', go: () => this.setState({ wEx: i, wW: null, wR: null, wFin: false }) }; }),
+      wKicker: `第 ${s.wEx + 1} / ${ex.length} 个 · ${e.lo}–${e.hi} 下 × ${e.n} 组`, wName: e.name,
+      wLastTxt: `${wl(e.last[0])}${e.last[0] ? ' kg' : ''} × ${e.last[1].join(' · ')}`, wTgtTxt: `${wl(c.t.w)}${c.t.w ? ' kg' : ''} × ${c.t.r}`, wWhy: c.t.why,
+      wRows: c.sets.map((x, i) => ({ no: i + 1, v: `${wl(x.w)}${x.w ? ' kg' : ''} × ${x.r}`, diff: diff(x, i), del: () => this.setState(st => ({ wSets: st.wSets.map((r, k) => k === st.wEx ? r.filter((_, j) => j !== i) : r) })) })),
+      wRestOn: rest.on, wRestTxt: rest.txt, wRestPct: rest.pct, wRestFg: rest.fg, wSkip: () => this.setState({ wRest: null }),
+      wSetLabel: all ? `${e.n} 组已完成` : `第 ${c.sets.length + 1} 组`, wSetHint: c.sets.length ? '沿用上一组' : '按今天目标',
+      wW: f1(c.w), wWUnit: e.last[0] || c.w ? '重量 · kg' : '负重 · kg（0 = 自重）', wR: c.r,
+      wWMinus: () => this.wAdj('w', -1), wWPlus: () => this.wAdj('w', 1), wRMinus: () => this.wAdj('r', -1), wRPlus: () => this.wAdj('r', 1),
+      wPadW: () => this.openPad('w.w', '重量', 'kg', c.w, 1), wPadR: () => this.openPad('w.r', '次数', '下', c.r, 0),
+      wPrimary: all ? (last ? '完成训练' : `下一个：${ex[s.wEx + 1].name}`) : `完成第 ${c.sets.length + 1} 组`,
+      wOnPrimary: all ? (last ? this.wFinish : () => this.setState({ wEx: s.wEx + 1, wW: null, wR: null })) : this.wDone,
+      wExtra: all, wOnExtra: this.wDone,
+      wSum: `${cnt} 组 · 容量 ${Math.round(vol).toLocaleString()} kg`,
+      wNext: ex.map((x, i) => ({ name: x.name, did: s.wSets[i].map(y => `${wl(y.w)}×${y.r}`).join(' · ') || '未做', nx: this.next(x, s.wSets[i]) })),
+      wAsk: this.wAsk, wAIBusy: s.wAIBusy, wAIOn: !!s.wAI, wAI: s.wAI, wAskTxt: s.wAIBusy ? 'AI 分析中…' : s.wAI ? '重新点评' : 'AI 点评这次训练',
+      wHome: () => this.go('home')
+    };
+  }
+  vDiet(T) {
+    const s = this.state, pS = s.meals.reduce((a, m) => a + (m.p || 0), 0), kS = s.meals.reduce((a, m) => a + (m.kcal || 0), 0);
+    return {
+      dP: `${pS}`, dPT: `/ ${T.p} g`, dK: `${kS.toLocaleString()}`, dKT: `/ ${T.kcal.toLocaleString()} kcal`, dPPct: Math.min(100, Math.round(pS / T.p * 100)), dKPct: Math.min(100, Math.round(kS / T.kcal * 100)),
+      dSlots: ['早餐', '午餐', '晚餐', '加餐'].map(x => ({ l: x, bd: s.mealSlot === x ? 'var(--color-accent)' : 'transparent', fg: s.mealSlot === x ? 'var(--color-accent-200)' : 'var(--color-neutral-400)', pick: () => this.setState({ mealSlot: x }) })),
+      dText: s.mealText, dOnText: ev => this.setState({ mealText: ev.target.value }), dKey: ev => { if (ev.key === 'Enter') this.mealAdd(); },
+      dAdd: this.mealAdd, dBtn: s.mealBusy ? '估算中…' : '记下',
+      dQuick: ['鸡蛋两个', '牛奶一杯', '蛋白粉一勺', '鸡胸肉150克', '米饭一碗'].map(t => ({ t, on: () => this.setState(st => ({ mealText: (st.mealText ? st.mealText + ' ' : '') + t })) })),
+      dMeals: [...s.meals].reverse().map(m => ({ slot: m.slot, text: m.text, p: m.p == null ? '…' : `${m.p} g`, k: m.kcal == null ? '' : `${m.kcal} kcal`, by: m.by, del: () => this.setState(st => ({ meals: st.meals.filter(x => x.id !== m.id) })) })),
+      dHint: s.api.key ? '写吃了什么，AI 估算蛋白质和热量。' : '写吃了什么。还没配置 AI，先用本地食物表粗估，配置后更准。'
+    };
+  }
+  vHistory() {
+    const s = this.state, data = HIST[s.hEx] || HIST['平板卧推'], W = 354, H = 140, P = 16;
+    const line = (vals) => { const mn = Math.min(...vals), mx = Math.max(...vals), sp = (mx - mn) || 1; return vals.map((v, i) => ({ x: Math.round(P + i * (W - 2 * P) / (vals.length - 1)), y: Math.round(P + (1 - (v - mn) / sp) * (H - 2 * P)) })); };
+    const pts = line(data.map(d => d[1] + d[2] * 0.01));
+    const bpts = line(BW), first = data[0], lastD = data[data.length - 1];
+    return {
+      hxChips: Object.keys(HIST).map(k => ({ l: k, bd: s.hEx === k ? 'var(--color-accent)' : 'var(--color-divider)', fg: s.hEx === k ? 'var(--color-accent-200)' : 'var(--color-neutral-400)', pick: () => this.setState({ hEx: k }) })),
+      hxNow: `${f1(lastD[1])} kg × ${lastD[2]}`, hxGain: `6 周 +${f1(lastD[1] - first[1])} kg`,
+      hxPts: pts.map(p => p.x + ',' + p.y).join(' '), hxDots: pts.map((p, i) => ({ x: p.x, y: p.y, lb: f1(data[i][1]), ly: p.y - 8, d: data[i][0] })),
+      hxW: W, hxH: H, hxView: `0 0 ${W} ${H}`,
+      bwPts: bpts.map(p => p.x + ',' + p.y).join(' '), bwNow: `${f1(BW[BW.length - 1])} kg`, bwGain: `14 天 ${f1(BW[BW.length - 1] - BW[0])} kg`,
+      hxSess: SESS.map(([d, t, m]) => ({ d, t, m }))
+    };
+  }
+  vReport() {
+    const s = this.state, rep = s.report || SAMPLE_REPORT;
+    return {
+      rSrc: s.report ? `${s.api.model} · 刚刚生成` : (s.api.key ? '示例报告 · 点下方按钮用你的数据生成' : '示例报告 · 配置 API 后可用你的数据生成'),
+      rSecs: rep.map(([h, t]) => ({ h, t })),
+      rBtn: s.repBusy ? '分析中…' : '分析本周数据', rGo: s.api.key ? this.analyze : () => this.go('api', 'report'), rBtnTxt: s.api.key ? (s.repBusy ? '分析中…' : '分析本周数据') : '先配置 AI 接口',
+      rErrOn: !!s.repErr, rErr: s.repErr
+    };
+  }
+  vMe(T) {
+    const s = this.state, p = s.profile;
+    return {
+      mGoals: GOALS.map(([k, l]) => ({ l, bd: p.goal === k ? 'var(--color-accent)' : 'transparent', fg: p.goal === k ? 'var(--color-accent-200)' : 'var(--color-neutral-400)', pick: () => this.setState({ profile: { ...p, goal: k } }) })),
+      mFields: Object.entries(PROF_F).map(([k, [l, u, d]]) => ({ l, v: `${p[k] == null ? '—' : f1(p[k])} ${u}`, open: () => this.openPad('profile.' + k, l, u, p[k], d) })),
+      mTarget: `蛋白质 ${T.p} g · 热量 ${T.kcal.toLocaleString()} kcal`,
+      mPlan: PLAN.map((d, i) => ({ day: ['周一', '周三', '周五'][i] + ' · ' + d.day, ex: d.ex.map(e => `${e.name} ${e.lo}–${e.hi}×${e.n}`).join('　') })),
+      mApi: s.api.key ? `${s.api.model} · 已配置` : '未配置', mApiFg: s.api.key ? 'var(--color-accent-300)' : 'var(--color-neutral-500)',
+      mGoApi: () => this.go('api', 'me'), mRedo: () => this.setState({ screen: 'onboard', obStep: 0, back: null })
+    };
+  }
+  vApi() {
+    const s = this.state, a = s.api, ok = s.apiMsg === 'ok';
+    return {
+      aUrl: a.url, aKey: a.key, aModel: a.model, aOnUrl: this.setApi('url'), aOnKey: this.setApi('key'), aOnModel: this.setApi('model'),
+      aKeyType: s.showKey ? 'text' : 'password', aEye: s.showKey ? '隐藏' : '显示', aToggleKey: () => this.setState({ showKey: !s.showKey }),
+      aModels: ['deepseek-chat', 'deepseek-reasoner'].map(m => ({ m, bd: a.model === m ? 'var(--color-accent)' : 'var(--color-divider)', fg: a.model === m ? 'var(--color-accent-200)' : 'var(--color-neutral-400)', pick: () => this.setState({ api: { ...a, model: m }, apiMsg: '' }) })),
+      aTest: this.testApi, aTestTxt: s.apiBusy ? '测试中…' : '测试连接',
+      aMsgOn: !!s.apiMsg, aMsg: ok ? '连接成功，可以用了。' : `连接失败：${s.apiMsg}`, aMsgFg: ok ? 'var(--color-accent-300)' : 'var(--color-neutral-300)',
+      aClear: () => this.setState({ api: { ...a, key: '' }, apiMsg: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>
