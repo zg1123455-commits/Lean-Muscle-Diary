@@ -72,6 +72,8 @@ services:
     build: ../../admin
     image: fit/admin:${TAG:-latest}
     restart: unless-stopped
+    environment:
+      BACKEND_URL: http://fit-server:8080
     networks: [internal]
 
   nginx:

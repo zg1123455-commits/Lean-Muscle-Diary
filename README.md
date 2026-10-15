@@ -4,7 +4,8 @@
 
 ```
 design/                   设计稿（claude.ai/design 导出，只读；小程序界面由它生成）
-miniapp/                  微信小程序
+miniapp/                  ① 微信小程序（开发者工具打开这个目录）
+  project.config.json     开发者工具项目配置
   miniprogram/            ← 小程序代码（app.json 在这里）
     pages/app/            主页面（app.wxml / svg.wxs / gen.wxss 由工具生成，勿手改）
     proto/                logic.js 设计稿逻辑（生成）· app-logic.js 真机适配（手写）
@@ -12,15 +13,14 @@ miniapp/                  微信小程序
     services/             网络层（callContainer、签名、登录、AI、上传）
     components/vnode/     渲染动画、相机等动态元素
   tools/                  dc2wxml.mjs 设计稿→小程序转换器、音效生成、冒烟测试
-server/                   Java 后端（Maven 多模块，见下表）
-admin/                    管理后台（React）
+server/                   ② 后端服务（Maven 多模块，见下表；Dockerfile 独立成镜像）
+admin/                    ③ 管理后台（React；Dockerfile = Nginx 静态页 + 转发 /admin/api 到后端，独立成镜像）
 deploy/
   local/                  本地联调：start.sh、.env（不提交）、data/（本地文件和日志）
-  cloudrun/               微信云托管：Dockerfile、.env（本机密钥，不提交）
+  cloudrun/               微信云托管：.env（本机密钥，不提交）
   selfhost/               自建服务器：docker-compose、Nginx、备份脚本
 docs/                     测试记录
-project.config.json       微信开发者工具入口（打开仓库根目录即可，指向 miniapp/miniprogram/）
-container.config.json     微信云托管构建配置（平台要求放在根目录）
+container.config.json     微信云托管·后端服务构建配置（目标目录 server/）
 ```
 
 **AI 只用 DeepSeek**：默认模型 `deepseek-flash`（文字和图片识别都用它），可选 `deepseek-v4-pro`。Key 通过环境变量 `DEEPSEEK_API_KEY` 在启动时加密写入数据库，后台也能改；小程序「自带 Key」模式同样只能填 DeepSeek。
@@ -34,7 +34,7 @@ deploy/local/start.sh                      # 后端 http://127.0.0.1:8080（首�
 cd admin && npm install && npm run dev     # 管理端 http://127.0.0.1:5173/admin/
 ```
 
-- **小程序**：用微信开发者工具打开仓库根目录，点「编译」。在模拟器里会自动请求本机后端（`miniapp/miniprogram/services/config.ts` 里的 `LOCAL_IN_DEVTOOLS`）；真机预览、体验版和正式版走云托管。
+- **小程序**：用微信开发者工具打开 `miniapp/` 目录，点「编译」。在模拟器里会自动请求本机后端（`miniapp/miniprogram/services/config.ts` 里的 `LOCAL_IN_DEVTOOLS`）；真机预览、体验版和正式版走云托管。
 - **微信登录**：本地默认是模拟模式，每次登录都是同一个开发账号。要用真实微信登录，在 `.env` 里填 `WX_SECRET`，并把 `WX_MOCK` 改为 `false`。
 - **文件**：存在 `deploy/local/data/files/`，下载地址由后端签名，10 分钟有效。
 - **后台账号**：`admin`，初始密码是 `.env` 里的 `FIT_ADMIN_INIT_PASSWORD`，首次登录要改密码。
@@ -58,7 +58,7 @@ npm test       # 在 Node 里跑主流程冒烟测试（不需要微信开发者
 - `services/records.ts`：训练、饮食、身体记录的离线队列。先存手机，有网就按顺序发给后端；服务端按客户端 ID 去重，重复发送不会多记。
 - 设计稿更新后，重新导出到 `design/`，再执行 `npm run gen`。
 
-用微信开发者工具打开**仓库根目录**（AppID `wx62d08611fea002e6` 已配置）。小程序通过 `wx.cloud.callContainer` 调用云托管服务，不需要登记 request 域名；「自带 Key」模式直连 DeepSeek，需要把 `https://api.deepseek.com` 加入 request 合法域名。
+用微信开发者工具打开 **`miniapp/` 目录**（AppID `wx62d08611fea002e6` 已配置）。小程序通过 `wx.cloud.callContainer` 调用云托管服务，不需要登记 request 域名；「自带 Key」模式直连 DeepSeek，需要把 `https://api.deepseek.com` 加入 request 合法域名。
 
 ## 后端
 
@@ -100,19 +100,37 @@ cd admin && npm install && npm run dev    # http://localhost:5173/admin/ ，接�
 
 ## 部署到微信云托管（当前方式）
 
-`deploy/cloudrun/Dockerfile` 把管理后台和后端打成一个镜像，`container.config.json` 设置端口 8080，并固定 1 个实例。
+后端和管理后台是**两个独立的云托管服务**，各自构建、各自发布，互不影响：
 
-- 键值存储用进程内实现（`fit.kv=memory`），所以只能跑单实例。要扩容到多实例，先买腾讯云 Redis，再把环境变量 `FIT_KV` 设为 `redis`，并配置 `REDIS_HOST` / `REDIS_PASSWORD`。
+| 服务 | 目录 | 端口 | 配置 | 说明 |
+|---|---|---|---|---|
+| 后端 `springboot-vbqm` | `server/` | 8080 | 根目录 `container.config.json` | 固定 1 个实例 |
+| 管理后台（新建，如 `fit-admin`） | `admin/` | 80 | `admin/container.config.json` | 0–1 个实例，没人用时不计费 |
+
+- 键值存储用进程内实现（`fit.kv=memory`），所以后端只能跑单实例。要扩容到多实例，先买腾讯云 Redis，再把环境变量 `FIT_KV` 设为 `redis`，并配置 `REDIS_HOST` / `REDIS_PASSWORD`。
 - 文件存在云托管对象存储：小程序用 `wx.cloud.uploadFile` 直传，后端用开放接口读取和删除。
 - 数据库连接信息由云托管注入（`MYSQL_ADDRESS` / `MYSQL_USERNAME` / `MYSQL_PASSWORD`）；`fitness` 库首次启动时自动创建，表结构由 Flyway 迁移。
 
-控制台需要做的事：
+**后端服务**（`springboot-vbqm`）：
 
 1. **服务设置 → 环境变量**：把本机 `deploy/cloudrun/.env` 里的 `CRYPTO_KEY`、`JWT_SECRET`、`FIT_ADMIN_INIT_PASSWORD`、`DEEPSEEK_API_KEY` 填进去，再补上 `WX_APPID`、`WX_SECRET`。
 2. **云托管 → 开放接口服务**：开启，并在「微信令牌权限配置」里加入 `/tcb/batchdownloadfile`、`/tcb/batchdeletefile`、`/wxa/msg_sec_check`。
 3. **对象存储 → 权限设置**：选「仅创建者可读写」。
-4. **服务 → 版本管理 → 新建版本**：选代码仓库 GitHub `Lean-Muscle-Diary` 的 `main` 分支，按 `container.config.json` 构建发布。
-5. 发布后访问 `https://<公网域名>/admin/` 登录后台，用户名 `admin`，初始密码是 `FIT_ADMIN_INIT_PASSWORD`。
+4. **版本管理 → 新建版本**：代码仓库 GitHub `Lean-Muscle-Diary`，分支 `main`，**目标目录 `server`**，Dockerfile 名 `Dockerfile`，端口 `8080`。
+
+**管理后台服务**：
+
+1. **新建服务**（如 `fit-admin`）→ 版本管理 → 新建版本：同一个仓库和分支，**目标目录 `admin`**，Dockerfile 名 `Dockerfile`，端口 `80`。
+2. **环境变量** `BACKEND_URL` = 后端服务的公网域名，如 `https://springboot-vbqm-328634-10-1506646169.sh.run.tcloudbase.com`（末尾不要加 `/`）。
+3. 发布后访问 `https://<管理后台公网域名>/admin/` 登录，用户名 `admin`，初始密码是 `FIT_ADMIN_INIT_PASSWORD`。
+
+本机验证镜像：
+
+```bash
+docker build -t fit-server server
+docker build -t fit-admin admin
+docker run -p 8090:80 -e BACKEND_URL=http://host.docker.internal:8080 fit-admin   # http://localhost:8090/admin/
+```
 
 小程序的环境 ID 和服务名在 `miniapp/miniprogram/services/config.ts` 的 `cloud` 字段。
 

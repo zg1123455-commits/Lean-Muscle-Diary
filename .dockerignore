@@ -1,8 +1,0 @@
-**/node_modules
-**/target
-admin/dist
-miniapp
-design
-deploy
-docs
-.git

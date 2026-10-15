@@ -19,11 +19,7 @@ public class SecurityHeaders extends OncePerRequestFilter {
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("X-Frame-Options", "DENY");
         res.setHeader("Referrer-Policy", "no-referrer");
-        String uri = req.getRequestURI();
-        if (uri.startsWith("/admin/assets/")) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-        else res.setHeader("Cache-Control", "no-store");
-        if (uri.startsWith("/admin") && !uri.startsWith("/admin/api/"))
-            res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'");
+        res.setHeader("Cache-Control", "no-store");
         chain.doFilter(req, res);
     }
 }
