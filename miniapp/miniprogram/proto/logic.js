@@ -980,8 +980,8 @@ class Component extends DCLogic {
     const ai = rest ? (ok ? '休息日：AI 会参考睡眠和身体状态，安排下次训练的重量。' : '休息日也记一下，AI 会据此安排下次训练。') : !ok ? '填完这三项，AI 会按你今天的状态调整重量和组数。不填就按默认计划。' : tired ? '今天状态一般：AI 会把加重改成保持，组间多休息 30 秒。' : '状态不错：今天按计划加重，卧推目标 40 kg × 6。';
     const next = ck.streak + 1;
     return {
-      ckSheetOn: s.screen === 'home' && !!s.privacy && !!s.onboarded && !ck.done && !s.ckLater && !rest,
-      ckCardOn: s.screen === 'home' && !ck.done && (!!s.ckLater || rest), ckCardT: rest ? '休息日 · 记个状态就算打卡' : '今天还没打卡', ckDoneOn: s.screen === 'home' && !!ck.done,
+      ckSheetOn: s.screen === 'home' && !!s.privacy && !!s.onboarded && !ck.done && !s.ckLater && (!rest || !!s.ckForce),
+      ckCardOn: s.screen === 'home' && !ck.done && (!!s.ckLater || (rest && !s.ckForce)), ckCardT: rest ? '休息日 · 记个状态就算打卡' : '今天还没打卡', ckDoneOn: s.screen === 'home' && !!ck.done,
       ckStreak: `已连续打卡 ${ck.streak} 天`, ckStreakDone: `已打卡 · 连续 ${ck.streak} 天`,
       ckCardSub: `状态 ${nSt}/${st.length}` + (F.diet ? ` · 饮食 ${nM} 餐` : '') + ` · 打卡后连续 ${next} 天`,
       ckRows: st, ckStProg: `${nSt} / ${st.length}`, ckAi: ai, ckAiFg: ok ? 'var(--color-accent-200)' : 'var(--color-neutral-400)',
@@ -990,9 +990,9 @@ class Component extends DCLogic {
       ckMealGo: () => this.setState({ ckLater: true }, () => this.go('diet', 'home')),
       ckBtn: ok ? `打卡 · 第 ${next} 天` : `还差 ${st.length - nSt} 项`, ckBtnBg: ok ? 'var(--color-accent)' : 'var(--color-neutral-800)', ckBtnFg: ok ? 'var(--color-on-accent)' : 'var(--color-neutral-400)',
       ckReward: '打卡 +20 积分',
-      ckGo: () => { if (!ok) { this.note('还差一点', '睡眠、精神、身体各点一下就行'); return; } this.setState({ ck: { done: true, streak: next }, ckLater: false }); cheer(); this.ckT = [1500, 2000].map((t, i) => setTimeout(() => { try { navigator.vibrate && navigator.vibrate(i ? [20, 40, 20] : [80]); } catch (e) {} }, t)); const M = [7, 14, 30, 60, 100, 365].find(m => m > next) || next + 100, M0 = [0, 7, 14, 30, 60, 100, 365].filter(m => m <= next).pop(); this.award(20, '', { rocket: true, title: '打卡成功！', prev: ck.streak, num: `${next}`, unit: '天连续打卡', sub: tired ? 'AI 已按今天的状态调整：加重改成保持，组间多休息 30 秒。' : 'AI 已拿到今天的状态，按计划加重。', chip: '+20 积分', week: Data.ckWeek(next), mile: { l: `再 ${M - next} 天解锁「${M} 天」徽章`, v: `${next} / ${M}`, pct: Math.round((next - M0) / (M - M0) * 100) } }); },
-      ckLaterGo: () => { this.setState({ ckLater: true }); this.note('先不打卡', `今天不打卡，连续 ${ck.streak} 天会断`); },
-      ckOpen: () => this.setState({ ckLater: false }),
+      ckGo: () => { if (!ok) { this.note('还差一点', '睡眠、精神、身体各点一下就行'); return; } this.setState({ ck: { done: true, streak: next }, ckLater: false, ckForce: false }); cheer(); this.ckT = [1500, 2000].map((t, i) => setTimeout(() => { try { navigator.vibrate && navigator.vibrate(i ? [20, 40, 20] : [80]); } catch (e) {} }, t)); const M = [7, 14, 30, 60, 100, 365].find(m => m > next) || next + 100, M0 = [0, 7, 14, 30, 60, 100, 365].filter(m => m <= next).pop(); this.award(20, '', { rocket: true, title: '打卡成功！', prev: ck.streak, num: `${next}`, unit: '天连续打卡', sub: tired ? 'AI 已按今天的状态调整：加重改成保持，组间多休息 30 秒。' : 'AI 已拿到今天的状态，按计划加重。', chip: '+20 积分', week: Data.ckWeek(next), mile: { l: `再 ${M - next} 天解锁「${M} 天」徽章`, v: `${next} / ${M}`, pct: Math.round((next - M0) / (M - M0) * 100) } }); },
+      ckLaterGo: () => { this.setState({ ckLater: true, ckForce: false }); this.note('先不打卡', `今天不打卡，连续 ${ck.streak} 天会断`); },
+      ckOpen: () => this.setState({ ckLater: false, ckForce: true }),
       ckUndo: () => this.setState({ ck: { ...ck, done: false, streak: Math.max(0, ck.streak - 1) }, ckLater: false })
     };
   }

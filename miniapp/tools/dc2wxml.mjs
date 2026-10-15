@@ -500,6 +500,12 @@ const PATCHES = [
     "background: d.on ? 'var(--color-accent)' : 'var(--color-neutral-800)', color: 'var(--color-on-accent)', fontSize: 13, fontWeight: 600, boxShadow: d.today ? $1 : 'none', animation: d.today ? $2 : 'none' } }, d.on ? '✓' : '')"],
   // 引导完成后不弹「Day 1 准备好了」，直接进首页（随后还有每日状态打卡，两次庆祝重复）
   ['引导完成庆祝', /rIn: false, celebrate: \{ id: Date\.now\(\), title: '准备好了', num: 'Day 1', unit: '第一天', sub: `[^`]*` \} \}/, 'rIn: false }'],
+  // 休息日点「去打卡」要弹出打卡面板（原型里休息日面板永远不弹，按钮没反应）；ckForce 记住「用户主动打开」
+  ['打卡面板休息日', /ckSheetOn: (s\.screen === 'home' && !!s\.privacy && !!s\.onboarded && !ck\.done && !s\.ckLater) && !rest,/, 'ckSheetOn: $1 && (!rest || !!s.ckForce),'],
+  ['打卡卡片休息日', /ckCardOn: s\.screen === 'home' && !ck\.done && \(!!s\.ckLater \|\| rest\),/, "ckCardOn: s.screen === 'home' && !ck.done && (!!s.ckLater || (rest && !s.ckForce)),"],
+  ['去打卡', /ckOpen: \(\) => this\.setState\(\{ ckLater: false \}\),/, 'ckOpen: () => this.setState({ ckLater: false, ckForce: true }),'],
+  ['打卡后复位', /this\.setState\(\{ ck: \{ done: true, streak: next \}, ckLater: false \}\);/, 'this.setState({ ck: { done: true, streak: next }, ckLater: false, ckForce: false });'],
+  ['先不打卡复位', /ckLaterGo: \(\) => \{ this\.setState\(\{ ckLater: true \}\);/, 'ckLaterGo: () => { this.setState({ ckLater: true, ckForce: false });'],
   // 识别失败不再塞示例结果，避免假数据进记录
   ['拍照失败', /await new Promise\(r => setTimeout\(r, 900\)\); const k = PHOTO_S\[this\.state\.mealId % PHOTO_S\.length\];\n\s*this\.addMeal\(k\[0\], k\[1\], k\[2\], this\.aiOk\(\) \? '识图失败 · 示例结果（模型需支持识图）' : '拍照识别 · 示例结果'\);/,
     "this.note('没认出来', this.aiOk() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');"],

@@ -296,3 +296,20 @@ test('有真实记录时各页面都能正常渲染', async () => {
   assert.equal(logic.state.plan[0].ex.find(e => e.name === '平板卧推').last[0], 41, '上次 = 1 天前的 41 kg');
   logic.unmount();
 });
+
+test('休息日点「去打卡」弹出打卡面板', async () => {
+  const { page, tap, logic } = boot();
+  await tick(10);
+  await tap('pvAgree');
+  await tap(d => d.gOpts[0].pick);
+  await tap('obNext'); await tap('obNext'); await tap('obNext');
+  const wd = require(path.join(MP, 'proto/data.js')).todayWd();
+  logic.setState({ sched: Object.assign({}, logic.state.sched, { days: [0, 1, 2, 3, 4, 5, 6].filter(d => d !== wd).slice(0, 3) }) });
+  await tick(5);
+  assert.equal(page.data.ckCardOn, true, '休息日显示打卡卡片');
+  assert.equal(page.data.ckSheetOn, false, '休息日不自动弹');
+  await tap('ckOpen');
+  assert.equal(page.data.ckSheetOn, true, '点去打卡后弹出面板');
+  assert.equal(page.data.ckCardOn, false);
+  logic.unmount();
+});

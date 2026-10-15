@@ -97,7 +97,7 @@ class AppLogic extends Component {
     const ck = st.ck || { done: false, streak: 0 };
     return {
       day: t, wSets: Array.from({ length: 12 }, () => []), wFin: false, wEx: 0, wW: null, wR: null, wRest: null, wAI: '', wu: {}, wuSkip: {}, nxDec: {}, feelAsk: false,
-      meals: [], qc: {}, recs: null, report: null, undo: null, ckLater: false,
+      meals: [], qc: {}, recs: null, report: null, undo: null, ckLater: false, ckForce: false,
       body: Object.assign({ water: 0, steps: null, sleep: null, cardio: null }, carry), bodyBase: carry,
       supp: { whey: false, creatine: false },
       ck: { done: false, streak: ck.done && st.day === y ? ck.streak : 0 },
