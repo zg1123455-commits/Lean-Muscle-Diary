@@ -1,0 +1,11 @@
+# 本机开发：本机 MySQL + Redis，文件存本地目录，微信登录默认模拟，打开接口文档（/swagger-ui.html）
+fitness:
+  wechat:
+    mock: ${WX_MOCK:true}
+  storage:
+    type: ${FIT_STORAGE:local}
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

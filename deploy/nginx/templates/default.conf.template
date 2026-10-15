@@ -1,0 +1,75 @@
+# 入口网关：TLS、HSTS、限流、请求体上限；/api 和 /admin/api 转后端，/admin 转管理端静态页
+# 证书放在 deploy/certs/{域名}.pem / .key（小程序要求 HTTPS + 已备案域名）
+limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;
+limit_req_zone $binary_remote_addr zone=login:10m rate=10r/m;
+limit_conn_zone $binary_remote_addr zone=conn:10m;
+server_tokens off;
+
+server {
+  listen 80;
+  server_name _;
+  return 301 https://$host$request_uri;
+}
+
+server {
+  listen 443 ssl;
+  http2 on;
+  server_name ${API_DOMAIN};
+  ssl_certificate     /certs/${API_DOMAIN}.pem;
+  ssl_certificate_key /certs/${API_DOMAIN}.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_prefer_server_ciphers on;
+  ssl_session_cache shared:SSL:10m;
+
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options DENY always;
+  add_header Referrer-Policy no-referrer always;
+
+  client_max_body_size 11m;
+  client_body_timeout 15s;
+  limit_conn conn 50;
+
+  # 只信任这里写入的真实 IP，覆盖客户端伪造的头
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $remote_addr;
+  proxy_set_header Host $host;
+  proxy_read_timeout 60s;
+
+  location = /api/auth/wx-login { limit_req zone=login burst=5 nodelay; proxy_pass http://fitness-server:8080; }
+  location = /admin/api/auth/login { limit_req zone=login burst=5 nodelay; proxy_pass http://fitness-server:8080; }
+  location /api/ { limit_req zone=api burst=40 nodelay; proxy_pass http://fitness-server:8080; }
+  location /admin/api/ {
+    limit_req zone=api burst=40 nodelay;
+    # 后台可按需限制来源 IP（同时也可在后台「系统参数 admin.ipAllowlist」里配置）
+    # allow 1.2.3.4; deny all;
+    proxy_pass http://fitness-server:8080;
+  }
+  location /admin/ {
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'" always;
+    proxy_pass http://fitness-admin:80;
+  }
+  # 监控端点、文档等一律不对外
+  location /actuator { return 404; }
+  location /swagger-ui { return 404; }
+  location /v3/api-docs { return 404; }
+  location / { return 404; }
+}
+
+# 文件域名：MinIO 签名地址（只读、10 分钟有效），需登记为小程序 downloadFile 合法域名
+server {
+  listen 443 ssl;
+  http2 on;
+  server_name ${FILES_DOMAIN};
+  ssl_certificate     /certs/${FILES_DOMAIN}.pem;
+  ssl_certificate_key /certs/${FILES_DOMAIN}.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  add_header X-Content-Type-Options nosniff always;
+  location / {
+    limit_except GET { deny all; }   # 只读：只允许下载
+    limit_req zone=api burst=40 nodelay;
+    proxy_set_header Host $http_host;
+    proxy_pass http://minio:9000;
+  }
+}

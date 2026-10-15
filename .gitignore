@@ -3,11 +3,14 @@ dist/
 target/
 *.log
 .DS_Store
-deploy/selfhost/.env
-deploy/selfhost/data/
-deploy/selfhost/certs/
-deploy/selfhost/backups/
+deploy/.env
+deploy/data/
+deploy/certs/
+deploy/backups/
 project.private.config.json
+# 旧的微信云托管密钥文件（已不再使用，仍保持不提交）
 deploy/cloudrun/.env
 deploy/local/.env
 deploy/local/data/
+.idea/
+miniapp/.cloudbase/

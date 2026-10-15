@@ -1,0 +1,101 @@
+# 自建服务器一次起全部服务（在 deploy/ 目录下）：docker compose --env-file .env up -d --build
+# 只有 nginx 暴露 80/443；MySQL、Redis、MinIO、后端、管理后台都在内部网络里。
+#   fitness-server  后端（../fitness-server）
+#   fitness-admin   管理后台网页（../fitness-admin）
+#   nginx           入口：HTTPS、限流；/api 和 /admin/api → 后端，/admin → 管理后台；文件域名 → MinIO
+name: fitness
+
+services:
+  mysql:
+    image: mysql:8.0.39
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?必须设置 DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: fitness
+      MYSQL_USER: fit
+      MYSQL_PASSWORD: ${DB_PASSWORD:?必须设置 DB_PASSWORD}
+      TZ: Asia/Shanghai
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--default-time-zone=+08:00", "--max-connections=500", "--slow-query-log=1", "--long-query-time=1"]
+    volumes: ["./data/mysql:/var/lib/mysql"]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASSWORD}"], interval: 10s, retries: 10 }
+    networks: [internal]
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?必须设置 REDIS_PASSWORD}", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "volatile-lru", "--rename-command", "FLUSHALL", "", "--rename-command", "FLUSHDB", "", "--rename-command", "KEYS", ""]
+    volumes: ["./data/redis:/data"]
+    healthcheck: { test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"], interval: 10s, retries: 10 }
+    environment: { REDIS_PASSWORD: "${REDIS_PASSWORD}" }
+    networks: [internal]
+
+  # 文件存储（S3 兼容）。MinIO 官方已停止发布 Docker 镜像，这里用 Bitnami 存档的同版本镜像；
+  # 只在内网，对外只经 Nginx 提供 10 分钟有效的签名下载地址（只读）
+  minio:
+    image: bitnamilegacy/minio:2024.10.13
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?必须设置 MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?必须设置 MINIO_ROOT_PASSWORD}
+      MINIO_DEFAULT_BUCKETS: fit
+    volumes: ["minio-data:/bitnami/minio/data"]
+    healthcheck: { test: ["CMD", "curl", "-fs", "http://127.0.0.1:9000/minio/health/live"], interval: 10s, retries: 10 }
+    networks: [internal]
+
+  fitness-server:
+    build: ../fitness-server
+    image: fitness/server:${TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio: { condition: service_healthy }
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://mysql:3306/fitness?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USER: fit
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      CRYPTO_KEY: ${CRYPTO_KEY:?必须设置 CRYPTO_KEY}
+      JWT_SECRET: ${JWT_SECRET:?必须设置 JWT_SECRET}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      WX_APPID: ${WX_APPID}
+      WX_SECRET: ${WX_SECRET}
+      WX_MOCK: "false"
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_PUBLIC_ENDPOINT: https://${FILES_DOMAIN}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET: fit
+      FIT_ADMIN_INIT_PASSWORD: ${FIT_ADMIN_INIT_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes: ["./data/logs:/app/logs"]
+    networks: [internal]
+
+  fitness-admin:
+    build: ../fitness-admin
+    image: fitness/admin:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://fitness-server:8080
+    networks: [internal]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [fitness-server, fitness-admin]
+    ports: ["443:443", "80:80"]
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+      FILES_DOMAIN: ${FILES_DOMAIN}
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./certs:/certs:ro
+    networks: [internal]
+
+networks:
+  internal: {}
+
+volumes:
+  minio-data: {}

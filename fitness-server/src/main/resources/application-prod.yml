@@ -1,0 +1,6 @@
+# 服务器：docker-compose 里的 MySQL、Redis、MinIO（见 deploy/docker-compose.yml）
+fitness:
+  wechat:
+    mock: false
+  storage:
+    type: minio
