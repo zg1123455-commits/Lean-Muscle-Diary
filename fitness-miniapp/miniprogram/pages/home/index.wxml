@@ -1,0 +1,147 @@
+<view class="page">
+  <nav-bar/>
+  <view class="page-body body tab-page">
+    <view class="head">
+      <text class="date">{{date}}</text>
+      <text class="t-title">今天</text>
+    </view>
+
+    <!-- 打卡 -->
+    <view wx:if="{{ckCard}}" class="ck-card" bindtap="onCheckinOpen" hover-class="ck-card-press" hover-stay-time="100">
+      <view class="ck-card-txt">
+        <text class="ck-card-t">{{ckTitle}}</text>
+        <text class="ck-card-sub">{{ckSub}}</text>
+      </view>
+      <view class="ck-card-btn">去打卡</view>
+    </view>
+    <view wx:if="{{ckDone}}" class="ck-done">
+      <view class="ck-done-mark">✓</view>
+      <text class="ck-done-t">{{ckDoneText}}</text>
+      <view class="ck-edit" bindtap="onCheckinOpen">改状态</view>
+    </view>
+
+    <!-- 减量 / 休息周提示 -->
+    <view wx:if="{{banner}}" class="banner">
+      <text class="banner-t">{{banner.t}}</text>
+      <text class="banner-b">{{banner.b}}</text>
+      <view class="banner-btns">
+        <view wx:for="{{banner.btns}}" wx:key="k" class="banner-btn" style="border-color:{{item.bd}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onBanner" hover-class="banner-btn-press" hover-stay-time="100">{{item.l}}</view>
+      </view>
+    </view>
+
+    <!-- 今天的训练 -->
+    <view class="card">
+      <view class="train-head">
+        <text class="t-h3">{{title}}</text>
+        <text class="train-status" style="color:{{statusFg}}">{{status}}</text>
+      </view>
+      <view class="rings-row">
+        <rings list="{{rings}}" size="124"/>
+        <view class="ring-legend">
+          <view wx:for="{{rings}}" wx:key="l" class="ring-item">
+            <text class="ring-l">{{item.l}}</text>
+            <view class="ring-v-row">
+              <view class="ring-dot" style="background:{{item.col}}"></view>
+              <text class="ring-v">{{item.v}}</text>
+              <text class="ring-u">{{item.u}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <text class="train-sub">{{sub}}</text>
+      <view class="btn-primary" bindtap="onStart" hover-class="press press-scale" hover-stay-time="100">{{btn}}</view>
+    </view>
+
+    <!-- 蛋白质 + 本周训练 -->
+    <view class="minis">
+      <view wx:if="{{fDiet}}" class="mini" bindtap="onDiet" hover-class="press-scale" hover-stay-time="100">
+        <view class="mini-head"><text class="mini-l">蛋白质</text><text class="mini-go">记一餐 ›</text></view>
+        <view class="mini-num"><text class="mini-v">{{protein}}</text><text class="mini-t">{{proteinT}}</text></view>
+        <view class="mini-bar"><view class="mini-bar-fill" style="width:{{proteinPct}}%"></view></view>
+      </view>
+      <view wx:if="{{fGame}}" class="mini" bindtap="onPlan" hover-class="press-scale" hover-stay-time="100">
+        <view class="mini-head"><text class="mini-l">本周训练 {{weekText}}</text><text class="mini-go2">计划 ›</text></view>
+        <view class="week">
+          <view wx:for="{{week}}" wx:key="l" class="wk">
+            <text class="wk-l" style="color:{{item.lf}}">{{item.l}}</text>
+            <view class="wk-dot" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}">{{item.m}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <text wx:if="{{fGame}}" class="streak">{{streak}}</text>
+
+    <!-- 今天状态 -->
+    <view wx:if="{{fQuick}}" class="status">
+      <view class="status-head" bindtap="onToggleStatus">
+        <text class="status-t">今天状态</text>
+        <text class="status-prog">{{statusProg}}</text>
+        <text class="status-sum">{{statusSum}}</text>
+        <text class="status-btn">{{statusBtn}}</text>
+      </view>
+      <view wx:if="{{statusOpen}}" class="status-rows">
+        <block wx:for="{{rows}}" wx:key="key">
+          <view class="row">
+            <view class="mark" style="border-color:{{item.mbd}};background:{{item.mbg}}">{{item.mark}}</view>
+            <text class="row-l">{{item.l}}</text>
+            <view class="row-v-box">
+              <text class="row-v" style="color:{{item.fg}}">{{item.v}}</text>
+              <view wx:if="{{item.subOn}}" class="row-sub" catchtap="onToggleWater" hover-class="row-sub-press" hover-stay-time="100">{{item.sub}}</view>
+            </view>
+            <view class="opts">
+              <view wx:for="{{item.opts}}" wx:for-item="o" wx:for-index="i" wx:key="l" class="opt" style="border-color:{{o.bd}};background:{{o.bg}};color:{{o.fg}}" data-key="{{item.key}}" data-i="{{i}}" bindtap="onStatusOption" hover-class="opt-press" hover-stay-time="100">{{o.l}}</view>
+            </view>
+          </view>
+          <view wx:if="{{item.expOn}}" class="exp">
+            <view wx:for="{{item.exp}}" wx:for-item="x" wx:key="l" class="exp-row"><text class="t-muted">{{x.l}}</text><text class="exp-v">{{x.v}}</text></view>
+            <text class="exp-note">体重、身高、今天的训练变了，目标会自动更新；练完会再加 250 ml。</text>
+          </view>
+        </block>
+      </view>
+    </view>
+    <view wx:else class="pain-entry" bindtap="onPain" hover-class="entry-press" hover-stay-time="100">
+      <text class="pain-entry-t">身体哪里不舒服？</text>
+      <text class="pain-entry-d">标记后相关动作自动暂停 ›</text>
+    </view>
+
+    <!-- 每周测量 -->
+    <view wx:if="{{weeklyOn}}" class="weekly" bindtap="onWeekly" hover-class="entry-press" hover-stay-time="100">
+      <view class="weekly-txt">
+        <text class="weekly-t">今天是每周测量日</text>
+        <text class="weekly-sub">{{weeklySub}}</text>
+      </view>
+      <text class="weekly-go">去记录 ›</text>
+    </view>
+  </view>
+
+  <view wx:if="{{fChat}}" class="fab" bindtap="onChat" hover-class="fab-press" hover-stay-time="100"><svg-icon name="chat" color="{{chatColor}}" size="18"/></view>
+
+  <!-- 每周测量弹层 -->
+  <view wx:if="{{weeklySheet}}" class="sheet-wrap">
+    <view class="sheet-mask" bindtap="onWeeklyClose"></view>
+    <view class="sheet">
+      <view class="wk-head"><text class="sheet-title">每周一次</text><text class="sheet-sub">早上空腹测</text></view>
+      <view class="wk-tiles">
+        <view wx:for="{{weekly}}" wx:key="k" class="wk-tile" data-k="{{item.k}}" bindtap="onWeeklyField">
+          <text class="wk-tile-l">{{item.l}}</text>
+          <text class="wk-tile-v" style="color:{{item.fg}}">{{item.v}}</text>
+        </view>
+      </view>
+      <view class="photo-row">
+        <view class="photo-main" bindtap="onPhotoCompare">
+          <view class="photo-txt"><text class="photo-t">身体照片</text><text class="photo-sub">{{photo}}</text></view>
+          <text class="photo-go">看变化 ›</text>
+        </view>
+        <view class="photo-btn" bindtap="onPhotoShoot" hover-class="photo-btn-press" hover-stay-time="100"><svg-icon name="camera" color="{{cameraColor}}" size="16"/>{{photoBtn}}</view>
+      </view>
+      <view class="btn-primary" bindtap="onWeeklyClose" hover-class="press" hover-stay-time="100">好了</view>
+    </view>
+  </view>
+
+  <checkin-sheet show="{{checkin}}" bind:close="onCheckinClose" bind:pain="onPain"/>
+  <pain-sheet show="{{pain}}" bind:close="onPainClose"/>
+  <body-fat-sheet show="{{bodyFat}}" bind:close="onBodyFatClose"/>
+  <num-pad show="{{pad.show}}" label="{{pad.label}}" unit="{{pad.unit}}" value="{{pad.value}}" decimal="{{pad.decimal}}" bind:confirm="onPadConfirm" bind:close="onPadClose"/>
+  <toast/>
+  <celebrate/>
+</view>

@@ -1,0 +1,4 @@
+.toast { position: fixed; top: 112px; left: 50%; z-index: 70; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-accent), 0 0 28px rgba(174,245,18,0.35), var(--shadow-md); white-space: nowrap; animation: dcToast 1.9s ease-out forwards; pointer-events: none; }
+.toast-ic { animation: dcPop .5s cubic-bezier(.3,1.6,.5,1) both; }
+.toast-t { font-size: 15px; font-weight: 500; color: var(--color-accent-200); }
+.toast-l { font-size: 13px; color: var(--color-neutral-300); }

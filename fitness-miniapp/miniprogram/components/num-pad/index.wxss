@@ -1,0 +1,9 @@
+.pad-mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; background: rgba(41,43,49,0.6); }
+.pad { position: fixed; left: 0; right: 0; bottom: 0; z-index: 51; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6) var(--space-6) 40px; background: var(--color-surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-md); }
+.pad-head { display: flex; align-items: baseline; gap: var(--space-3); }
+.pad-label { font-size: 13px; color: var(--color-neutral-500); }
+.pad-value { font-size: 40px; font-weight: 500; line-height: 1; }
+.pad-unit { font-size: 15px; color: var(--color-neutral-500); }
+.pad-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.pad-key { height: 52px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); background: rgba(233,233,237,0.06); font-size: 22px; }
+.pad-key-press { background: rgba(233,233,237,0.12); transform: scale(.97); }

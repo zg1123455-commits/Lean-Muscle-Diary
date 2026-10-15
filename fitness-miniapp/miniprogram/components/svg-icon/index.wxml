@@ -1,0 +1,1 @@
+<image wx:if="{{src}}" class="icon" src="{{src}}" mode="scaleToFill" style="width:{{size}}px;height:{{size}}px"/>

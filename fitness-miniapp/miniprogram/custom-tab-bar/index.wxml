@@ -1,0 +1,9 @@
+<view wx:if="{{!hidden}}" class="bar" bindtouchstart="onTouchStart" catchtouchmove="onTouchMove" bindtouchend="onTouchEnd" bindtouchcancel="onTouchEnd">
+  <view class="slider" style="left:calc(5px + (100% - 10px) * {{pos}});width:calc((100% - 10px) / {{tabs.length}});transition:{{dragging ? 'none' : 'left .28s cubic-bezier(.2,.8,.2,1)'}}"></view>
+  <view class="tabs">
+    <view wx:for="{{tabs}}" wx:key="key" class="tab {{index === hot ? 'tab-on' : ''}}" data-i="{{index}}" bindtap="onTap">
+      <image class="tab-ic" src="{{index === hot ? item.iconOn : item.icon}}" mode="scaleToFill"/>
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+</view>

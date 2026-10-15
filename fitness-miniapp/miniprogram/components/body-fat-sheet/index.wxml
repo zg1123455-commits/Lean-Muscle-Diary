@@ -1,0 +1,27 @@
+<view wx:if="{{show}}" class="sheet-wrap">
+  <view class="sheet-mask" bindtap="onClose"></view>
+  <view class="sheet">
+    <view class="head">
+      <text class="sheet-title">体脂率</text>
+      <view class="manual" bindtap="onManual">有体脂秤，直接填 ›</view>
+    </view>
+    <view class="modes">
+      <view wx:for="{{v.modes}}" wx:key="k" class="mode" style="border-color:{{item.bd}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onMode">{{item.l}}</view>
+    </view>
+    <text class="how">{{v.how}}</text>
+    <view class="fields">
+      <view wx:for="{{v.fields}}" wx:key="k" class="field divider-fade" data-g="{{item.g}}" data-k="{{item.k}}" data-l="{{item.l}}" data-u="{{item.u}}" bindtap="onField">
+        <text class="field-l">{{item.l}}</text>
+        <text class="field-v" style="color:{{item.fg}}">{{item.v}}</text>
+        <text class="field-u">{{item.u}}</text>
+      </view>
+    </view>
+    <view class="res">
+      <text class="res-v">{{v.res}}</text>
+      <text class="res-u">%</text>
+      <text class="res-cat">{{v.cat}}</text>
+    </view>
+    <view class="btn-primary" bindtap="onUse" hover-class="press" hover-stay-time="100">记为今天的体脂率</view>
+  </view>
+  <num-pad show="{{pad.show}}" label="{{pad.label}}" unit="{{pad.unit}}" value="{{pad.value}}" decimal="{{pad.decimal}}" bind:confirm="onPadConfirm" bind:close="onPadClose"/>
+</view>

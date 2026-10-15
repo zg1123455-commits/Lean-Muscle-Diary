@@ -1,0 +1,14 @@
+<block wx:if="{{show}}">
+  <view class="pad-mask" bindtap="onClose"></view>
+  <view class="pad">
+    <view class="pad-head">
+      <text class="pad-label">{{label}}</text>
+      <text class="pad-value">{{buf || '—'}}</text>
+      <text class="pad-unit">{{unit}}</text>
+    </view>
+    <view class="pad-keys">
+      <view wx:for="{{keys}}" wx:key="k" class="pad-key" style="color:{{item.fg}}" data-k="{{item.k}}" bindtap="onKey" hover-class="pad-key-press" hover-stay-time="100">{{item.k}}</view>
+    </view>
+    <view class="btn-primary" bindtap="onOk" hover-class="press" hover-stay-time="100">确定</view>
+  </view>
+</block>

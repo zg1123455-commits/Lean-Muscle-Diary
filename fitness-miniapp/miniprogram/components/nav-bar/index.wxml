@@ -1,0 +1,11 @@
+<view class="nav" style="padding-top:{{statusBar}}px">
+  <view class="nav-bar" style="height:{{navHeight}}px;padding-right:{{capsuleSpace}}px">
+    <view wx:if="{{back}}" class="nav-back" bindtap="onBack"><svg-icon name="back" color="{{iconColor}}" size="20"/></view>
+    <view wx:else class="nav-gap"></view>
+    <text class="nav-title">{{title}}</text>
+  </view>
+  <view wx:if="{{offline}}" class="offline">
+    <svg-icon name="wifiSlash" color="{{wifiColor}}" size="16"/>
+    <text class="offline-text">网络断开 · 记录先存在手机里，联网后自动同步。AI 建议暂按本地规则给出。</text>
+  </view>
+</view>

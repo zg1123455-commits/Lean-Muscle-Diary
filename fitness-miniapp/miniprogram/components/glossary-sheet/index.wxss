@@ -1,0 +1,7 @@
+.gl { max-height: 78vh; }
+.gl-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.gl-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.gl-item { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) 0; }
+.gl-k { font-size: 14px; font-weight: 500; }
+.gl-v { font-size: 13px; line-height: 1.6; color: var(--color-neutral-400); }
+.gl-ok { flex: none; }

@@ -1,0 +1,16 @@
+<view wx:if="{{show}}" class="sheet-wrap">
+  <view class="sheet-mask" bindtap="onClose"></view>
+  <view class="sheet gl">
+    <view class="gl-head">
+      <text class="sheet-title">常见说法</text>
+      <text class="sheet-sub">App 里会用到的词，用大白话解释</text>
+    </view>
+    <view class="gl-list">
+      <view wx:for="{{list}}" wx:key="k" class="gl-item divider-fade">
+        <text class="gl-k">{{item.k}}</text>
+        <text class="gl-v">{{item.v}}</text>
+      </view>
+    </view>
+    <view class="btn-primary gl-ok" bindtap="onClose" hover-class="press" hover-stay-time="100">知道了</view>
+  </view>
+</view>

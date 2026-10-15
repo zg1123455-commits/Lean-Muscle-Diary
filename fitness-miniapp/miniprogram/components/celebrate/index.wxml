@@ -1,0 +1,66 @@
+<block wx:for="{{c ? [c] : []}}" wx:key="id">
+  <!-- 火箭版：打卡、记餐 -->
+  <view wx:if="{{item.rocket}}" class="cel cel-rocket">
+    <view class="rocket">
+      <image class="rocket-body" src="/assets/rocket.svg" mode="scaleToFill"/>
+      <view class="flame"></view>
+    </view>
+    <view wx:for="{{item.smoke}}" wx:for-item="p" wx:key="index" class="smoke" style="{{p.style}}"></view>
+    <view class="burst-box">
+      <view class="burst" style="animation-delay:1s"></view>
+      <view class="burst" style="animation-delay:1.2s"></view>
+      <view wx:for="{{item.parts}}" wx:for-item="p" wx:key="index" class="confetti" style="{{p.style}}"></view>
+      <view wx:if="{{item.meal}}" class="meal-num">
+        <text class="meal-title">{{item.title}}</text>
+        <view class="num-row"><text class="num-big">{{item.num}}</text><text class="num-unit-lg">{{item.unit}}</text></view>
+      </view>
+      <view wx:else class="num-col">
+        <view wx:if="{{item.hasPrev}}" class="roll">
+          <text class="roll-old">{{item.prev}}</text>
+          <text class="roll-new">{{item.num}}</text>
+        </view>
+        <text wx:else class="num-hero">{{item.num}}</text>
+        <text class="num-unit">{{item.unit}}</text>
+      </view>
+    </view>
+    <view wx:if="{{item.meal}}" class="meal-bar-box">
+      <view class="meal-bar">
+        <view wx:if="{{item.mealOld}}" class="meal-old" style="{{item.mealOld}}"></view>
+        <view class="meal-new" style="{{item.mealNew}}"></view>
+      </view>
+      <view class="meal-txt"><text class="meal-today">今天 {{item.meal.b}} / {{item.meal.t}} g</text><text style="color:{{item.mealLeftFg}}">{{item.mealLeft}}</text></view>
+    </view>
+    <text wx:if="{{!item.meal}}" class="cel-title r12">{{item.title}}</text>
+    <text wx:if="{{!item.meal}}" class="cel-sub r13">{{item.sub}}</text>
+    <view wx:if="{{item.week}}" class="week">
+      <view wx:for="{{item.week}}" wx:for-item="d" wx:key="l" class="wk">
+        <text class="wk-l" style="color:{{d.today ? '#d0fd95' : '#8e9398'}}">{{d.l}}</text>
+        <view class="{{d.cls}}" style="background:{{d.bg}}">{{d.on ? '✓' : ''}}</view>
+      </view>
+    </view>
+    <view wx:if="{{item.mile}}" class="mile">
+      <view class="mile-row"><text class="t-muted">{{item.mile.l}}</text><text class="mile-v">{{item.mile.v}}</text></view>
+      <view class="mile-bar"><view class="mile-fill" style="width:{{item.mile.pct}}%"></view></view>
+    </view>
+    <text wx:if="{{item.gain || item.chip}}" class="chip-gain {{item.chip ? 'chip-pop' : 'r145'}}">{{item.chip || '+' + item.gain + ' 积分'}}</text>
+    <view class="btn-primary cel-btn r16" bindtap="onContinue" hover-class="press" hover-stay-time="100">继续</view>
+  </view>
+  <!-- 火焰版：练完训练 -->
+  <view wx:else class="cel cel-fire">
+    <view class="fire-box">
+      <view class="burst burst2" style="animation-delay:0s"></view>
+      <view class="burst burst2" style="animation-delay:.22s"></view>
+      <view class="burst burst2" style="animation-delay:.44s"></view>
+      <view wx:for="{{item.parts}}" wx:for-item="p" wx:key="index" class="confetti confetti2" style="{{p.style}}"></view>
+      <view class="fire-num">
+        <view class="fire-ic"><svg-icon name="fire" color="{{fireColor}}" size="88"/></view>
+        <text class="fire-n">{{item.num}}</text>
+        <text class="fire-u">{{item.unit}}</text>
+      </view>
+    </view>
+    <text class="cel-title2">{{item.title}}</text>
+    <text class="cel-sub2">{{item.sub}}</text>
+    <text wx:if="{{item.gain}}" class="chip-gain r05">+{{item.gain}} 积分</text>
+    <view class="cel-btn2" bindtap="onContinue" hover-class="press" hover-stay-time="100">继续</view>
+  </view>
+</block>

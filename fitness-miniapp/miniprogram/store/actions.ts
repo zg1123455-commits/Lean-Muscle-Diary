@@ -1,0 +1,117 @@
+// 多个页面共用的操作：提示、积分与庆祝、喝水、记一餐、身体数据、不适标记
+import { cheer } from '../utils/device';
+import { dailyTargets } from '../utils/nutrition';
+import { dayCalc } from '../utils/training';
+import { getState, setState } from './index';
+import { emptySets } from './state';
+import type { AppState, Celebrate, Game, Meal } from './state';
+
+let toastTimer: number | null = null;
+
+/** 顶部提示：标题 + 说明，2.2 秒后消失 */
+export function note(t: string, l = ''): void {
+  setState({ toast: { id: Date.now(), t, l } });
+  if (toastTimer != null) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastTimer = null; setState({ toast: null }); }, 2200) as unknown as number;
+}
+
+/** 改积分、连续周、提醒等 */
+export function setGame(patch: Partial<Game>): void {
+  setState(s => ({ game: { ...s.game, ...patch } }));
+}
+
+/**
+ * 加积分。big = 庆祝动画内容（练完、打卡、记餐）；label 以「纪录」开头时弹「新纪录」提示
+ */
+export function award(xp: number, label: string, big?: Omit<Celebrate, 'id'>): void {
+  setState(s => ({ game: { ...s.game, xp: s.game.xp + xp } }));
+  if (big) setState({ celebrate: { gain: 0, ...big, id: Date.now() } });
+  else if (/^纪录/.test(label)) note('新纪录', label.replace(/^纪录 · /, ''));
+}
+
+export function closeCelebrate(): void {
+  setState({ celebrate: null });
+}
+
+/** 喝水 ±ml；刚达标时 +5 积分 */
+export function addWater(delta: number, goal: number): void {
+  const v = getState().body.water || 0, n = Math.max(0, v + delta);
+  setState(s => ({ body: { ...s.body, water: n } }));
+  if (v < goal && n >= goal) award(5, '喝水达标');
+}
+
+/** 记一餐（已有估算结果），然后放庆祝动画 */
+export function addMeal(text: string, p: number, kcal: number, by: string, slot = getState().mealSlot): void {
+  const s = getState(), id = s.mealId, before = s.meals.reduce((a, m) => a + (m.p || 0), 0);
+  const meal: Meal = { id, slot, text, p, kcal, by };
+  setState(st => ({ meals: [...st.meals, meal], mealId: id + 1 }));
+  mealCheer(slot, p, before + p);
+}
+
+/** 记完一餐的庆祝：蛋白质刚达标 +20，否则 +5 */
+export function mealCheer(slot: string, p: number, total: number): void {
+  const T = dailyTargets(getState()), hit = total >= T.p && !getState().game.prot;
+  if (hit) setGame({ prot: true });
+  cheer();
+  setTimeout(() => award(hit ? 20 : 5, '', {
+    rocket: true, title: hit ? '蛋白质达标！' : `${slot}记好了`, meal: { a: total - p, b: total, t: T.p }, num: `+${p}`, unit: 'g 蛋白质',
+    sub: hit ? `今天 ${total} g，目标 ${T.p} g 完成` : `今天 ${total} / ${T.p} g · 还差 ${T.p - total} g`
+  }), 0);
+}
+
+/**
+ * 数字键盘确认后写入：key = 'body.weight' / 'profile.height' …；体重同时更新个人资料和今天的身体数据。
+ * 身体数据记一项 +5 积分，休息日记睡眠 +10。
+ */
+export function setNumber(key: string, label: string, value: number | null, quiet = false): void {
+  const [group, field] = key.split('.') as ['body' | 'profile', string];
+  const s = getState();
+  const patch: Record<string, unknown> = { [group]: { ...s[group], [field]: value } };
+  if (group === 'profile' && field === 'weight' && value) patch.body = { ...s.body, weight: value };
+  if (group === 'body' && field === 'weight' && value) patch.profile = { ...s.profile, weight: value };
+  setState(patch as any);
+  if (group === 'body' && value != null && !quiet) {
+    const rest = dayCalc(s.sched.days, s.plan.length).rest;
+    if (field === 'sleep' && rest) award(10, '休息日恢复 · 睡眠已记录');
+    else award(5, `${label}已记录`);
+  }
+}
+
+/** 今天状态某项第一次记录 +5 积分 */
+export function markStatus(k: 'weight' | 'sleep' | 'energy' | 'body', v: boolean | number): void {
+  const was = getState().qc[k] != null;
+  setState(s => ({ qc: { ...s.qc, [k]: v } }));
+  if (!was) award(5, '已记录 · AI 会参考');
+}
+
+/** 标记 / 取消不舒服的部位；全部取消时程度归零 */
+export function togglePain(k: string): void {
+  const p = getState().game.pain, np = p.includes(k) ? p.filter(x => x !== k) : [...p, k];
+  setGame({ pain: np, ...(np.length ? {} : { painLvl: 0 }) });
+}
+
+/** 减量 / 回归：建议重量按比例降 */
+export function applyAdjust(adj: number, why: string): void {
+  setGame({ adj, adjWhy: why, sim: 0 });
+}
+
+// ── 训练排期（引导页、训练计划页共用）
+
+/** 改排期；如果今天要练的计划日变了，今天的训练进度清空 */
+export function setSchedule(sched: AppState['sched']): void {
+  const s = getState(), info = dayCalc(sched.days, s.plan.length), patch: Partial<AppState> = { sched };
+  if (info.idx !== s.dayIdx) Object.assign(patch, { dayIdx: info.idx, wSets: emptySets(), wEx: 0, wFin: false });
+  setState(patch);
+}
+
+/** 点选 / 取消一个训练日（至少保留一天） */
+export function toggleTrainingDay(k: number): void {
+  const d = getState().sched.days, on = d.includes(k);
+  if (on && d.length <= 1) return;
+  setSchedule({ mode: 'custom', days: on ? d.filter(x => x !== k) : [...d, k].sort((a, b) => a - b) });
+}
+
+/** 用推荐安排：周一、三、五 */
+export function useRecommendedSchedule(): void {
+  setSchedule({ mode: 'rec', days: [0, 2, 4] });
+}

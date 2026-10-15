@@ -1,0 +1,51 @@
+/* 全局通用样式：页面框架、卡片、按钮、底部弹层、芯片。页面和组件（apply-shared）都能用 */
+
+/* ── 页面框架：状态栏 + 导航栏 + 内容（内容区自己滚动） */
+.page { position: relative; height: 100vh; display: flex; flex-direction: column; background: var(--color-bg); color: var(--color-text); font-variant-numeric: tabular-nums; overflow: hidden; }
+.page-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+/* 底部有导航栏的页面，内容底部留出空间 */
+.tab-page { padding-bottom: 168px; }
+
+/* ── 文本 */
+.t-kicker { font-size: 12px; color: var(--color-neutral-500); }
+.t-muted { color: var(--color-neutral-400); }
+.t-dim { color: var(--color-neutral-500); }
+.t-accent { color: var(--color-accent-200); }
+.t-title { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+.t-h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+.t-h3 { font-size: 17px; font-weight: 500; }
+.t-num { font-variant-numeric: tabular-nums; }
+
+/* ── 卡片 */
+.card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-divider); }
+.card-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+
+/* ── 按钮 */
+.btn-primary { line-height: normal; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); background: var(--color-accent); color: var(--color-on-accent); font-size: 17px; font-weight: 600; }
+.btn-outline { line-height: normal; height: 48px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-divider); border-radius: var(--radius-md); color: var(--color-text); font-size: 15px; }
+.btn-text { display: flex; align-items: center; justify-content: center; color: var(--color-neutral-400); font-size: 13px; }
+.press { filter: brightness(1.12); }
+.press-scale { transform: scale(.97); }
+.press-light { background: rgba(233,233,237,0.07) !important; }
+
+/* ── 芯片（可选项） */
+.chip { line-height: normal; display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 var(--space-3); border: 1px solid var(--color-divider); border-radius: var(--radius-md); font-size: 14px; color: var(--color-neutral-300); }
+
+/* ── 进度条 */
+.bar { position: relative; height: 6px; border-radius: 3px; background: var(--color-neutral-800); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; background: var(--color-accent); }
+
+/* ── 分隔线（两头渐隐） */
+.divider-fade { background: linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px; }
+
+/* ── 底部弹层 */
+.sheet-mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(41,43,49,0.6); animation: dcFade .2s both; }
+.sheet-wrap { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet { position: relative; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6) var(--space-6) 40px; background: var(--color-surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-md); animation: dcRise .3s cubic-bezier(.3,.8,.3,1) both; box-sizing: border-box; }
+.sheet-scroll { max-height: 88vh; overflow-y: auto; }
+.sheet-title { font-size: 18px; font-weight: 500; }
+.sheet-sub { font-size: 12px; color: var(--color-neutral-500); }
+
+/* ── 动画进入 */
+.rise { animation: dcRise .35s both; }
+.fade { animation: dcFade .25s both; }

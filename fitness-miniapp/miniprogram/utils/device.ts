@@ -1,0 +1,59 @@
+// 手机能力：振动、音效、图片保存到本机、导出文件
+const prefs = { vibrate: true, sound: true };
+
+/** 振动：数组是「振动, 停, 振动…」毫秒，≥120ms 用长振动 */
+export function vibrate(pattern: number | number[]): void {
+  if (!prefs.vibrate) return;
+  const list = Array.isArray(pattern) ? pattern : [pattern];
+  let t = 0;
+  list.forEach((ms, i) => {
+    if (i % 2) { t += ms; return; }
+    setTimeout(() => (ms >= 120 ? wx.vibrateLong({ fail() {} }) : wx.vibrateShort({ type: ms >= 40 ? 'heavy' : 'light', fail() {} })), t);
+    t += ms;
+  });
+}
+
+let audio: WechatMiniprogram.InnerAudioContext | null = null;
+/** 庆祝音效（火箭升空 + 和弦）+ 振动 */
+export function cheer(): void {
+  vibrate([30, 40, 30, 40, 160]);
+  if (!prefs.sound) return;
+  try {
+    if (!audio) {
+      audio = wx.createInnerAudioContext({ useWebAudioImplement: true });
+      audio.src = '/assets/cheer.wav';
+      audio.obeyMuteSwitch = true;
+    }
+    audio.stop();
+    audio.play();
+  } catch (e) { /* 没有声音不影响使用 */ }
+}
+
+/** 选择的图片是临时路径，会被系统清理；拷到用户目录长期保存 */
+export function persistImage(tmp: string): string {
+  const fs = wx.getFileSystemManager(), ext = (/\.(\w+)$/.exec(tmp) || [, 'jpg'])[1];
+  const dst = `${wx.env.USER_DATA_PATH}/img_${Date.now()}_${Math.floor(Math.random() * 1e4)}.${ext}`;
+  try { fs.copyFileSync(tmp, dst); return dst; } catch (e) { return tmp; }
+}
+
+/** 导出文件：写到用户目录，再用「发送给朋友 / 保存到文件」分享出去 */
+export function exportFile(name: string, text: string): void {
+  const fs = wx.getFileSystemManager(), filePath = `${wx.env.USER_DATA_PATH}/${name}`;
+  try {
+    fs.writeFileSync(filePath, text, 'utf8');
+    wx.shareFileMessage({ filePath, fileName: name, fail(e) { if (!/cancel/.test(e.errMsg || '')) wx.showToast({ title: '导出失败，请重试', icon: 'none' }); } });
+  } catch (e) {
+    wx.showToast({ title: '导出失败', icon: 'none' });
+  }
+}
+
+/** 本机身体照片（不上传）：图片位 ID → 本地路径 */
+const PHOTO_KEY = 'fit-slots';
+export function getPhotos(): Record<string, string> {
+  try { return wx.getStorageSync(PHOTO_KEY) || {}; } catch (e) { return {}; }
+}
+export function savePhoto(id: string, path: string): void {
+  const all = getPhotos();
+  all[id] = path;
+  try { wx.setStorageSync(PHOTO_KEY, all); } catch (e) { /* 存不下时这张照片只在本次可见 */ }
+}

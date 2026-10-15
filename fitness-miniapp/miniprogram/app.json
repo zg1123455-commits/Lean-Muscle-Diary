@@ -1,0 +1,63 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/train/index",
+    "pages/diet/index",
+    "pages/progress/index",
+    "pages/me/index",
+    "pages/privacy/index",
+    "pages/onboard/index",
+    "pages/chat/index",
+    "pages/body-data/index",
+    "pages/workout-log/index",
+    "pages/records/index",
+    "pages/photo/index",
+    "pages/plan/index",
+    "pages/remind/index",
+    "pages/features/index",
+    "pages/rewards/index",
+    "pages/account/index",
+    "pages/health/index",
+    "pages/ai-service/index",
+    "pages/doc/index"
+  ],
+  "tabBar": {
+    "custom": true,
+    "color": "#a6abb1",
+    "selectedColor": "#e9fed3",
+    "backgroundColor": "#0d1013",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "今天"
+      },
+      {
+        "pagePath": "pages/train/index",
+        "text": "训练"
+      },
+      {
+        "pagePath": "pages/diet/index",
+        "text": "饮食"
+      },
+      {
+        "pagePath": "pages/progress/index",
+        "text": "进步"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#0d1013",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0d1013",
+    "navigationBarTextStyle": "white"
+  },
+  "__usePrivacyCheck__": true,
+  "lazyCodeLoading": "requiredComponents",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

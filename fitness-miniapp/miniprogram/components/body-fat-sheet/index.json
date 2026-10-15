@@ -1,0 +1,1 @@
+{ "component": true, "usingComponents": { "num-pad": "/components/num-pad/index" } }

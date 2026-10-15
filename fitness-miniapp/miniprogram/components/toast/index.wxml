@@ -1,0 +1,6 @@
+<!-- 用 wx:for + key：换一条新提示时重新创建节点，动画从头播放 -->
+<view wx:for="{{toast ? [toast] : []}}" wx:key="id" class="toast">
+  <view class="toast-ic"><svg-icon name="fire" color="{{fireColor}}" size="16"/></view>
+  <text class="toast-t">{{item.t}}</text>
+  <text class="toast-l">{{item.l}}</text>
+</view>

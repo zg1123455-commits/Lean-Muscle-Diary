@@ -1,0 +1,114 @@
+<view class="page">
+  <nav-bar/>
+  <view class="page-body body">
+    <view class="top">
+      <view class="bars">
+        <view wx:for="{{bars}}" wx:key="index" class="bar-seg" style="background:{{item.bg}};box-shadow:{{item.sh}}"></view>
+      </view>
+      <view class="top-row">
+        <text class="t-kicker">{{kicker}}</text>
+        <view class="skip" bindtap="onSkip" hover-class="skip-press" hover-stay-time="100">先跳过，直接开始练 ›</view>
+      </view>
+    </view>
+
+    <!-- 第 1 步：目标 -->
+    <block wx:if="{{step === 0}}">
+      <view class="notice">
+        <text class="notice-t">适合有一点健身基础的人</text>
+        <text class="notice-d">会做卧推、深蹲、硬拉这些基本动作，知道「组」和「次」是什么意思。如果还没练过，建议先跟教练或教学视频学会动作，再回来使用。</text>
+        <view class="notice-link" bindtap="onGlossary">看看会用到哪些说法 ›</view>
+      </view>
+      <view class="heading">
+        <text class="h1">你现在想先做哪件事？</text>
+        <text class="lead">决定每天吃多少。训练计划都一样：每周三练，记下重量和次数，一次比一次多一点。</text>
+      </view>
+      <view class="goals">
+        <view wx:for="{{goals}}" wx:key="k" class="goal" style="border-color:{{item.bd}};background:{{item.bg}}" data-k="{{item.k}}" bindtap="onPickGoal" hover-class="press-scale" hover-stay-time="100">
+          <text class="goal-l" style="color:{{item.fg}}">{{item.l}}</text>
+          <text class="goal-d">{{item.d}}</text>
+          <text class="goal-e">{{item.eff}}</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 第 2 步：基本信息 -->
+    <block wx:if="{{step === 1}}">
+      <view class="heading">
+        <text class="h1">基本信息</text>
+        <text class="lead">用来算每天的蛋白质和热量目标，之后在「我的」里随时改。</text>
+      </view>
+      <view class="sexes">
+        <view wx:for="{{sexes}}" wx:key="l" class="sex" style="border-color:{{item.bd}};color:{{item.fg}}" data-l="{{item.l}}" bindtap="onPickSex">{{item.l}}</view>
+      </view>
+      <view class="fields">
+        <view wx:for="{{fields}}" wx:key="k" class="field divider-fade" data-k="{{item.k}}" data-l="{{item.l}}" data-u="{{item.u}}" data-d="{{item.d}}" bindtap="onOpenField">
+          <text class="field-l">{{item.l}}</text>
+          <text class="field-v">{{item.v}}</text>
+          <text class="field-u">{{item.u}}</text>
+        </view>
+      </view>
+      <view class="target">
+        <text class="target-t">{{target}}</text>
+        <text class="target-why">{{targetWhy}}</text>
+      </view>
+      <view class="health" bindtap="onHealth" hover-class="health-press" hover-stay-time="100">
+        <view class="health-txt">
+          <text class="health-t">有体检报告？上传后计划更贴合</text>
+          <text class="health-d">选填 · 也可以之后在「我的」里传</text>
+        </view>
+        <text class="t-dim">›</text>
+      </view>
+    </block>
+
+    <!-- 第 3 步：训练计划 -->
+    <block wx:if="{{step === 2}}">
+      <view class="heading">
+        <text class="h1">训练计划：推 / 拉 / 腿</text>
+        <text class="lead">每周练 3 天，按推、拉、腿轮着来。大重量动作每组做 4–6 下，小动作每组 8–12 下。</text>
+      </view>
+      <view class="modes">
+        <view wx:for="{{modes}}" wx:key="k" class="mode" style="border-color:{{item.bd}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onPickMode" hover-class="press-light" hover-stay-time="100">
+          <view class="mode-txt">
+            <text class="mode-l">{{item.l}}</text>
+            <text class="mode-d">{{item.d}}</text>
+          </view>
+          <text class="mode-tag">{{item.tag}}</text>
+        </view>
+        <view class="alt" bindtap="onAlt">{{altText}}</view>
+      </view>
+      <view wx:if="{{custom}}" class="days-box">
+        <view class="days-head"><text class="t-dim">点选训练日</text><text class="days-n">{{daysText}}</text></view>
+        <view class="days">
+          <view wx:for="{{days}}" wx:key="k" class="day" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onToggleDay" hover-class="day-press" hover-stay-time="100">{{item.l}}</view>
+        </view>
+      </view>
+      <view class="plan">
+        <view wx:for="{{plan}}" wx:key="i" class="plan-day divider-fade">
+          <view class="plan-head" data-i="{{item.i}}" bindtap="onTogglePlan">
+            <text class="plan-day-t">{{item.day}}</text>
+            <text class="plan-sub">{{item.sub}} · {{item.cnt}}</text>
+            <view class="chev" style="transform:{{item.chev}}"><svg-icon name="caretRight" color="{{arrowColor}}" size="12"/></view>
+          </view>
+          <view wx:if="{{item.open}}" class="plan-list">
+            <view wx:for="{{item.list}}" wx:for-item="e" wx:key="k" class="plan-ex">
+              <text class="plan-tag" style="color:{{e.tagFg}}">{{e.tag}}</text>
+              <text class="plan-n">{{e.n}}</text>
+              <text class="plan-v">{{e.v}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <text class="foot-note">动作和 AI 分析之后都能在「我的」里改，不影响现在开始记录。</text>
+    </block>
+  </view>
+
+  <view class="actions">
+    <view wx:if="{{step > 0}}" class="btn-prev" bindtap="onPrev" hover-class="press-light" hover-stay-time="100">上一步</view>
+    <view class="btn-primary btn-next" bindtap="onNext" hover-class="press" hover-stay-time="100">{{btn}}</view>
+  </view>
+
+  <glossary-sheet show="{{glossary}}" bind:close="onGlossaryClose"/>
+  <num-pad show="{{pad.show}}" label="{{pad.label}}" unit="{{pad.unit}}" value="{{pad.value}}" decimal="{{pad.decimal}}" bind:confirm="onPadConfirm" bind:close="onPadClose"/>
+  <toast/>
+  <celebrate/>
+</view>

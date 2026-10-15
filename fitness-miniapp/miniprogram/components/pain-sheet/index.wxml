@@ -1,0 +1,27 @@
+<view wx:if="{{show}}" class="sheet-wrap">
+  <view class="sheet-mask" bindtap="onClose"></view>
+  <view class="sheet">
+    <view class="head">
+      <text class="sheet-title">哪里不舒服？</text>
+      <text class="sheet-sub">标记后，相关动作今天自动暂停</text>
+    </view>
+    <view class="chips">
+      <view wx:for="{{v.parts}}" wx:key="l" class="part" style="border-color:{{item.bd}};color:{{item.fg}}" data-l="{{item.l}}" bindtap="onPart" hover-class="pill-press" hover-stay-time="100">{{item.l}}</view>
+    </view>
+    <block wx:if="{{v.on}}">
+      <view class="lv-box">
+        <text class="lv-h">疼痛程度</text>
+        <view class="chips">
+          <view wx:for="{{v.levels}}" wx:key="i" class="lv" style="border-color:{{item.bd}};color:{{item.fg}}" data-i="{{item.i}}" bindtap="onLevel" hover-class="pill-press" hover-stay-time="100">{{item.l}}</view>
+        </view>
+      </view>
+      <text class="txt">{{v.text}}</text>
+      <view wx:if="{{v.red}}" class="red">
+        <text class="red-t">请停止训练，尽快就医</text>
+        <text class="red-d">剧痛、刺痛、麻木、肿胀或关节卡住，可能是受伤的信号，需要医生检查后再决定能不能练。症状严重请拨打 120。</text>
+      </view>
+    </block>
+    <text class="disclaimer">本应用不提供医疗诊断。这里只调整训练安排，不能代替医生的判断。不适持续或加重，请及时就医。</text>
+    <view class="btn-primary" bindtap="onClose" hover-class="press" hover-stay-time="100">好了</view>
+  </view>
+</view>

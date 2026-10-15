@@ -1,0 +1,18 @@
+@import "./styles/tokens.wxss";
+@import "./styles/animations.wxss";
+@import "./styles/common.wxss";
+
+page {
+  height: 100%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+view, text, image, input, textarea, scroll-view, button, picker, slider { box-sizing: border-box; }
+/* 原生 button 去掉微信默认样式（头像选择、分享） */
+button.plain { margin: 0; padding: 0; line-height: normal; background: transparent; color: inherit; font-size: inherit; text-align: inherit; border-radius: 0; }
+button.plain::after { border: 0; }

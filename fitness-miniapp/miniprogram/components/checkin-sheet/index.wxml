@@ -1,0 +1,29 @@
+<view wx:if="{{show}}" class="sheet-wrap">
+  <view class="sheet-mask ck-mask"></view>
+  <view class="sheet ck">
+    <view class="ck-head">
+      <text class="ck-streak">{{v.streak}}</text>
+      <text class="ck-title">开练前，先告诉 AI 你今天怎么样</text>
+      <text class="ck-intro">20 秒。AI 会结合这些记录调整今天的计划，周报也会更准。</text>
+    </view>
+    <view class="ck-status">
+      <view class="ck-status-head"><text class="ck-h">状态</text><text class="ck-prog">{{v.prog}}</text></view>
+      <view wx:for="{{v.rows}}" wx:key="key" class="row">
+        <view class="mark" style="border-color:{{item.mbd}};background:{{item.mbg}}">{{item.mark}}</view>
+        <text class="row-l">{{item.l}}</text>
+        <view class="row-v-box"><text class="row-v" style="color:{{item.fg}}">{{item.v}}</text></view>
+        <view class="opts">
+          <view wx:for="{{item.opts}}" wx:for-item="o" wx:for-index="i" wx:key="l" class="opt" style="border-color:{{o.bd}};background:{{o.bg}};color:{{o.fg}}" data-key="{{item.key}}" data-i="{{i}}" bindtap="onOption" hover-class="opt-press" hover-stay-time="100">{{o.l}}</view>
+        </view>
+      </view>
+      <text class="ck-ai" style="color:{{v.aiFg}}">{{v.ai}}</text>
+    </view>
+    <view class="ck-foot">
+      <view class="ck-btn" style="background:{{v.btnBg}};color:{{v.btnFg}}" bindtap="onCheckin" hover-class="press-scale" hover-stay-time="100">{{v.btn}}</view>
+      <view class="ck-foot-row">
+        <text class="ck-reward">{{v.reward}}</text>
+        <view class="ck-later" bindtap="onLater" hover-class="ck-later-press" hover-stay-time="100">稍后再记</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,25 @@
+.ck-mask { background: rgba(41,43,49,0.7); }
+.ck { max-height: 88vh; overflow-y: auto; gap: var(--space-6); padding-bottom: 36px; animation: dcRise .35s cubic-bezier(.3,.8,.3,1) both; }
+.ck-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.ck-streak { font-size: 12px; color: var(--color-accent-200); }
+.ck-title { font-size: 22px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
+.ck-intro { font-size: 13px; line-height: 1.6; color: var(--color-neutral-400); }
+.ck-status { display: flex; flex-direction: column; gap: var(--space-1); }
+.ck-status-head { display: flex; justify-content: space-between; align-items: baseline; }
+.ck-h { font-size: 15px; font-weight: 500; }
+.ck-prog { font-size: 12px; color: var(--color-neutral-400); }
+.row { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; }
+.mark { flex: none; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1.5px solid; color: var(--color-on-accent); font-size: 11px; transition: all .3s; line-height: normal; }
+.row-l { flex: none; width: 32px; font-size: 13px; color: var(--color-neutral-400); }
+.row-v-box { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.row-v { max-width: 100%; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opts { flex: none; display: flex; gap: 4px; }
+.opt { height: 36px; display: flex; align-items: center; padding: 0 12px; border: 1px solid; border-radius: 18px; font-size: 13px; white-space: nowrap; transition: all .2s; line-height: normal; }
+.opt-press { transform: scale(.92); }
+.ck-ai { font-size: 12px; line-height: 1.6; transition: color .3s; }
+.ck-foot { display: flex; flex-direction: column; gap: var(--space-2); }
+.ck-btn { height: 52px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); font-size: 17px; font-weight: 600; transition: background .3s, color .3s; line-height: normal; }
+.ck-foot-row { display: flex; justify-content: space-between; align-items: center; }
+.ck-reward { font-size: 12px; color: var(--color-neutral-500); }
+.ck-later { height: 36px; display: flex; align-items: center; color: var(--color-neutral-400); font-size: 13px; line-height: normal; }
+.ck-later-press { color: var(--color-text); }
