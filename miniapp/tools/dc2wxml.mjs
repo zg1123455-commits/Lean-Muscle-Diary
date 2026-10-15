@@ -21,7 +21,19 @@ const MP = path.join(ROOT, 'miniprogram');
 const { TOKENS, resolveCss } = require(path.join(MP, 'runtime/color.js'));
 
 const SRC = path.resolve(process.argv[2] || path.join(ROOT, '../design/健身助手 原型 v13.dc.html'));
-const html = fs.readFileSync(SRC, 'utf8');
+let html = fs.readFileSync(SRC, 'utf8');
+// 模板补丁：产品改动（设计稿之外新增 / 改写的界面），按原文精确替换，找不到就报错
+const TPL_PATCHES = [
+  // 打卡改版：次要按钮不用负面措辞
+  ['稍后再记', '>今天先不打卡</button>', '>稍后再记</button>'],
+  // 首页周进度下方：连续周数 + 保护卡
+  ['连续周数行', '        </div>\n        <sc-if value="{{ fQuick }}"',
+    '        </div>\n        <sc-if value="{{ fGame }}" hint-placeholder-val="{{ true }}"><span style="margin-top:calc(var(--space-2) * -1); padding:0 var(--space-1); font-size:12px; line-height:1.5; color:var(--color-neutral-400)">{{ hStreak }}</span></sc-if>\n        <sc-if value="{{ fQuick }}"']
+];
+for (const [name, from, to] of TPL_PATCHES) {
+  if (html.split(from).length !== 2) throw new Error(`模板补丁 ${name} 没有唯一匹配，需要更新 tools/dc2wxml.mjs`);
+  html = html.replace(from, to);
+}
 const warnings = [];
 const warn = m => warnings.push(m);
 
@@ -494,18 +506,20 @@ const PATCHES = [
   ['照片对比兜底', /const H = PH_HIST, nH = H\.length,/, 'const H = PH_HIST.length ? PH_HIST : Data.phFallback(s.body), nH = H.length,'],
   // 第一次练：直接用起始重量（原型是按示例的「上次重量」打六折）
   ['首练重量', /return \{ w: Math\.max\(0, r25\(\(w \|\| 0\) \* 0\.6\)\), r: e\.hi,/, 'return { w: w || 0, r: e.hi,'],
-  // 打卡庆祝：按周一到周日排，只给真正打过卡的日子打勾（原型写死成最近 7 天全勾）
-  ['打卡本周', /week: \['二', '三', '四', '五', '六', '日', '一'\]\.map\(\(l, i\) => \(\{ l, today: i === 6 \}\)\)/, 'week: Data.ckWeek(next)'],
   ['打卡未勾', /background: 'var\(--color-accent\)', color: 'var\(--color-on-accent\)', fontSize: 13, fontWeight: 600, boxShadow: d\.today \? ('[^']*') : 'none', animation: d\.today \? ('[^']*') : 'none' \} \}, '✓'\)/,
     "background: d.on ? 'var(--color-accent)' : 'var(--color-neutral-800)', color: 'var(--color-on-accent)', fontSize: 13, fontWeight: 600, boxShadow: d.today ? $1 : 'none', animation: d.today ? $2 : 'none' } }, d.on ? '✓' : '')"],
   // 引导完成后不弹「Day 1 准备好了」，直接进首页（随后还有每日状态打卡，两次庆祝重复）
   ['引导完成庆祝', /rIn: false, celebrate: \{ id: Date\.now\(\), title: '准备好了', num: 'Day 1', unit: '第一天', sub: `[^`]*` \} \}/, 'rIn: false }'],
-  // 休息日点「去打卡」要弹出打卡面板（原型里休息日面板永远不弹，按钮没反应）；ckForce 记住「用户主动打开」
-  ['打卡面板休息日', /ckSheetOn: (s\.screen === 'home' && !!s\.privacy && !!s\.onboarded && !ck\.done && !s\.ckLater) && !rest,/, 'ckSheetOn: $1 && (!rest || !!s.ckForce),'],
-  ['打卡卡片休息日', /ckCardOn: s\.screen === 'home' && !ck\.done && \(!!s\.ckLater \|\| rest\),/, "ckCardOn: s.screen === 'home' && !ck.done && (!!s.ckLater || (rest && !s.ckForce)),"],
-  ['去打卡', /ckOpen: \(\) => this\.setState\(\{ ckLater: false \}\),/, 'ckOpen: () => this.setState({ ckLater: false, ckForce: true }),'],
-  ['打卡后复位', /this\.setState\(\{ ck: \{ done: true, streak: next \}, ckLater: false \}\);/, 'this.setState({ ck: { done: true, streak: next }, ckLater: false, ckForce: false });'],
-  ['先不打卡复位', /ckLaterGo: \(\) => \{ this\.setState\(\{ ckLater: true \}\);/, 'ckLaterGo: () => { this.setState({ ckLater: true, ckForce: false });'],
+  // ── 打卡改版（以周为主 + 保护卡）：打卡面板的数据和按钮在 app-logic.js 的 ckVals 里重写，这里只改设计稿里的固定文案和示例数据
+  ['功能名连续周', /\['game', '积分与连续打卡', '火焰、等级和积分规则'\]/, "['game', '积分与连续周', '火焰、等级、积分规则和保护卡']"],
+  ['积分规则保护卡', /\['完成 4 周周期', '\+200'\]\];/, "['完成 4 周周期', '+200'], ['连续 4 周按计划完成', '+1 保护卡']];"],
+  ['休息周横幅', /'本周不算断签，也不会发提醒。/, "'本周不影响连续周数，也不会发提醒。"],
+  ['休息周说明', /不算断签，不发提醒/, '不影响连续周数，不发提醒'],
+  ['积分页本周训练', /wkDone = s\.wFin \? 1 : 0, wkGoal = s\.sched\.days\.length;/, 'wkDone = Data.weekCount(Data.thisMonday()), wkGoal = s.sched.days.length;'],
+  ['积分页连续周', /`连续 \$\{g\.weeks\} 周按计划完成 · 最长 \$\{g\.best\} 周`/, '`连续 ${g.weeks} 周按计划完成 · 最长 ${g.best} 周 · 保护卡 ${g.cards == null ? 1 : g.cards} 张`'],
+  ['积分页最近 7 天', /: !train \? 'done' : g\.sim === 3 \|\| \(g\.sim === 1 && i === lastT\) \? 'miss' : 'done';/, ": !train ? 'done' : Data.workedOn(off) ? 'done' : 'miss';"],
+  ['首页本周', /var st = wd === TODAY_WD \? \(s\.wFin \? 'done' : train \? 'today' : 'rest'\) : wd < TODAY_WD \? \(!train \? 'rest' : g0 && g0\.sub !== '✓' \? 'miss' : 'done'\) : \(train \? 'plan' : 'rest'\);/,
+    "var st = Data.workedOn(wd - TODAY_WD) || (wd === TODAY_WD && s.wFin) ? 'done' : wd === TODAY_WD ? (train ? 'today' : 'rest') : wd < TODAY_WD ? (train ? 'miss' : 'rest') : (train ? 'plan' : 'rest');"],
   // 识别失败不再塞示例结果，避免假数据进记录
   ['拍照失败', /await new Promise\(r => setTimeout\(r, 900\)\); const k = PHOTO_S\[this\.state\.mealId % PHOTO_S\.length\];\n\s*this\.addMeal\(k\[0\], k\[1\], k\[2\], this\.aiOk\(\) \? '识图失败 · 示例结果（模型需支持识图）' : '拍照识别 · 示例结果'\);/,
     "this.note('没认出来', this.aiOk() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');"],

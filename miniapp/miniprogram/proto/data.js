@@ -49,11 +49,18 @@ const Data = {
   setNow(fn) { nowFn = fn; },
   todayIso: () => iso(today()),
   todayWd: () => (today().getDay() + 6) % 7,
-  /** 打卡庆祝里的本周一到周日：连续打卡覆盖到的日子打勾，今天高亮 */
-  ckWeek(streak) {
-    const wd = Data.todayWd();
-    return ['一', '二', '三', '四', '五', '六', '日'].map((l, i) => ({ l, today: i === wd, on: i <= wd && wd - i < streak }));
+  /** 打卡庆祝里的本周一到周日：打过卡的日子打勾，今天高亮 */
+  ckWeek(days) {
+    const wd = Data.todayWd(), mon = monday(today()), set = new Set(days || []);
+    return ['一', '二', '三', '四', '五', '六', '日'].map((l, i) => ({ l, today: i === wd, on: set.has(iso(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i))) }));
   },
+  /** 本周已打卡天数 */
+  ckThisWeek(days) { const m = iso(monday(today())); return (days || []).filter(d => d >= m && d <= iso(today())).length; },
+  thisMonday: () => iso(monday(today())),
+  /** 今天往前 / 往后 off 天那天有没有训练记录 */
+  workedOn(off) { const d = iso(new Date(today().getTime() + off * dayMs)); return this.workouts.some(w => w.date === d); },
+  /** 某周（周一 ISO）训练了几次 */
+  weekCount(mon) { const end = iso(new Date(fromIso(mon).getTime() + 7 * dayMs)); return this.workouts.filter(w => w.date >= mon && w.date < end).length; },
   todayLabel: () => { const d = today(); return `${lbl(d)} ${WDN[d.getDay()]}`; },
   rEnd: () => iso(today()),
   rStart() { return this.firstDay && this.firstDay < iso(today()) ? this.firstDay : iso(today()); },
@@ -100,15 +107,16 @@ const Data = {
     }));
   },
   /** 连续按计划完成的周数（本周没练够不算断）和历史最长 */
+  /** 只看本周之前的完整周（用来给旧数据初始化连续周数，之后按周结算） */
   weekStreak() {
     const target = Math.max(1, this.schedCount), cnt = {};
     this.workouts.forEach(w => { const k = iso(monday(fromIso(w.date))); cnt[k] = (cnt[k] || 0) + 1; });
     let cur = 0, best = 0, run = 0;
     const thisMon = monday(today());
     const first = this.workouts.length ? monday(fromIso(this.workouts[this.workouts.length - 1].date)) : thisMon;
-    for (let d = new Date(first); d <= thisMon; d = new Date(d.getTime() + 7 * dayMs)) {
+    for (let d = new Date(first); d < thisMon; d = new Date(d.getTime() + 7 * dayMs)) {
       const ok = (cnt[iso(d)] || 0) >= target;
-      if (ok) { run++; best = Math.max(best, run); } else if (iso(d) !== iso(thisMon)) run = 0;
+      if (ok) { run++; best = Math.max(best, run); } else run = 0;
     }
     cur = run;
     return { weeks: cur, best };
@@ -137,7 +145,7 @@ const Data = {
       hxTracked: tracked, hEx: tracked[0] || '平板卧推',
       plan: this.withLast(PLAN),
       game: Object.assign({}, s.game, { xp: 0, weeks: ws.weeks, best: ws.best }),
-      ck: { done: false, streak: 0 },
+      ck: { done: false }, ckDays: [],
       coldN: n < 3 ? n : null,
       rFrom: q[1][1], rTo: q[1][2],
       day: this.todayIso()

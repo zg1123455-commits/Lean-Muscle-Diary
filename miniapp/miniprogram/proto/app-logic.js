@@ -2,6 +2,7 @@
 // 只替换原型里模拟的部分——登录、隐私授权、AI 调用、相机、网络状态、协议页、注销、云端同步。
 // 界面与交互流程保持原型不变。
 const Data = require('./data.js');
+const Streak = require('./streak.js');
 const Shim = require('../runtime/shims.js');
 const account = require('../services/account');
 const records = require('../services/records');
@@ -9,7 +10,7 @@ const { config } = require('../services/config');
 
 // 启动时先用本机缓存的记录算好派生数据（离线也能看到自己的历史），登录后再以服务端为准刷新
 const REC_CACHE = 'fit-records';
-try { const c = wx.getStorageSync(REC_CACHE); if (c && c.workouts) Data.setAll(c); } catch (e) {}
+try { const c = wx.getStorageSync(REC_CACHE); if (c && c.workouts) { Data.setAll(c); Data.ready = true; } } catch (e) {}
 let cacheT = null;
 const cacheRecords = () => { clearTimeout(cacheT); cacheT = setTimeout(() => { try { wx.setStorageSync(REC_CACHE, { workouts: Data.workouts, meals: Data.meals, body: Data.body }); } catch (e) {} }, 500); };
 
@@ -67,6 +68,8 @@ class AppLogic extends Component {
     // 跨天：前一天的训练、饮食、状态清空，开始新的一天；再按真实记录刷新派生数据
     if (this.state.day !== Data.todayIso()) Object.assign(this.state, this.rollover(this.state));
     Object.assign(this.state, this.derived(this.state));
+    // 打卡面板只在用户点开时显示，重新打开小程序时不保留
+    this.state.ckForce = false;
     // 自带 Key 也只能用 DeepSeek：旧数据里的地址、模型统一纠正
     const a = this.state.api || {};
     if (!DS_MODELS.includes(a.model) || !/^https:\/\/api\.deepseek\.com\/?$/.test(a.url || '')) this.state.api = Object.assign({}, a, { url: DS_URL, model: DS_MODELS.includes(a.model) ? a.model : 'deepseek-flash' });
@@ -74,6 +77,7 @@ class AppLogic extends Component {
 
   componentDidMount() {
     super.componentDidMount();
+    this.flushStreakNote();
     wx.getNetworkType({ success: r => this.setState({ offline: r.networkType === 'none' }) });
     this._net = r => { this.setState({ offline: !r.isConnected }); if (r.isConnected) records.flush(); };
     wx.onNetworkStatusChange(this._net);
@@ -87,20 +91,20 @@ class AppLogic extends Component {
     refreshDates();
     Data.rebuild();
     this._snap = null;
-    this.setState(st => Object.assign(this.rollover(st), this.derived(st)));
+    this.setState(st => Object.assign(this.rollover(st), this.derived(st)), () => this.flushStreakNote());
   }
   rollover(st) {
     const t = Data.todayIso(), y = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
     // 体重、围度、体脂沿用上一次（界面上显示，「同昨天」可直接确认），但只有今天确认或改过才算今天的记录
     const carry = {};
     ['weight', 'bf', 'waist', 'chest', 'arm'].forEach(k => { carry[k] = st.body ? st.body[k] : null; });
-    const ck = st.ck || { done: false, streak: 0 };
+    const keep = (() => { const d = new Date(); d.setDate(d.getDate() - 14); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
     return {
       day: t, wSets: Array.from({ length: 12 }, () => []), wFin: false, wEx: 0, wW: null, wR: null, wRest: null, wAI: '', wu: {}, wuSkip: {}, nxDec: {}, feelAsk: false,
       meals: [], qc: {}, recs: null, report: null, undo: null, ckLater: false, ckForce: false,
       body: Object.assign({ water: 0, steps: null, sleep: null, cardio: null }, carry), bodyBase: carry,
       supp: { whey: false, creatine: false },
-      ck: { done: false, streak: ck.done && st.day === y ? ck.streak : 0 },
+      ck: { done: false }, ckDays: (st.ckDays || []).filter(d => d >= keep),
       game: Object.assign({}, st.game, { prot: false, pain: [], painLvl: 0 }),
       dayIdx: dayCalc(st.sched.days, st.plan.length).idx
     };
@@ -108,7 +112,7 @@ class AppLogic extends Component {
 
   /** 由真实记录推出来的状态：训练历史、计划里的「上次」、新用户阶段、连续完成周数 */
   derived(st) {
-    const n = Data.workouts.length, keys = Object.keys(Data.HIST), ws = Data.weekStreak();
+    const n = Data.workouts.length, keys = Object.keys(Data.HIST);
     Data.schedCount = (st.sched && st.sched.days.length) || 3;
     const tracked = st.hxTracked && st.hxTracked.length ? st.hxTracked : keys;
     return {
@@ -117,8 +121,36 @@ class AppLogic extends Component {
       coldN: n < 3 ? n : null,
       hxTracked: tracked,
       hEx: tracked.includes(st.hEx) ? st.hEx : tracked[0] || st.hEx,
-      game: Object.assign({}, st.game, { weeks: ws.weeks, best: ws.best })
+      game: this.settle(st)
     };
+  }
+
+  /**
+   * 周结算：把上次结算后、本周之前的每一周按「训练次数 ≥ 计划次数」结算（保护卡规则见 streak.js）。
+   * 只在记录已就绪（本机有缓存或已从服务端拉到）时结算，避免新装还没拉到记录就把连续周数结算掉。
+   */
+  settle(st) {
+    const g = st.game || {};
+    if (!Data.ready) return g;
+    let base = g;
+    if (!g.settled) { const ws = Data.weekStreak(); base = Object.assign({}, g, { weeks: Math.max(g.weeks | 0, ws.weeks), best: Math.max(g.best | 0, ws.best) }); }
+    const rest = new Set(g.restWks || []);
+    const r = Streak.catchUp(base, Data.thisMonday(), mon => ({ done: Data.weekCount(mon) >= Data.schedCount, rest: rest.has(mon) }));
+    for (let i = r.events.length - 1; i >= 0; i--) { const m = Streak.messageOf(r.events[i]); if (m) { this._streakNote = m; break; } }
+    return Object.assign({}, g, r.state, { restWks: [...rest].filter(m => m >= Streak.addDays(Data.thisMonday(), -56)) });
+  }
+  flushStreakNote() {
+    const m = this._streakNote;
+    if (!m) return;
+    this._streakNote = null;
+    setTimeout(() => this.note(m[0], m[1]), 600);
+  }
+  /** 练完自动打卡；休息周记下来（结算时不算这周） */
+  trackCheckin() {
+    const s = this.state, g = s.game || {}, mon = Data.thisMonday(), patch = {};
+    if (s.wFin && s.ck && !s.ck.done) { patch.ck = { done: true }; patch.ckDays = [...(s.ckDays || []).filter(d => d !== s.day), s.day]; }
+    if (g.paused && !(g.restWks || []).includes(mon)) patch.game = Object.assign({}, g, { restWks: [...(g.restWks || []), mon] });
+    if (Object.keys(patch).length) this.setState(patch);
   }
 
   // ── 记录同步：比较前后状态，把变化写进同步队列（练完、补录、删训练、记 / 删饮食、身体数据）
@@ -209,6 +241,7 @@ class AppLogic extends Component {
     try {
       const r = await records.loadAll();
       Data.setAll(r);
+      Data.ready = true;
       cacheRecords();
       const t = Data.todayIso(), today = r.meals.filter(m => m.date === t), b = r.body.find(x => x.date === t);
       this._snap = null;
@@ -227,7 +260,7 @@ class AppLogic extends Component {
           if (b.energy != null) patch.qc = Object.assign({}, st.qc, { energy: b.energy });
         }
         return patch;
-      });
+      }, () => this.flushStreakNote());
     } catch (e) {
       console.warn('记录拉取失败，先用本机缓存', e);
     }
@@ -243,6 +276,7 @@ class AppLogic extends Component {
   componentDidUpdate() {
     super.componentDidUpdate();
     this.syncRecords();
+    this.trackCheckin();
     // 已登录：变更后 20 秒合并推送一次云端快照
     if (this.state.user && this.state.user.logged && !this.state.offline) {
       clearTimeout(this._syncT);
@@ -390,8 +424,55 @@ class AppLogic extends Component {
     wx.navigateTo({ url: '/pages/doc/doc?url=' + encodeURIComponent(url) });
   }
 
+  /**
+   * 打卡（改版）：不自动弹面板，点卡片才打开；记任意一项状态或练完训练都算今天已打卡；
+   * 只显示「本周已打卡 N 天」，连续记录以周为主（见 streak.js）。
+   */
+  ckVals(R) {
+    const s = this.state, g = Object.assign({}, s.game, Streak.normalize(s.game)), ck = s.ck || {}, q = s.qc || {};
+    const home = s.screen === 'home' && !!s.privacy && !!s.onboarded, rest = dayCalc(s.sched.days, s.plan.length).rest;
+    const rows = R.ckRows || [], nSt = rows.filter(r => r.done).length, ok = nSt > 0, full = nSt === rows.length;
+    const nWk = Data.ckThisWeek(s.ckDays), goal = s.sched.days.length, wkDone = Data.weekCount(Data.thisMonday()), remain = Math.max(0, goal - wkDone);
+    const tired = q.energy === 0 || (q.sleep != null && s.body.sleep <= 6);
+    const aiFull = rest ? '休息日：AI 会参考睡眠和身体状态，安排下次训练的重量。' : tired ? '今天状态一般：AI 会把加重改成保持，组间多休息 30 秒。' : '状态不错：今天按计划加重。';
+    const y = Streak.nextCardIn(g.weeks, g.cards);
+    Object.assign(R, {
+      ckSheetOn: home && !!s.ckForce,
+      ckCardOn: home && !ck.done && !s.ckForce,
+      ckCardT: rest ? '休息日 · 记一下状态也算打卡' : '今天怎么样？',
+      ckCardSub: `本周已打卡 ${nWk} 天 · 记一下状态，或练完自动打卡`,
+      ckDoneOn: home && !!ck.done,
+      ckStreak: `本周已打卡 ${nWk} 天`,
+      ckStreakDone: `今天已打卡 · 本周 ${nWk} 天`,
+      ckAi: !ok ? '记任意一项就能打卡。三项都记，AI 会按今天的状态调整重量。' : !full ? '已经可以打卡。再补齐另外几项，AI 会按今天的状态调整重量。' : aiFull,
+      ckAiFg: ok ? 'var(--color-accent-200)' : 'var(--color-neutral-400)',
+      ckBtn: ck.done ? '保存修改' : ok ? '打卡' : '先记一项状态',
+      ckBtnBg: ok || ck.done ? 'var(--color-accent)' : 'var(--color-neutral-800)', ckBtnFg: ok || ck.done ? 'var(--color-on-accent)' : 'var(--color-neutral-400)',
+      ckReward: ck.done ? '修改状态不影响打卡' : '打卡 +20 积分',
+      ckOpen: () => this.setState({ ckForce: true }),
+      ckUndo: () => this.setState({ ckForce: true }),
+      ckLaterGo: () => { this.setState({ ckForce: false }); this.note('好的', '练完训练会自动打卡，状态随时补上就行'); },
+      ckMealGo: () => this.setState({ ckForce: false }, () => this.go('diet', 'home')),
+      ckGo: () => {
+        if (ck.done) { this.setState({ ckForce: false }); this.note('已保存', '状态已更新'); return; }
+        if (!ok) { this.note('还差一点', '睡眠、精神、身体任选一项就行'); return; }
+        const days = [...(s.ckDays || []).filter(d => d !== s.day), s.day];
+        this.setState({ ck: { done: true }, ckDays: days, ckForce: false });
+        Shim.cheer();
+        const mile = g.paused ? '休息周 · 不影响连续周数' : remain ? `本周再练 ${remain} 次，连续就到 ${g.weeks + 1} 周` : `本周计划已完成，连续就到 ${g.weeks + 1} 周`;
+        this.award(20, '', {
+          rocket: true, title: '打卡成功！', num: `${wkDone} / ${goal}`, unit: '本周训练', sub: ok && !full ? '状态已记下，补齐另外几项，AI 调整得更准。' : aiFull,
+          chip: '+20 积分', week: Data.ckWeek(days),
+          mile: { l: mile, v: `连续 ${g.weeks} 周`, pct: goal ? Math.min(100, Math.round(wkDone / goal * 100)) : 100 }
+        });
+      },
+      hStreak: g.paused ? `休息周 · 不影响连续周数 · 保护卡 ${g.cards} 张` : `连续 ${g.weeks} 周按计划完成 · 保护卡 ${g.cards} 张` + (y ? ` · 再 ${y} 周送 1 张` : '')
+    });
+  }
+
   renderVals() {
     const R = super.renderVals(), s = this.state, rf = s.remoteFeat || {};
+    this.ckVals(R);
     R.featList = (R.featList || []).map((f, i) => (rf[FEATS[i][0]] === false ? Object.assign({}, f, { t: '维护中', tog: () => this.note(f.l, '暂未开放') }) : f));
 
     const agree = R.pvAgree;

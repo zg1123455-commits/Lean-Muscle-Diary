@@ -167,7 +167,7 @@ const seedProto = () => ({
   feat: { ...DEF_FEAT }, rej: {}, adv: {}, coldN: null, chat: [], chatAgreed: false, chatIn: '', chatBusy: false, ck: { done: false, streak: 12 }, ckLater: false
 });
 const seed = () => Data.realSeed(seedProto(), PLAN);
-const FEATS = [['diet', '饮食记录', '蛋白质和热量。关掉后隐藏「饮食」标签和首页饮食卡片'], ['quick', '快速记录', '首页的体重、睡眠、步数、补剂小格子'], ['photo', '身体变化', '围度对比，照片对比可选'], ['pr', '个人纪录', '每个动作的最好成绩和里程碑'], ['game', '积分与连续打卡', '火焰、等级和积分规则'], ['cycle', '周期总结', '每 4 周一次的阶段回顾'], ['report', 'AI 分析报告', '进步页里的「AI 分析」'], ['chat', 'AI 对话', '首页的「问 AI 教练」入口']];
+const FEATS = [['diet', '饮食记录', '蛋白质和热量。关掉后隐藏「饮食」标签和首页饮食卡片'], ['quick', '快速记录', '首页的体重、睡眠、步数、补剂小格子'], ['photo', '身体变化', '围度对比，照片对比可选'], ['pr', '个人纪录', '每个动作的最好成绩和里程碑'], ['game', '积分与连续周', '火焰、等级、积分规则和保护卡'], ['cycle', '周期总结', '每 4 周一次的阶段回顾'], ['report', 'AI 分析报告', '进步页里的「AI 分析」'], ['chat', 'AI 对话', '首页的「问 AI 教练」入口']];
 const CHAT_SYS = '你在和用户对话。用中文，简短具体，先给结论再给理由，不超过 200 字，不用 Markdown。你不是医生：涉及疼痛、受伤、疾病、用药、孕期、心脏不适时不做诊断，明确建议就医。不推荐任何药物、激素或违禁补剂。与健身、饮食、作息无关的问题，礼貌地说明只回答这些。';
 const MED_RE = /疼|痛|伤|肿|麻|药|病|心脏|胸闷|头晕|晕|血压|血糖|孕|哮喘|骨折|扭|发烧/;
 const CHAT_TERMS = ['回答由 AI 自动生成，可能出错，仅供参考。', '不是医疗建议，不能代替医生、营养师或持证教练。', '有伤病、慢性病、在孕期或正在服药，开始或调整训练前请先咨询医生。', '训练中出现胸痛、呼吸困难、头晕或剧痛，请立即停止并就医；紧急情况拨打 120。', '对话内容会发送到 AI 服务生成回答。请不要输入身份证号、病历等敏感信息。'];
@@ -177,7 +177,7 @@ const mdStrip = t => String(t).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_
 const DEF_FEAT = Object.fromEntries(FEATS.map(([k]) => [k, true]));
 const ADV = Data.ADV;
 const PAIN = [['肩', ['杠铃肩推', '上斜卧推', '平板卧推', '侧平举飞鸟', '哑铃卧推']], ['肘', ['三头下压', '二头弯举', '锤式弯举']], ['腰', ['硬拉', '深蹲', '杠铃划船', '罗马尼亚硬拉']], ['膝', ['深蹲', '腿举', '保加利亚分腿蹲', '腿弯举']], ['手腕', ['平板卧推', '杠铃肩推', '杠铃划船']]];
-const RULES = [['完成一组', '+10'], ['打破个人纪录', '+30'], ['完成一次训练', '+50'], ['记录饮食 / 身体数据', '+5'], ['蛋白质当天达标', '+20'], ['休息日记录睡眠', '+10'], ['完成 4 周周期', '+200']];
+const RULES = [['完成一组', '+10'], ['打破个人纪录', '+30'], ['完成一次训练', '+50'], ['记录饮食 / 身体数据', '+5'], ['蛋白质当天达标', '+20'], ['休息日记录睡眠', '+10'], ['完成 4 周周期', '+200'], ['连续 4 周按计划完成', '+1 保护卡']];
 const e1rm = (w, r) => w * (1 + r / 30);
 const reqOf = e => e.req ?? !!e.big;
 const localAlts = n => {
@@ -867,7 +867,7 @@ class Component extends DCLogic {
     var nDone = 0, nPlan = 0;
     o.hWeekList = [0, 1, 2, 3, 4, 5, 6].map(function (wd) {
       var ti = sdW.indexOf(wd), train = ti >= 0, tag = train ? s.plan[ti % s.plan.length].day : '', l = WD[wd].slice(1), g0 = byL[l];
-      var st = wd === TODAY_WD ? (s.wFin ? 'done' : train ? 'today' : 'rest') : wd < TODAY_WD ? (!train ? 'rest' : g0 && g0.sub !== '✓' ? 'miss' : 'done') : (train ? 'plan' : 'rest');
+      var st = Data.workedOn(wd - TODAY_WD) || (wd === TODAY_WD && s.wFin) ? 'done' : wd === TODAY_WD ? (train ? 'today' : 'rest') : wd < TODAY_WD ? (train ? 'miss' : 'rest') : (train ? 'plan' : 'rest');
       if (train) nPlan++; if (st === 'done') nDone++;
       var S = { done: ['var(--color-accent)', 'var(--color-accent)', 'var(--color-on-accent)', '✓'], today: ['transparent', 'var(--color-accent)', 'var(--color-accent-200)', tag], plan: ['transparent', 'var(--color-neutral-600)', 'var(--color-neutral-300)', tag], miss: ['transparent', 'var(--color-neutral-700)', 'var(--color-neutral-500)', '–'], rest: ['transparent', 'transparent', 'var(--color-neutral-600)', '·'] }[st];
       return { l: l, lf: wd === TODAY_WD ? 'var(--color-text)' : 'var(--color-neutral-500)', bg: S[0], bd: S[1], fg: S[2], m: S[3] };
@@ -995,8 +995,8 @@ class Component extends DCLogic {
     const ai = rest ? (ok ? '休息日：AI 会参考睡眠和身体状态，安排下次训练的重量。' : '休息日也记一下，AI 会据此安排下次训练。') : !ok ? '填完这三项，AI 会按你今天的状态调整重量和组数。不填就按默认计划。' : tired ? '今天状态一般：AI 会把加重改成保持，组间多休息 30 秒。' : '状态不错：今天按计划加重，卧推目标 40 kg × 6。';
     const next = ck.streak + 1;
     return {
-      ckSheetOn: s.screen === 'home' && !!s.privacy && !!s.onboarded && !ck.done && !s.ckLater && (!rest || !!s.ckForce),
-      ckCardOn: s.screen === 'home' && !ck.done && (!!s.ckLater || (rest && !s.ckForce)), ckCardT: rest ? '休息日 · 记个状态就算打卡' : '今天还没打卡', ckDoneOn: s.screen === 'home' && !!ck.done,
+      ckSheetOn: s.screen === 'home' && !!s.privacy && !!s.onboarded && !ck.done && !s.ckLater && !rest,
+      ckCardOn: s.screen === 'home' && !ck.done && (!!s.ckLater || rest), ckCardT: rest ? '休息日 · 记个状态就算打卡' : '今天还没打卡', ckDoneOn: s.screen === 'home' && !!ck.done,
       ckStreak: `已连续打卡 ${ck.streak} 天`, ckStreakDone: `已打卡 · 连续 ${ck.streak} 天`,
       ckCardSub: `状态 ${nSt}/${st.length}` + (F.diet ? ` · 饮食 ${nM} 餐` : '') + ` · 打卡后连续 ${next} 天`,
       ckRows: st, ckStProg: `${nSt} / ${st.length}`, ckAi: ai, ckAiFg: ok ? 'var(--color-accent-200)' : 'var(--color-neutral-400)',
@@ -1005,9 +1005,9 @@ class Component extends DCLogic {
       ckMealGo: () => this.setState({ ckLater: true }, () => this.go('diet', 'home')),
       ckBtn: ok ? `打卡 · 第 ${next} 天` : `还差 ${st.length - nSt} 项`, ckBtnBg: ok ? 'var(--color-accent)' : 'var(--color-neutral-800)', ckBtnFg: ok ? 'var(--color-on-accent)' : 'var(--color-neutral-400)',
       ckReward: '打卡 +20 积分',
-      ckGo: () => { if (!ok) { this.note('还差一点', '睡眠、精神、身体各点一下就行'); return; } this.setState({ ck: { done: true, streak: next }, ckLater: false, ckForce: false }); cheer(); this.ckT = [1500, 2000].map((t, i) => setTimeout(() => { try { navigator.vibrate && navigator.vibrate(i ? [20, 40, 20] : [80]); } catch (e) {} }, t)); const M = [7, 14, 30, 60, 100, 365].find(m => m > next) || next + 100, M0 = [0, 7, 14, 30, 60, 100, 365].filter(m => m <= next).pop(); this.award(20, '', { rocket: true, title: '打卡成功！', prev: ck.streak, num: `${next}`, unit: '天连续打卡', sub: tired ? 'AI 已按今天的状态调整：加重改成保持，组间多休息 30 秒。' : 'AI 已拿到今天的状态，按计划加重。', chip: '+20 积分', week: Data.ckWeek(next), mile: { l: `再 ${M - next} 天解锁「${M} 天」徽章`, v: `${next} / ${M}`, pct: Math.round((next - M0) / (M - M0) * 100) } }); },
-      ckLaterGo: () => { this.setState({ ckLater: true, ckForce: false }); this.note('先不打卡', `今天不打卡，连续 ${ck.streak} 天会断`); },
-      ckOpen: () => this.setState({ ckLater: false, ckForce: true }),
+      ckGo: () => { if (!ok) { this.note('还差一点', '睡眠、精神、身体各点一下就行'); return; } this.setState({ ck: { done: true, streak: next }, ckLater: false }); cheer(); this.ckT = [1500, 2000].map((t, i) => setTimeout(() => { try { navigator.vibrate && navigator.vibrate(i ? [20, 40, 20] : [80]); } catch (e) {} }, t)); const M = [7, 14, 30, 60, 100, 365].find(m => m > next) || next + 100, M0 = [0, 7, 14, 30, 60, 100, 365].filter(m => m <= next).pop(); this.award(20, '', { rocket: true, title: '打卡成功！', prev: ck.streak, num: `${next}`, unit: '天连续打卡', sub: tired ? 'AI 已按今天的状态调整：加重改成保持，组间多休息 30 秒。' : 'AI 已拿到今天的状态，按计划加重。', chip: '+20 积分', week: ['二', '三', '四', '五', '六', '日', '一'].map((l, i) => ({ l, today: i === 6 })), mile: { l: `再 ${M - next} 天解锁「${M} 天」徽章`, v: `${next} / ${M}`, pct: Math.round((next - M0) / (M - M0) * 100) } }); },
+      ckLaterGo: () => { this.setState({ ckLater: true }); this.note('先不打卡', `今天不打卡，连续 ${ck.streak} 天会断`); },
+      ckOpen: () => this.setState({ ckLater: false }),
       ckUndo: () => this.setState({ ck: { ...ck, done: false, streak: Math.max(0, ck.streak - 1) }, ckLater: false })
     };
   }
@@ -1038,7 +1038,7 @@ class Component extends DCLogic {
       h('span', { style: { fontSize: 13, color: 'var(--color-neutral-300)' } }, t.l));
   }
   vGame() {
-    const s = this.state, g = s.game, into = g.xp % 500, h = React.createElement, wkDone = s.wFin ? 1 : 0, wkGoal = s.sched.days.length;
+    const s = this.state, g = s.game, into = g.xp % 500, h = React.createElement, wkDone = Data.weekCount(Data.thisMonday()), wkGoal = s.sched.days.length;
     const d = this.plan(), done = s.wFin ? 1 : 0, setsDone = s.wSets.reduce((a, x) => a + x.length, 0), all = d.ex.reduce((a, e) => a + e.n, 0);
     const T = this.targets(), pS = s.meals.reduce((a, m) => a + (m.p || 0), 0), steps = s.body.steps || 0;
     const cols = RING_COL.tri;
@@ -1046,7 +1046,7 @@ class Component extends DCLogic {
     const sd = [...s.sched.days].sort((a, b) => a - b), offs = [-6, -5, -4, -3, -2, -1].map(o => (TODAY_WD + o + 7) % 7), lastT = offs.map(w => sd.includes(w)).lastIndexOf(true);
     const wk = [-6, -5, -4, -3, -2, -1, 0].map((off, i) => {
       const wd = (TODAY_WD + off + 7) % 7, ti = sd.indexOf(wd), train = ti >= 0, tag = train ? s.plan[ti % s.plan.length].day : '休';
-      const st = i === 6 ? (s.wFin ? 'done' : 'today') : !train ? 'done' : g.sim === 3 || (g.sim === 1 && i === lastT) ? 'miss' : 'done';
+      const st = i === 6 ? (s.wFin ? 'done' : 'today') : !train ? 'done' : Data.workedOn(off) ? 'done' : 'miss';
       const S = { done: train ? ['var(--color-accent-900)', 'var(--color-accent)', 'var(--color-accent-200)', tag] : ['var(--color-neutral-800)', 'var(--color-neutral-600)', 'var(--color-neutral-300)', '休'], frozen: ['var(--color-neutral-800)', 'var(--color-neutral-400)', 'var(--color-neutral-300)', '冻'], miss: ['transparent', 'var(--color-neutral-700)', 'var(--color-neutral-500)', tag], today: ['transparent', 'var(--color-accent)', 'var(--color-accent-300)', tag] }[st];
       return { l: WD[wd].slice(1), bg: S[0], bd: S[1], fg: S[2], mark: S[3], sub: st === 'done' ? '✓' : st === 'today' ? '今天' : '' };
     });
@@ -1056,10 +1056,10 @@ class Component extends DCLogic {
       : g.sim === 3 ? ['欢迎回来', '离上次训练 14 天，之前的数据都还在。建议先用回归计划：重量降到 75%，两周内逐步回到原来的水平。', [['用回归计划', () => this.applyAdj(0.75, '回归计划')], ['按原计划练', off]]]
       : g.sim === 4 ? (() => { const P = this.plan(), left = P.ex.reduce((a, e, i) => a + Math.max(0, e.n - (this.state.wSets[i] || []).length), 0); return [`昨天的${P.day}日还差 ${left} 组没做完`, '可以接着把剩下的练完；也可以算作完成，今天按计划练下一天。', [['接着练完', () => { off(); this.go('train', 'home'); }], ['算作完成，练下一天', () => { off(); this.setState(st => ({ dayIdx: (st.dayIdx + 1) % st.plan.length, wSets: Array.from({ length: 12 }, () => []), wEx: 0, wFin: false })); }]]]; })()
       : g.adj < 1 ? [`${g.adjWhy}进行中`, `今天的建议重量是平时的 ${Math.round(g.adj * 100)}%。`, [['恢复正常重量', () => this.setGame({ adj: 1, adjWhy: '' })]]]
-      : g.paused ? ['休息周', '本周不算断签，也不会发提醒。结束后第一次训练重量先降 20%。', [['结束休息周', () => this.setGame({ paused: false, adj: 0.8, adjWhy: '休息周后回归' })]]] : null;
+      : g.paused ? ['休息周', '本周不影响连续周数，也不会发提醒。结束后第一次训练重量先降 20%。', [['结束休息周', () => this.setGame({ paused: false, adj: 0.8, adjWhy: '休息周后回归' })]]] : null;
     const sq = Data.bestOf('深蹲'), bw = s.profile.weight || 65;
     return {
-      gStreak: `${wkDone}/${wkGoal}`, gStreakUnit: '本周训练', gStreakSub: g.paused ? '休息周 · 本周不计入连续记录' : `连续 ${g.weeks} 周按计划完成 · 最长 ${g.best} 周`,
+      gStreak: `${wkDone}/${wkGoal}`, gStreakUnit: '本周训练', gStreakSub: g.paused ? '休息周 · 本周不计入连续记录' : `连续 ${g.weeks} 周按计划完成 · 最长 ${g.best} 周 · 保护卡 ${g.cards == null ? 1 : g.cards} 张`,
       gFlame: h('svg', { width: 40, height: 40, viewBox: '0 0 256 256', style: { flex: 'none', color: s.wFin ? 'var(--color-accent)' : 'var(--color-accent-600)', filter: s.wFin ? 'drop-shadow(0 0 12px color-mix(in srgb, var(--color-accent) 55%, transparent))' : 'none', animation: s.wFin ? 'dcFlick 1.6s ease-in-out infinite' : 'none', transition: 'color .4s' } }, h('path', { d: FIRE, fill: 'currentColor' })),
       gLvl: `Lv.${Math.floor(g.xp / 500) + 1}`, gXp: `${into} / 500 积分`, gXpPct: s.rIn ? Math.round(into / 5) : 0, gTotal: `累计 ${g.xp.toLocaleString()} 积分`,
       gRulesTxt: g.rules ? '收起规则' : '积分怎么算 ›', gRulesToggle: () => this.setGame({ rules: !g.rules }), gRulesOn: !!g.rules, gRules: RULES.map(([l, v]) => ({ l, v })),
@@ -1080,7 +1080,7 @@ class Component extends DCLogic {
           remindSub: g.remind ? `每${WD[rd]} ${rt} 检查，还没练够 ${s.sched.days.length} 次就提醒一次` : '已关闭',
           remDays: WD.map((l, k) => ({ l: l.slice(1), go: () => this.setGame({ rDay: k }), ...ch(k === rd) })),
           remTimes: ['08:00', '12:00', '18:00', '20:00', '21:30'].map(t => ({ l: t, go: () => this.setGame({ rTime: t }), ...ch(t === rt) })),
-          pausedSub: g.paused ? `休息中，到 ${endT} 结束 · 不算断签，不发提醒` : `出差、生病、太累时用 · 休息 ${plL}，回来${pdp ? `重量先降 ${pdp}%` : '按原重量练'}`,
+          pausedSub: g.paused ? `休息中，到 ${endT} 结束 · 不影响连续周数，不发提醒` : `出差、生病、太累时用 · 休息 ${plL}，回来${pdp ? `重量先降 ${pdp}%` : '按原重量练'}`,
           pLens: [3, 5, 7, 14, 21].map(n => ({ l: n % 7 ? `${n} 天` : `${n / 7} 周`, go: () => this.setGame({ pLen: n }), ...ch(n === pl) })),
           pDrops: [0, 10, 20, 30].map(n => ({ l: n ? `重量降 ${n}%` : '不降', go: () => this.setGame({ pDrop: n }), ...ch(n === pdp) }))
         };

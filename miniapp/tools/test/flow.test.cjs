@@ -196,7 +196,8 @@ test('新用户是空白的：没有示例饮食、训练历史、积分', async
   assert.equal(logic.state.meals.length, 0);
   assert.equal(logic.state.sess.length, 0);
   assert.equal(logic.state.game.xp, 0);
-  assert.equal(logic.state.ck.streak, 0);
+  assert.deepEqual(logic.state.ckDays, []);
+  assert.equal(logic.state.ck.done, false);
   assert.equal(page.data.isHistoryCold, true, '进步页显示新用户引导');
   logic.unmount();
 });
@@ -286,18 +287,19 @@ test('身体数据：改过的才提交，沿用的上次体重不算今天的�
   logic.unmount();
 });
 
-test('跨天：清空前一天的训练和饮食，连续打卡按昨天是否打卡延续', async () => {
+test('跨天：清空前一天的训练和饮食，保留本周打卡记录', async () => {
   clean();
   const { logic } = boot();
   const y = new Date(Date.now() - 864e5), yi = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
-  logic.setState({ privacy: true, onboarded: true, day: yi, meals: [{ id: 5, slot: '早餐', text: 'x', p: 1, kcal: 1, by: '' }], wFin: true, ck: { done: true, streak: 4 } });
+  logic.setState({ privacy: true, onboarded: true, day: yi, meals: [{ id: 5, slot: '早餐', text: 'x', p: 1, kcal: 1, by: '' }], wFin: true, ck: { done: true }, ckDays: [yi] });
   await tick(5);
   logic.checkDay();
   await tick(10);
   assert.equal(logic.state.day, Data.todayIso());
   assert.equal(logic.state.meals.length, 0);
   assert.equal(logic.state.wFin, false);
-  assert.deepEqual(logic.state.ck, { done: false, streak: 4 });
+  assert.deepEqual(logic.state.ck, { done: false });
+  assert.deepEqual(logic.state.ckDays, [yi], '本周打卡天数保留');
   logic.unmount();
 });
 
@@ -340,5 +342,67 @@ test('休息日点「去打卡」弹出打卡面板', async () => {
   await tap('ckOpen');
   assert.equal(page.data.ckSheetOn, true, '点去打卡后弹出面板');
   assert.equal(page.data.ckCardOn, false);
+  logic.unmount();
+});
+
+test('打卡改版：点卡片才打开、任一项即可打卡、改状态只保存、练完自动打卡', async () => {
+  clean();
+  Data.setAll({ workouts: [], meals: [], body: [] });
+  Data.ready = true;
+  const { page, tap, logic } = boot();
+  const wd = Data.todayWd();
+  logic.setState({ privacy: true, onboarded: true, screen: 'home', ck: { done: false }, ckDays: [], sched: Object.assign({}, logic.state.sched, { days: [wd, (wd + 2) % 7, (wd + 4) % 7] }) });
+  await tick(5);
+  assert.equal(page.data.ckSheetOn, false, '打开首页不自动弹');
+  assert.equal(page.data.ckCardT, '今天怎么样？');
+  assert.equal(page.data.ckCardSub, '本周已打卡 0 天 · 记一下状态，或练完自动打卡');
+  assert.ok(/^连续 \d+ 周按计划完成 · 保护卡 \d 张/.test(page.data.hStreak));
+  await tap('ckOpen');
+  assert.equal(page.data.ckSheetOn, true);
+  assert.equal(page.data.ckBtn, '先记一项状态');
+  await tap(d => d.ckRows[0].opts[1].on);
+  assert.equal(page.data.ckAi, '已经可以打卡。再补齐另外几项，AI 会按今天的状态调整重量。');
+  assert.equal(page.data.ckBtn, '打卡');
+  await tap('ckGo');
+  assert.equal(logic.state.ck.done, true);
+  assert.deepEqual(logic.state.ckDays, [Data.todayIso()]);
+  const c = logic.state.celebrate;
+  assert.ok(c && c.unit === '本周训练' && /^0 \/ 3$/.test(c.num));
+  assert.ok(/^本周再练 3 次，连续就到 \d+ 周$/.test(c.mile.l), c.mile.l);
+  assert.equal(c.week.filter(d => d.on).length, 1);
+  logic.setState({ celebrate: null }); await tick(5);
+  assert.equal(page.data.ckStreakDone, '今天已打卡 · 本周 1 天');
+  await tap('ckUndo');
+  assert.equal(page.data.ckBtn, '保存修改');
+  await tap('ckGo');
+  assert.equal(logic.state.ck.done, true, '改状态不影响打卡');
+  assert.equal(logic.state.ckDays.length, 1);
+  // 稍后再记：不说「会断」
+  logic.setState({ ck: { done: false }, ckDays: [] }); await tick(5);
+  await tap('ckOpen'); await tap('ckLaterGo');
+  assert.equal(page.data.ckSheetOn, false);
+  assert.ok(!/断|清零/.test(JSON.stringify(logic.state.toast)));
+  // 练完训练自动打卡
+  logic.setState({ wFin: true }); await tick(10);
+  assert.equal(logic.state.ck.done, true, '练完自动打卡');
+  assert.deepEqual(logic.state.ckDays, [Data.todayIso()]);
+  logic.unmount();
+});
+
+test('打开小程序时结算上周：按计划完成 → 连续周数 +1，满 4 周送保护卡', async () => {
+  clean();
+  const S = require(path.join(MP, 'proto/streak.js')), lastMon = S.addDays(Data.thisMonday(), -7);
+  const w = (d, i) => ({ clientId: 'w' + i, date: S.addDays(lastMon, d), dayName: '推', planIndex: 0, kcal: 0, durationMin: 0, exercises: [{ name: '平板卧推', lo: 6, hi: 8, big: true, sets: [{ w: 40, r: 8, f: '' }] }] });
+  Data.setAll({ workouts: [w(0, 1), w(2, 2), w(4, 3)], meals: [], body: [] });
+  Data.ready = true;
+  const { page, logic } = boot();
+  logic.setState({ privacy: true, onboarded: true, screen: 'home', sched: Object.assign({}, logic.state.sched, { days: [0, 2, 4] }), game: Object.assign({}, logic.state.game, { weeks: 3, best: 3, cards: 1, settled: S.addDays(lastMon, -7) }) });
+  logic.setState(st => logic.derived(st), () => logic.flushStreakNote());
+  await tick(700);
+  assert.equal(logic.state.toast && logic.state.toast.t, '送你 1 张保护卡');
+  assert.equal(logic.state.game.weeks, 4);
+  assert.equal(logic.state.game.cards, 2);
+  assert.equal(logic.state.game.settled, lastMon);
+  assert.equal(page.data.hStreak, '连续 4 周按计划完成 · 保护卡 2 张');
   logic.unmount();
 });
