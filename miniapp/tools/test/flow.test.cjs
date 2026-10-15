@@ -146,7 +146,8 @@ test('WXML 里的绑定都能在数据里找到', async () => {
   const loopVars = new Set([...wxml.matchAll(/wx:for-item="(\w+)"/g)].map(m => m[1]).concat([...wxml.matchAll(/wx:for-index="(\w+)"/g)].map(m => m[1])));
   const roots = new Set();
   for (const m of wxml.matchAll(/\{\{([^}]*)\}\}/g)) for (const r of m[1].matchAll(/(?<![.\w'"])([A-Za-z_]\w*)/g)) roots.add(r[1]);
-  const ignore = new Set(['true', 'false', 'null', 'svg', 'u', 'password', ...loopVars]);
+  // wuNowTxt 只在热身时出现（模板里也只在 wuPending 下引用）
+  const ignore = new Set(['true', 'false', 'null', 'svg', 'u', 'password', 'wuNowTxt', ...loopVars]);
   const missing = [...roots].filter(r => !ignore.has(r) && !keys.has(r));
   assert.deepEqual(missing, [], '模板里引用了数据中不存在的字段');
   logic.unmount();
@@ -222,6 +223,34 @@ test('练完自动保存训练，历史里出现这次训练', async () => {
   assert.equal(logic.state.sess.length, 1);
   assert.equal(logic.state.sess[0].id, w.clientId);
   assert.equal(logic.state.coldN, 1);
+  logic.unmount();
+});
+
+test('训练录入：热身 → 组标签 → 删除一组 → 切换全部动作', async () => {
+  clean();
+  Data.setAll({ workouts: [], meals: [], body: [] });
+  const { page, tap, logic } = boot();
+  logic.setState({ privacy: true, onboarded: true, screen: 'home' });
+  await tick(5);
+  await tap('hStart');
+  if (page.data.wuPending) {
+    assert.ok(/kg × \d+/.test(page.data.wuNowTxt), '热身显示这组重量和次数');
+    assert.ok(/^完成热身 \d$/.test(page.data.wPrimary));
+    await tap('wuSkipGo');
+  }
+  assert.equal(page.data.wHint, '第一次做，先用轻重量');
+  const n = page.data.wChips.length;
+  assert.ok(n >= 2 && page.data.wChips[0].l === '这一组' && page.data.wChips[1].bs === 'dashed');
+  await tap('wOnPrimary');
+  if (page.data.feelAskOn) await tap(d => d.feelChips[1].pick);
+  logic.setState({ celebrate: null }); await tick(5);
+  assert.equal(page.data.wChips[0].done, true, '做完的组变成实心标签');
+  assert.ok(/ × \d+$/.test(page.data.wChips[0].l));
+  await tap(d => d.wChips[0].del);
+  assert.equal(page.data.wChips[0].done, false, '点标签删掉这组');
+  await tap('tvSwitch');
+  assert.equal(page.data.tvList, true);
+  assert.equal(page.data.tvSwitchTxt, '回到单个动作');
   logic.unmount();
 });
 

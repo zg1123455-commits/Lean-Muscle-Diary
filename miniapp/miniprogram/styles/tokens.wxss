@@ -1,4 +1,4 @@
-/* 由 tools/dc2wxml.mjs 生成：Nocturne 设计令牌 + 原型 v12 覆盖（oklch 已按 CSS Color 4 色域映射换算） */
+/* 由 tools/dc2wxml.mjs 生成：Nocturne 设计令牌 + 原型 v12/v13 覆盖（oklch 已按 CSS Color 4 色域映射换算） */
 page {
   --color-bg: #0d1013;
   --color-surface: #171b1f;

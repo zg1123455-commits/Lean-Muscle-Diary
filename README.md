@@ -1,6 +1,6 @@
 # AI 健身助手
 
-微信小程序 + Java 后端 + 管理后台。界面与 claude.ai/design 原型「健身助手 原型 v12」一致。
+微信小程序 + Java 后端 + 管理后台。界面与 claude.ai/design 原型「健身助手 原型 v13」一致（v13 = v12 + 新版训练录入）。
 
 ```
 design/                   设计稿（claude.ai/design 导出，只读；小程序界面由它生成）

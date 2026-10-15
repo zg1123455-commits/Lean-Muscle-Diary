@@ -1,7 +1,7 @@
 // 把 claude.ai/design 导出的原型（*.dc.html）机械转换成原生小程序页面。
 // 目的：界面和交互与设计稿保持一模一样——模板逐节点转换，逻辑脚本原样抽取，只对浏览器专有 API 打补丁。
 //
-// 输入：设计稿 .dc.html（默认 ../design/健身助手 原型 v12.dc.html）
+// 输入：设计稿 .dc.html（默认 ../design/健身助手 原型 v13.dc.html）
 // 输出：
 //   miniprogram/pages/app/app.wxml      页面结构
 //   miniprogram/pages/app/gen.wxss      按压态 class、动画关键帧
@@ -20,7 +20,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const MP = path.join(ROOT, 'miniprogram');
 const { TOKENS, resolveCss } = require(path.join(MP, 'runtime/color.js'));
 
-const SRC = path.resolve(process.argv[2] || path.join(ROOT, '../design/健身助手 原型 v12.dc.html'));
+const SRC = path.resolve(process.argv[2] || path.join(ROOT, '../design/健身助手 原型 v13.dc.html'));
 const html = fs.readFileSync(SRC, 'utf8');
 const warnings = [];
 const warn = m => warnings.push(m);
@@ -409,7 +409,7 @@ const keyframes = (css.match(/@keyframes[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g) || [])
 const gen = `/* 由 tools/dc2wxml.mjs 生成 */\n${keyframes}\n${[...hoverClasses].map(([c, n]) => `.${n}{${c}}`).join('\n')}\n`;
 fs.writeFileSync(out('pages/app/gen.wxss'), gen);
 
-const tokens = `/* 由 tools/dc2wxml.mjs 生成：Nocturne 设计令牌 + 原型 v12 覆盖（oklch 已按 CSS Color 4 色域映射换算） */
+const tokens = `/* 由 tools/dc2wxml.mjs 生成：Nocturne 设计令牌 + 原型 v12/v13 覆盖（oklch 已按 CSS Color 4 色域映射换算） */
 page {
 ${Object.entries(TOKENS).map(([k, v]) => `  ${k}: ${v};`).join('\n')}
   --font-heading: "Inter", system-ui, -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;

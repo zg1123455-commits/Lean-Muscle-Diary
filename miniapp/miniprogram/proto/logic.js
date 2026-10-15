@@ -1,4 +1,4 @@
-// 由 tools/dc2wxml.mjs 从「健身助手 原型 v12.dc.html」抽取，请勿手改。
+// 由 tools/dc2wxml.mjs 从「健身助手 原型 v13.dc.html」抽取，请勿手改。
 // 设计稿里的交互逻辑原样保留；浏览器专有 API 由 ../runtime/shims.js 提供小程序实现。
 /* eslint-disable */
 const Shim = require('../runtime/shims.js');
@@ -718,10 +718,10 @@ class Component extends DCLogic {
       wFailOn: s.wFeel === 2 && !pz && !wuPend,
       wuPending: wuPend, wNotPaused: !pz && !wuPend,
       wuHead: `热身 ${Math.min(wuT.length + 1, wuL.length)} / ${wuL.length} · 不计入成绩`, wuSkipGo: () => this.setState(st => ({ wuSkip: { ...(st.wuSkip || {}), [wuKey]: true } })),
-      wuList: wuL.map((x, i) => { const dn = i < wuT.length, cur = i === wuT.length; return { w: x[2] || `${f1(x[0])} kg`, st: dn ? '✓ 完成' : `× ${x[1]}${cur ? ' · 现在' : ''}`, bd: cur ? 'var(--color-accent)' : 'var(--color-divider)', bg: dn ? 'var(--color-accent-900)' : cur ? 'color-mix(in srgb, var(--color-accent) 10%, transparent)' : 'transparent', fg: dn ? 'var(--color-accent-200)' : 'var(--color-text)' }; }),
+      wuList: wuL.map((x, i) => { const dn = i < wuT.length, cur = i === wuT.length; return { w: x[2] || `${f1(x[0])} kg`, st: dn ? '✓ 完成' : `× ${x[1]}${cur ? ' · 现在' : ''}`, bd: cur ? 'var(--color-accent)' : 'var(--color-divider)', bar: dn ? 'var(--color-accent)' : cur ? 'var(--color-accent-700)' : 'var(--color-neutral-800)', bg: dn ? 'var(--color-accent-900)' : cur ? 'color-mix(in srgb, var(--color-accent) 10%, transparent)' : 'transparent', fg: dn ? 'var(--color-accent-200)' : 'var(--color-text)' }; }),
       wuNote: '轻重量把关节活动开，组间歇 1 分钟就够。热身不计入成绩和容量。'
     });
-    if (wuPend) Object.assign(out, { wPrimary: `完成热身 ${wuT.length + 1}：${wuNext[2] ? '空杆 20 kg' : f1(wuNext[0]) + ' kg'} × ${wuNext[1]}`, wSkipOn: false, wExtra: false,
+    if (wuPend) Object.assign(out, { wPrimary: `完成热身 ${wuT.length + 1}`, wuNowTxt: `${wuNext[2] ? '20 kg' : f1(wuNext[0]) + ' kg'} × ${wuNext[1]}`, wuHead: `热身 ${Math.min(wuT.length + 1, wuL.length)} / ${wuL.length}${wuNext[2] ? ' · 空杆' : ''} · 不计入成绩`, wSkipOn: false, wExtra: false,
       wOnPrimary: () => { this.setState(st => ({ wu: { ...st.wu, [wuKey]: [...(st.wu[wuKey] || []), wuT.length] }, wRest: { end: Date.now() + 60000, total: 60 }, now: Date.now() })); this.note('热身 ✓', wuT.length + 1 >= wuL.length ? '热身完成，下一组是正式组' : `还有 ${wuL.length - wuT.length - 1} 组热身`); } });
     const K = this.kcalOf();
     Object.assign(out, { kcBurn: String(K.kcal), kcHow: `力量训练按 MET 5 估算：5 × 体重 ${f1(K.bw)} kg × 约 ${K.min} 分钟（${K.n} 组 + 组间休息 + 热身）。误差约 ±20%，戴手环更准。` });
@@ -884,7 +884,7 @@ class Component extends DCLogic {
     var rejNow = !!(s.rej || {})[e.name];
     o.pgOn2 = !!s.whyOpen && !!R.pgOn && !rejNow; o.pgOff2 = !!s.whyOpen && (!!R.pgOff || (!!R.pgOn && rejNow));
     o.pgIgnore = function () { self.setState(function (st) { var r = Object.assign({}, st.rej || {}); r[e.name] = true; return { rej: r, wW: null, wR: null, whyOpen: false }; }); };
-    o.rirOn = !s.rirSeen; o.rirOk = function () { self.setState({ rirSeen: true }); };
+    o.rirOn = !s.rirSeen && !R.wuPending; o.rirOk = function () { self.setState({ rirSeen: true }); };
     var pz = this.painOf(e.name), lastSet = c.sets[c.sets.length - 1];
     o.feelAskOn = !!s.feelAsk && !!lastSet && !pz;
     o.feelChips = FEELS.map(function (l, i) { return { l: l, pick: function () { self.setState(function (st) { return { feelAsk: false, wSets: st.wSets.map(function (r, k) { return k === st.wEx ? r.map(function (x, j) { return j === r.length - 1 ? Object.assign({}, x, { f: FEELS[i] }) : x; }) : r; }) }; }); } }; });
@@ -899,6 +899,21 @@ class Component extends DCLogic {
     o.wTgtMeta = '· 每组 ' + e.lo + '–' + e.hi + ' 下';
     var rq = reqOf(e);
     o.wReqTag = rq ? '必练' : '选练 · 可跳过'; o.wReqBd = rq ? 'var(--color-accent)' : 'var(--color-neutral-600)'; o.wReqBg = rq ? 'color-mix(in srgb, var(--color-accent) 14%, transparent)' : 'transparent'; o.wReqFg = rq ? 'var(--color-accent-200)' : 'var(--color-neutral-300)';
+    o.wMeta = nE + ' 组 · 每组 ' + e.lo + '–' + e.hi + ' 下' + (rq ? '' : ' · 选练，可跳过');
+    var wl0 = function (w) { return w ? f1(w) : '自重'; };
+    o.wChips = Array.from({ length: Math.max(nE, dn) }, function (_, i) { var d = c.sets[i], cur = i === dn && !pz && !R.wuPending; if (d) return { done: true, todo: false, l: wl0(d.w) + ' × ' + d.r, del: (R.wRows[i] || {}).del }; return { done: false, todo: true, l: cur ? '这一组' : '第 ' + (i + 1) + ' 组', bs: cur ? 'solid' : 'dashed', bd: cur ? 'var(--color-accent)' : 'var(--color-neutral-700)', fg: cur ? 'var(--color-accent-200)' : 'var(--color-neutral-500)' }; });
+    var lw0 = e.last[0], lr0 = e.last[1], kg0 = lw0 ? ' kg' : '', tw0 = c.t.w;
+    var hasLast = s.coldN !== 0 && lr0.length > 0;
+    o.wHint = hasLast ? '上次 ' + wl0(lw0) + kg0 + ' × ' + (lr0.every(function (r) { return r === lr0[0]; }) ? lr0[0] : lr0.join('/')) : '第一次做，先用轻重量';
+    var up = hasLast && lw0 ? tw0 - lw0 : 0;
+    o.wUpOn = Math.abs(up) > 0.01 && Math.abs(c.w - tw0) < 0.01; o.wUp = (up > 0 ? '↑ ' : '↓ ') + f1(Math.abs(up));
+    o.wRng = e.lo + '–' + e.hi;
+    o.whyTxt = s.whyOpen ? '收起' : '为什么 ›';
+    o.wSkipOn = false;
+    o.wMenu = (R.wSkipOn ? [{ l: '跳过这个动作', sub: '选练', on: R.wOnSkip }] : []).concat(R.wMenu || []);
+    o.tvSwitchTxt = tv === 'list' ? '回到单个动作' : '查看全部动作和组';
+    o.tvSwitch = function () { self.setState({ trainView: tv === 'list' ? 'focus' : 'list', wListOpen: false }); };
+    o.undoBarOn = !!R.undoOn && !R.wRestOn;
     o.wTabs = o.wTabs.map(function (t, i) { return Object.assign({}, t, { cnt: (reqOf(ex[i]) ? '必练 · ' : '选练 · ') + t.cnt }); });
     var wl = function (w) { return w ? f1(w) : '自重'; };
     o.wList = ex.map(function (x, i) {
