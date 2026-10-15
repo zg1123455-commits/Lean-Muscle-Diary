@@ -1,0 +1,3 @@
+.lc { width: 100%; position: relative; }
+.lc-img { width: 100%; display: block; }
+.lc-hit { position: absolute; top: 0; height: 100%; }

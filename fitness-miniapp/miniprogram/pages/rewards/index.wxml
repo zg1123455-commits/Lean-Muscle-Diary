@@ -1,1 +1,25 @@
-<view class="page"><nav-bar title="rewards" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="积分与奖励" back="{{true}}"/>
+  <view class="page-body body">
+    <text class="intro">测试中的功能。练完、记录饮食会攒积分，规则之后还会调整。</text>
+    <view class="card-g">
+      <view class="g-head"><text class="g-t">积分与等级</text><text class="g-lvl">{{lvl}} · {{total}}</text></view>
+      <view class="g-week">
+        <view class="flame {{flameLit ? 'flame-lit' : ''}}"><svg-icon name="fire" color="{{flameColor}}" size="40"/></view>
+        <view class="g-week-txt"><text class="g-week-t">本周 {{week}}</text><text class="g-week-d">{{weekSub}}</text></view>
+      </view>
+      <view class="g-bar-box">
+        <view class="g-bar-row"><text class="g-xp">{{xp}}</text><text class="g-rules-btn" bindtap="onRules">{{rulesTxt}}</text></view>
+        <view class="g-bar"><view class="g-bar-fill" style="width:{{xpPct}}%"></view></view>
+      </view>
+      <view wx:if="{{rulesOn}}" class="rules">
+        <view wx:for="{{rules}}" wx:key="l" class="rule"><text class="rule-l">{{item.l}}</text><text class="rule-v">{{item.v}}</text></view>
+        <text class="rules-note">积分只会增加，不会因为没练而扣除。积分可以解锁训练计划和主题，不能用来买"保护记录"。</text>
+      </view>
+      <view class="g-bar-box">
+        <view class="g-bar-row"><text class="g-xp">{{mile}}</text><text class="g-mile-v">{{mileV}}</text></view>
+        <view class="m-bar"><view class="m-bar-fill" style="width:{{milePct}}%"></view></view>
+      </view>
+    </view>
+  </view>
+</view>

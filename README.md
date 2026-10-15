@@ -1,146 +1,77 @@
 # AI 健身助手
 
-微信小程序 + Java 后端 + 管理后台。界面与 claude.ai/design 原型「健身助手 原型 v13」一致（v13 = v12 + 新版训练录入）。
+微信小程序 + Java 后端 + 管理后台，部署在自己的云服务器上（Docker Compose）。
+
+## 目录
 
 ```
-design/                   设计稿（claude.ai/design 导出，只读；小程序界面由它生成）
-miniapp/                  ① 微信小程序（开发者工具打开这个目录）
-  project.config.json     开发者工具项目配置
-  miniprogram/            ← 小程序代码（app.json 在这里）
-    pages/app/            主页面（app.wxml / svg.wxs / gen.wxss 由工具生成，勿手改）
-    proto/                logic.js 设计稿逻辑（生成）· app-logic.js 真机适配（手写）
-    runtime/              原型运行时：React 外壳、浏览器 API 替身、颜色换算、数据桥接
-    services/             网络层（callContainer、签名、登录、AI、上传）
-    components/vnode/     渲染动画、相机等动态元素
-  tools/                  dc2wxml.mjs 设计稿→小程序转换器、音效生成、冒烟测试
-server/                   ② 后端服务（Maven 多模块，见下表；Dockerfile 独立成镜像）
-admin/                    ③ 管理后台（React；Dockerfile = Nginx 静态页 + 转发 /admin/api 到后端，独立成镜像）
-deploy/
-  local/                  本地联调：start.sh、.env（不提交）、data/（本地文件和日志）
-  cloudrun/               微信云托管：.env（本机密钥，不提交）
-  selfhost/               自建服务器：docker-compose、Nginx、备份脚本
-docs/                     测试记录
-container.config.json     微信云托管·后端服务构建配置（目标目录 server/）
+fitness-miniapp/          ① 微信小程序（原生 + TypeScript，标准多页面）—— 开发者工具打开这个目录
+  miniprogram/
+    app.ts / app.json     入口、20 个页面、自定义底部导航
+    pages/<页面>/index.*  每个页面一个目录（ts / wxml / wxss / json）
+    components/           公共组件（导航栏、弹层、数字键盘、折线图、周期总结…）
+    custom-tab-bar/       底部导航
+    store/                全局状态（state 结构、记录仓库 records、共用操作 actions）
+    services/             网络与业务服务（请求签名、登录、AI、记录同步、备份导出）
+    utils/                纯函数（日期、格式、营养、训练、连续周、图表…）
+    styles/               设计令牌、通用样式、动画
+  test/                   单元测试（npm test）
+fitness-server/           ② 后端服务（Spring Boot 3 / Java 17，单模块三层架构）
+  src/main/java/com/leanmuscle/fitness/
+    controller/app        小程序接口 /api/**
+    controller/admin      管理后台接口 /admin/api/**
+    service(+impl)        业务逻辑
+    mapper / entity       数据访问（MyBatis-Plus）
+    dto / vo              入参 / 出参
+    client                外部服务（微信、DeepSeek、MinIO / 本地文件）
+    security / config / common
+  src/main/resources/db/migration   Flyway 建表脚本
+fitness-admin/            ③ 管理后台（React 18 + Vite + Ant Design）
+  src/api  src/pages  src/router  src/layouts  src/store
+deploy/                   部署
+  docker-compose.yml      mysql、redis、minio、fitness-server、fitness-admin、nginx
+  nginx/templates/        HTTPS、限流、只开放必要路径
+  .env.example            服务器上复制成 .env 填写（.env 不提交）
+  backup.sh               每日加密备份数据库
+  local/start-server.sh   本机开发：用本机 MySQL + Redis 启动后端
+docs/                     上线步骤、测试记录
+design/                   设计稿原件（只读）
 ```
 
-**AI 只用 DeepSeek**：默认模型 `deepseek-flash`（文字和图片识别都用它），可选 `deepseek-v4-pro`。Key 通过环境变量 `DEEPSEEK_API_KEY` 在启动时加密写入数据库，后台也能改；小程序「自带 Key」模式同样只能填 DeepSeek。
+## 本机开发
 
-## 本地联调（后端 + 小程序 + 管理端）
-
-需要本机的 MySQL 和 Redis。第一次运行时，把 `deploy/local/.env.example` 复制为 `.env`，填好数据库密码和 DeepSeek Key（`start.sh` 会自动复制，并生成本地密钥）。
+需要：JDK 17、Maven、Node 18+、本机 MySQL 8 和 Redis、微信开发者工具。
 
 ```bash
-deploy/local/start.sh                      # 后端 http://127.0.0.1:8080（首次自动建库建表）
-cd admin && npm install && npm run dev     # 管理端 http://127.0.0.1:5173/admin/
+deploy/local/start-server.sh                   # 后端 http://127.0.0.1:8080（首次会生成 deploy/local/.env，填 DB_PASSWORD）
+cd fitness-admin && npm install && npm run dev # 管理后台 http://127.0.0.1:5173/admin/
 ```
 
-- **小程序**：用微信开发者工具打开 `miniapp/` 目录，点「编译」。在模拟器里会自动请求本机后端（`miniapp/miniprogram/services/config.ts` 里的 `LOCAL_IN_DEVTOOLS`）；真机预览、体验版和正式版走云托管。
-- **微信登录**：本地默认是模拟模式，每次登录都是同一个开发账号。要用真实微信登录，在 `.env` 里填 `WX_SECRET`，并把 `WX_MOCK` 改为 `false`。
-- **文件**：存在 `deploy/local/data/files/`，下载地址由后端签名，10 分钟有效。
-- **后台账号**：`admin`，初始密码是 `.env` 里的 `FIT_ADMIN_INIT_PASSWORD`，首次登录要改密码。
-- **日志**：`deploy/local/data/logs/`。
+- **小程序**：微信开发者工具「导入项目」选 `fitness-miniapp/` 目录（AppID `wx62d08611fea002e6`）。模拟器里自动请求本机后端（`services/config.ts` 的 `LOCAL_IN_DEVTOOLS`）。
+- 后端必须用 JDK 17 编译（Lombok 不支持更新的 JDK）：`JAVA_HOME=$(/usr/libexec/java_home -v 17) mvn package`。
 
-## 小程序
-
-界面不手写，而是从设计稿生成，保证和原型一模一样：
+### 测试
 
 ```bash
-cd miniapp
-npm install
-npm run gen    # 设计稿 → pages/app/app.wxml、svg.wxs、gen.wxss、proto/logic.js
-npm test       # 在 Node 里跑主流程冒烟测试（不需要微信开发者工具）
+cd fitness-server && mvn test            # 单测 + ArchUnit 分层检查
+cd fitness-miniapp && npm test           # 小程序纯逻辑单测
+cd fitness-miniapp && npm run typecheck  # TypeScript 类型检查
+cd fitness-admin && npm run build        # 管理后台类型检查 + 构建
 ```
 
-- `tools/dc2wxml.mjs`：模板逐节点转 WXML；内联 SVG 转成图片（随数据变化的在 WXS 里拼）；`oklch()` / `color-mix()` 按浏览器同样的算法换算成具体颜色；按压态转 `hover-class`。
-- `proto/logic.js`：原型里的交互逻辑原样抽取。浏览器专用的部分（音效、导出文件、相机、录音）由 `runtime/shims.js` 提供小程序实现。
-- `proto/app-logic.js`：把原型里「模拟」的部分换成真实实现，包括登录、隐私授权、AI（走后端）、相机拍照、网络状态、协议页、注销、记录同步、跨天重置。
-- `proto/data.js`：真实数据仓库。设计稿写死的示例数据（进步曲线、体重曲线、个人纪录、周期总结、报告统计、常吃）都按用户自己的记录计算；新用户从空白开始。
-- `services/records.ts`：训练、饮食、身体记录的离线队列。先存手机，有网就按顺序发给后端；服务端按客户端 ID 去重，重复发送不会多记。
-- 设计稿更新后，重新导出到 `design/`，再执行 `npm run gen`。
+## 部署到自己的服务器
 
-用微信开发者工具打开 **`miniapp/` 目录**（AppID `wx62d08611fea002e6` 已配置）。小程序通过 `wx.cloud.callContainer` 调用云托管服务，不需要登记 request 域名；「自带 Key」模式直连 DeepSeek，需要把 `https://api.deepseek.com` 加入 request 合法域名。
-
-## 后端
-
-模块之间只通过各自的 `api` 包（接口、DTO、领域事件）通信，由 `fit-app` 里的 ArchUnit 测试强制检查。
-
-| 模块 | 职责 |
-|---|---|
-| fit-common | 统一返回体、错误码、链路追踪、AES-GCM 加密、越权拦截（自动追加 user_id）、限流、领域事件 |
-| fit-config | 系统参数、功能开关（灰度 / 白名单）、边界值；Redis 广播，修改即时生效 |
-| fit-wx | code2session、access_token、文本内容安全 |
-| fit-user | 账号、昵称头像、封禁、注销（7 天冷静期后删除数据） |
-| fit-privacy | 协议版本、同意 / 撤回记录 |
-| fit-auth | 微信登录、JWT + Redis 会话白名单、HMAC 签名防重放、限流 |
-| fit-file | MinIO 私有桶、魔数校验、去 EXIF、10 分钟签名地址 |
-| fit-ai | AI 网关：场景路由、服务端提示词（版本 / 回滚）、每日额度、全站熔断、故障切换、SSRF 防护 |
-| fit-sync | 偏好设置云端快照（加密存储） |
-| fit-training | 训练记录（每次训练、每一组），按客户端 ID 幂等 |
-| fit-nutrition | 饮食记录 |
-| fit-body | 每日身体数据（体重、围度、睡眠、步数、喝水、不适） |
-| fit-notice | 站内公告 |
-| fit-admin | 后台账号、RBAC 权限点、TOTP 二次验证、登录锁定、操作审计 |
-| fit-app | 组装、Flyway 迁移、启动配置接口 |
+详见 [docs/小程序发布上线方案.md](docs/小程序发布上线方案.md)。简要：
 
 ```bash
-cd server
-mvn test                         # 单元测试 + 模块边界检查
-mvn -pl fit-app -am package      # 打包 fit-app/target/fit-server.jar
+cd deploy
+cp .env.example .env        # 填域名、数据库 / Redis / MinIO 密码、CRYPTO_KEY、JWT_SECRET、DeepSeek Key、AppID/Secret
+# 证书放 deploy/certs/<域名>.pem 和 <域名>.key（API 域名、文件域名各一套）
+docker compose up -d --build
 ```
 
-本地运行需要 MySQL 8、Redis 7、MinIO，以及以下环境变量：`CRYPTO_KEY`、`JWT_SECRET`（都用 `openssl rand -base64 32` 生成）、`DB_PASSWORD`、`REDIS_PASSWORD`、`MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`。dev 环境默认 `WX_MOCK=true`，不调用微信接口。
+上线前把 `fitness-miniapp/miniprogram/services/config.ts` 里的 `SERVER_URL` 改成你的 API 域名，并在小程序后台登记服务器域名。
 
-## 管理后台
+## AI
 
-```bash
-cd admin && npm install && npm run dev    # http://localhost:5173/admin/ ，接口代理到 :8080
-```
-
-首次启动时，后端用 `FIT_ADMIN_INIT_PASSWORD` 创建 `admin` 账号；第一次登录必须修改密码，建议随后开启二次验证。
-
-## 部署到微信云托管（当前方式）
-
-后端和管理后台是**两个独立的云托管服务**，各自构建、各自发布，互不影响：
-
-| 服务 | 目录 | 端口 | 配置 | 说明 |
-|---|---|---|---|---|
-| 后端 `springboot-vbqm` | `server/` | 8080 | 根目录 `container.config.json` | 固定 1 个实例 |
-| 管理后台（新建，如 `fit-admin`） | `admin/` | 80 | `admin/container.config.json` | 0–1 个实例，没人用时不计费 |
-
-- 键值存储用进程内实现（`fit.kv=memory`），所以后端只能跑单实例。要扩容到多实例，先买腾讯云 Redis，再把环境变量 `FIT_KV` 设为 `redis`，并配置 `REDIS_HOST` / `REDIS_PASSWORD`。
-- 文件存在云托管对象存储：小程序用 `wx.cloud.uploadFile` 直传，后端用开放接口读取和删除。
-- 数据库连接信息由云托管注入（`MYSQL_ADDRESS` / `MYSQL_USERNAME` / `MYSQL_PASSWORD`）；`fitness` 库首次启动时自动创建，表结构由 Flyway 迁移。
-
-**后端服务**（`springboot-vbqm`）：
-
-1. **服务设置 → 环境变量**：把本机 `deploy/cloudrun/.env` 里的 `CRYPTO_KEY`、`JWT_SECRET`、`FIT_ADMIN_INIT_PASSWORD`、`DEEPSEEK_API_KEY` 填进去，再补上 `WX_APPID`、`WX_SECRET`。
-2. **云托管 → 开放接口服务**：开启，并在「微信令牌权限配置」里加入 `/tcb/batchdownloadfile`、`/tcb/batchdeletefile`、`/wxa/msg_sec_check`。
-3. **对象存储 → 权限设置**：选「仅创建者可读写」。
-4. **版本管理 → 新建版本**：代码仓库 GitHub `Lean-Muscle-Diary`，分支 `main`，**目标目录 `server`**，Dockerfile 名 `Dockerfile`，端口 `8080`。
-
-**管理后台服务**：
-
-1. **新建服务**（如 `fit-admin`）→ 版本管理 → 新建版本：同一个仓库和分支，**目标目录 `admin`**，Dockerfile 名 `Dockerfile`，端口 `80`。
-2. **环境变量** `BACKEND_URL` = 后端服务的公网域名，如 `https://springboot-vbqm-328634-10-1506646169.sh.run.tcloudbase.com`（末尾不要加 `/`）。
-3. 发布后访问 `https://<管理后台公网域名>/admin/` 登录，用户名 `admin`，初始密码是 `FIT_ADMIN_INIT_PASSWORD`。
-
-本机验证镜像：
-
-```bash
-docker build -t fit-server server
-docker build -t fit-admin admin
-docker run -p 8090:80 -e BACKEND_URL=http://host.docker.internal:8080 fit-admin   # http://localhost:8090/admin/
-```
-
-小程序的环境 ID 和服务名在 `miniapp/miniprogram/services/config.ts` 的 `cloud` 字段。
-
-## 自建服务器部署（Docker Compose）
-
-```bash
-cd deploy/selfhost
-cp .env.example .env    # 填写全部密钥
-# 证书放到 certs/{API_DOMAIN}.pem/.key 和 certs/{FILES_DOMAIN}.pem/.key
-docker compose --env-file .env up -d --build
-```
-
-对外只暴露 Nginx 的 443 端口（80 端口跳转到 443），其余服务都在内部网络。数据库表结构由 Flyway 在启动时迁移。每日备份见 `deploy/selfhost/backup.sh`。
+只用 DeepSeek（`https://api.deepseek.com`，文字和图片都用 `deepseek-flash`）。Key 只放在服务器 `.env` 或后台「AI 服务配置」里，**不要写进代码或提交到仓库**。

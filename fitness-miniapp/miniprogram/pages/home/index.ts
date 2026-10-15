@@ -9,7 +9,7 @@ import { BODY_FIELDS, DEFAULT_FEATURES, RING_COLORS, RING_TRACKS, WD } from '../
 import { C } from '../../utils/colors';
 import { checkinsThisWeek } from '../../utils/checkin';
 import { homeDate, todayWeekday } from '../../utils/date';
-import { persistImage, savePhoto } from '../../utils/device';
+import { photoEntries, shootPhoto } from '../../utils/photos';
 import { f1, thousands } from '../../utils/format';
 import { dailyTargets, mealTotals } from '../../utils/nutrition';
 import { nextCardIn, normalize } from '../../utils/streak';
@@ -61,7 +61,7 @@ function buildView(s: AppState, ui: HomeUi) {
 
   const rows = statusRows(s, ui.waterOpen), pend = rows.filter(r => !r.done).map(r => r.l), cards = nextCardIn(g.weeks, g.cards);
   const missing = WEEKLY_KEYS.filter(k => (s.body as any)[k] == null);
-  const photos = records.photoRows.length;
+  const photos = photoEntries().filter(x => x.photo).length;
 
   return {
     date: homeDate(),
@@ -161,15 +161,10 @@ Page({
   onBodyFatClose() { setSheet(this, { bodyFat: false }, SHEETS); },
   /** 拍本周身体照片：只存在这台手机里 */
   onPhotoShoot() {
-    wx.chooseMedia({
-      count: 1, mediaType: ['image'], sourceType: ['camera', 'album'], sizeType: ['compressed'],
-      success: r => {
-        const d = new Date(), id = `posture-front-${`${d.getMonth() + 1}/${d.getDate()}`.replace('/', '').padStart(4, '0')}`;
-        savePhoto(id, persistImage(r.tempFiles[0].tempFilePath));
-        setState(st => ({ supp: { ...st.supp, photo: true } }));
-        note('已保存', '照片只存在这台手机里');
-      }
-    });
+    shootPhoto().then(() => {
+      setState(st => ({ supp: { ...st.supp, photo: true } }));
+      note('已保存', '照片只存在这台手机里');
+    }).catch(() => {});
   },
   onPhotoCompare() {
     setSheet(this, { weeklySheet: false }, SHEETS);

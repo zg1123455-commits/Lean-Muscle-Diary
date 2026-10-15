@@ -10,7 +10,8 @@ const DEEPSEEK_URL = 'https://api.deepseek.com';
 export const DEEPSEEK_MODELS = ['deepseek-flash', 'deepseek-v4-pro'];
 
 /** 一段内容：文字，或本机图片路径 */
-export type AiPart = { type: 'text'; text: string } | { type: 'image'; path: string };
+/** 图片用途：ai 普通识图；health 体检报告（需要健康信息授权，读完服务端删除） */
+export type AiPart = { type: 'text'; text: string } | { type: 'image'; path: string; purpose?: 'ai' | 'health' };
 export interface AiMessage { role: 'user' | 'assistant'; content: string | AiPart[] }
 export interface AiRequest {
   /** 场景编码（chat、meal_text、report…），后台按它选模型和提示词 */
@@ -55,7 +56,7 @@ async function builtin(req: AiRequest): Promise<string> {
     if (typeof m.content === 'string') { msgs.push({ role: m.role, content: m.content }); continue; }
     const parts: { type: string; text?: string; fileId?: string }[] = [];
     for (const c of m.content) {
-      if (c.type === 'image') parts.push({ type: 'image', fileId: (await uploadImage(c.path, 'ai')).id });
+      if (c.type === 'image') parts.push({ type: 'image', fileId: (await uploadImage(c.path, c.purpose || 'ai')).id });
       else parts.push({ type: 'text', text: c.text });
     }
     msgs.push({ role: m.role, content: parts });
@@ -66,7 +67,8 @@ async function builtin(req: AiRequest): Promise<string> {
   } catch (e: any) {
     throw new Error(e && e.message ? e.message : '内置服务暂时连不上');
   }
-  setState({ quota: { day: new Date().toDateString(), used: Math.max(used + 1, dailyFree - r.remaining) } });
+  // 连接测试不算次数
+  if (req.scene !== 'ping') setState({ quota: { day: new Date().toDateString(), used: Math.max(used + 1, dailyFree - r.remaining) } });
   return String(r.text).trim();
 }
 
@@ -74,7 +76,7 @@ function ownKey(req: AiRequest): Promise<string> {
   const { url, key, model } = getState().api;
   if (!key) return Promise.reject(new Error('还没配置 API Key'));
   if (!/^https:\/\/api\.deepseek\.com\/?$/i.test(url)) return Promise.reject(new Error('只支持 DeepSeek：' + DEEPSEEK_URL));
-  if (!DEEPSEEK_MODELS.includes(model)) return Promise.reject(new Error('模型只能是 ' + DEEPSEEK_MODELS.join(' / ')));
+  if (!/^deepseek-[a-z0-9.-]{1,40}$/i.test(model)) return Promise.reject(new Error('模型只能是 DeepSeek 的，比如 ' + DEEPSEEK_MODELS.join(' / ')));
   const fs = wx.getFileSystemManager();
   const system = [req.system, req.context].filter(Boolean).join(' ');
   const messages = [

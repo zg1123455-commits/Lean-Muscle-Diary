@@ -1,0 +1,32 @@
+<view wx:if="{{show && v}}" class="sheet-wrap">
+  <view class="sheet-mask" bindtap="onClose"></view>
+  <view class="sheet cy">
+    <view class="cy-card">
+      <view class="cy-top"><text class="cy-k">{{v.k}}</text><text class="cy-brand">AI 健身助手</text></view>
+      <view class="cy-main">
+        <view class="cy-dots">
+          <view wx:for="{{v.dots}}" wx:key="i" class="cy-dot {{item.on ? 'cy-dot-on' : ''}}"></view>
+        </view>
+        <view class="cy-num-box"><text class="cy-num">{{v.num}}</text><text class="cy-sub">{{v.sub}}</text></view>
+      </view>
+      <view wx:if="{{v.bars.length}}" class="cy-bars">
+        <view wx:for="{{v.bars}}" wx:key="n" class="cy-bar-row">
+          <text class="cy-bar-n">{{item.n}}</text>
+          <view class="cy-bar"><view class="cy-bar-old" style="width:{{item.old}}%"></view><view class="cy-bar-gain" style="width:{{item.gain}}%"></view></view>
+          <text class="cy-bar-d">{{item.d}}</text>
+        </view>
+      </view>
+      <view class="cy-big">
+        <view wx:for="{{v.big}}" wx:key="l" class="cy-big-item">
+          <text class="cy-big-l">{{item.l}}</text>
+          <view class="cy-big-v-row"><text class="cy-big-v">{{item.v}}</text><text class="cy-big-u">{{item.u}}</text></view>
+        </view>
+      </view>
+    </view>
+    <text class="cy-ai">AI：{{v.ai}}</text>
+    <view class="cy-btns">
+      <view class="btn-outline cy-close" bindtap="onClose">关闭</view>
+      <view class="btn-primary cy-share" bindtap="onShare" hover-class="press" hover-stay-time="100">生成分享图 · 发朋友圈</view>
+    </view>
+  </view>
+</view>

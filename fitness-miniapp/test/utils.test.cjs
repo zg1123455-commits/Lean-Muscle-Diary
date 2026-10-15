@@ -1,0 +1,77 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const { load } = require('./setup.cjs');
+
+test('sha256 / HMAC 和 Node crypto 一致（接口签名用）', () => {
+  const { sha256, hmacSha256, hex, utf8 } = load('services/sha256.js');
+  for (const s of ['', 'abc', '中文 · 健身', 'x'.repeat(1000)]) {
+    assert.equal(hex(sha256(utf8(s))), crypto.createHash('sha256').update(s, 'utf8').digest('hex'));
+    assert.equal(hex(hmacSha256(utf8('key-密钥'), utf8(s))), crypto.createHmac('sha256', 'key-密钥').update(s, 'utf8').digest('hex'));
+  }
+});
+
+test('日期：今天、周一、M/D 解析、补录日期', () => {
+  const d = load('utils/date.js');
+  assert.equal(d.todayIso(), '2026-10-15');
+  assert.equal(d.thisMonday(), '2026-10-12');
+  assert.equal(d.addDays('2026-10-15', -15), '2026-09-30');
+  assert.equal(d.toIso(d.parseMonthDay('10/14 周三')), '2026-10-14');
+  assert.equal(d.toIso(d.parseMonthDay('12/31')), '2025-12-31', '比明天还晚的日期算去年');
+  assert.deepEqual(d.recentDays(2), ['10/14 周三', '10/13 周二']);
+});
+
+test('数字格式', () => {
+  const f = load('utils/format.js');
+  assert.equal(f.f1(65.20), '65.2');
+  assert.equal(f.f1(60), '60');
+  assert.equal(f.signed(-0.34), '−0.3');
+  assert.equal(f.signed(1.5), '+1.5');
+  assert.equal(f.thousands(10196), '10,196');
+  assert.equal(f.thousands(-1234567), '-1,234,567');
+  assert.equal(f.clampInt('abc', 0, 10), 0);
+  assert.equal(f.clampInt(999, 0, 500), 500);
+  assert.equal(f.stripMarkdown('**加重** 2.5 kg\n- 每组 5 下'), '加重 2.5 kg\n· 每组 5 下');
+});
+
+test('连续周：完成 +1，每 4 周送 1 张卡（最多 2 张），没完成先用卡，没卡从头算', () => {
+  const s = load('utils/streak.js');
+  assert.deepEqual(s.normalize(null), { weeks: 0, best: 0, cards: 1 });
+  let r = s.settleWeek({ weeks: 3, best: 3, cards: 1 }, { done: true, rest: false });
+  assert.deepEqual([r.weeks, r.cards, r.event], [4, 2, 'card']);
+  r = s.settleWeek({ weeks: 7, best: 7, cards: 2 }, { done: true, rest: false });
+  assert.deepEqual([r.weeks, r.cards, r.event], [8, 2, 'done'], '卡满了不再送');
+  r = s.settleWeek({ weeks: 5, best: 5, cards: 1 }, { done: false, rest: false });
+  assert.deepEqual([r.weeks, r.cards, r.event], [5, 0, 'used']);
+  r = s.settleWeek({ weeks: 5, best: 9, cards: 0 }, { done: false, rest: false });
+  assert.deepEqual([r.weeks, r.best, r.event], [0, 9, 'reset']);
+  r = s.settleWeek({ weeks: 5, best: 5, cards: 0 }, { done: false, rest: true });
+  assert.deepEqual([r.weeks, r.event], [5, 'rest'], '休息周不结算');
+  assert.equal(s.nextCardIn(5, 1), 3);
+  assert.equal(s.nextCardIn(5, 2), null);
+});
+
+test('连续周补结算：从上次结算的周一一直结算到本周之前', () => {
+  const s = load('utils/streak.js');
+  const first = s.catchUp({ weeks: 0, best: 0, cards: 1 }, '2026-10-12', () => ({ done: true, rest: false }));
+  assert.equal(first.state.settled, '2026-10-05', '第一次只记下起点，不结算');
+  assert.equal(first.events.length, 0);
+  const r = s.catchUp({ weeks: 2, best: 2, cards: 1, settled: '2026-09-21' }, '2026-10-12', mon => ({ done: mon !== '2026-10-05', rest: false }));
+  assert.deepEqual(r.events.map(e => e.event), ['done', 'used']);
+  assert.deepEqual([r.state.weeks, r.state.cards, r.state.settled], [3, 0, '2026-10-05']);
+});
+
+test('折线图：坐标在画布内，选中点出提示框', () => {
+  const { buildChart, CHART_W } = load('utils/chart.js');
+  const d = load('utils/date.js');
+  const rows = [['10/01', 40], ['10/08', 42.5], ['10/15', 45]].map(([l, v]) => ({ d: d.parseMonthDay(l), lbl: l, v }));
+  const c = buildChart(rows, 'all', 2, r => `${r.v} kg`);
+  const xs = c.pts.split(' ').map(p => +p.split(',')[0]);
+  assert.ok(xs.every(x => x >= 0 && x <= CHART_W));
+  assert.equal(c.n, 3);
+  assert.equal(c.span, 15);
+  assert.equal(c.tipOn, true);
+  assert.equal(c.tip.t1, '45 kg');
+  assert.match(c.tip.t2, /较上次 \+2\.5 kg/);
+  assert.equal(buildChart(rows.slice(0, 1), 'all', null, String).pts, '', '不够 2 个点不出曲线');
+});

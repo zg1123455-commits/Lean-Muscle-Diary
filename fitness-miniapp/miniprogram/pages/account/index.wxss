@@ -1,0 +1,10 @@
+.body { padding: var(--space-4) var(--space-6) var(--space-8); gap: var(--space-6); }
+.group { display: flex; flex-direction: column; }
+.h { font-size: 15px; font-weight: 500; padding-bottom: var(--space-1); }
+.row { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; }
+.row-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.row-t { font-size: 15px; }
+.row-flex { flex: 1; }
+.row-d { font-size: 12px; color: var(--color-neutral-500); }
+.go { color: var(--color-neutral-500); }
+.msg { font-size: 12px; line-height: 1.6; color: var(--color-neutral-200); }

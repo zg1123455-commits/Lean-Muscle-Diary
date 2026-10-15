@@ -1,1 +1,71 @@
-<view class="page"><nav-bar title="me" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="我的"/>
+  <view class="page-body body">
+    <view wx:if="{{logged}}" class="user">
+      <button class="avatar" open-type="chooseAvatar" bindchooseavatar="onAvatar" hover-class="none">
+        <image wx:if="{{avatar}}" class="avatar-img" src="{{avatar}}" mode="aspectFill"/>
+        <text wx:else class="avatar-init">{{init}}</text>
+        <view class="avatar-tip">换头像</view>
+      </button>
+      <view class="user-txt">
+        <input class="nick" type="nickname" value="{{nick}}" bindinput="onNick" bindblur="onNickDone" placeholder="点这里填昵称" placeholder-class="ph" maxlength="16"/>
+        <text class="user-sub">{{uSub}}</text>
+      </view>
+    </view>
+    <view wx:else class="login">
+      <view class="login-head">
+        <view class="login-icon"><svg-icon name="person" color="{{iconPerson}}" size="24"/></view>
+        <view class="login-txt"><text class="login-t">未登录</text><text class="login-d">登录后记录同步到云端，换手机也不丢</text></view>
+      </view>
+      <view class="btn-primary login-btn" bindtap="onLogin" hover-class="press" hover-stay-time="100">{{loginTxt}}</view>
+      <text class="login-note">只获取微信身份标识用于登录。头像和昵称由你自己选择填写，可以不填。</text>
+    </view>
+
+    <view class="goal" bindtap="onGoalOpen" hover-class="press-scale" hover-stay-time="100">
+      <text class="goal-l">目标</text>
+      <view class="goal-row"><text class="goal-v">{{goal}}</text><text class="goal-edit">修改 ›</text></view>
+      <text class="goal-target">{{target}}</text>
+      <text class="goal-prof">{{prof}}</text>
+    </view>
+
+    <view class="rows">
+      <view wx:for="{{rows}}" wx:key="k" class="row divider-fade" data-k="{{item.k}}" bindtap="onRow">
+        <text class="row-l">{{item.l}}</text><text class="row-v" style="color:{{item.fg}}">{{item.v}}</text><text class="row-go">›</text>
+      </view>
+      <view class="redo" bindtap="onRedo">重新走一遍引导</view>
+    </view>
+  </view>
+
+  <!-- 目标与身体数据 -->
+  <view wx:if="{{goalSheet}}" class="sheet-wrap">
+    <view class="sheet-mask" bindtap="onGoalClose"></view>
+    <view class="sheet gs">
+      <text class="sheet-title">目标与身体数据</text>
+      <view class="gs-goals">
+        <view wx:for="{{goals}}" wx:key="k" class="gs-goal" style="border-color:{{item.bd}};background:{{item.bg}}" data-k="{{item.k}}" bindtap="onPickGoal">
+          <text class="gs-goal-l" style="color:{{item.fg}}">{{item.l}}</text>
+          <text class="gs-goal-d">{{item.d}}</text>
+          <text class="gs-goal-e">{{item.eff}}</text>
+        </view>
+      </view>
+      <view class="gs-sex">
+        <view wx:for="{{sexes}}" wx:key="l" class="gs-sex-btn" style="border-color:{{item.bd}};color:{{item.fg}}" data-l="{{item.l}}" bindtap="onPickSex">{{item.l}}</view>
+      </view>
+      <view class="gs-fields">
+        <view wx:for="{{fields}}" wx:key="k" class="gs-field divider-fade" data-k="{{item.k}}" data-l="{{item.l}}" data-u="{{item.u}}" data-d="{{item.d}}" bindtap="onField">
+          <text class="gs-field-l">{{item.l}}</text><text class="gs-field-v">{{item.v}}</text><text class="gs-field-u">{{item.u}}</text>
+        </view>
+      </view>
+      <view class="gs-target">
+        <text class="gs-target-l">每天目标</text>
+        <text class="gs-target-v pop">{{sheetTarget}}</text>
+        <text class="gs-target-why">{{targetWhy}}</text>
+      </view>
+      <view class="btn-primary" bindtap="onGoalClose" hover-class="press" hover-stay-time="100">好了</view>
+    </view>
+  </view>
+
+  <num-pad show="{{pad.show}}" label="{{pad.label}}" unit="{{pad.unit}}" value="{{pad.value}}" decimal="{{pad.decimal}}" bind:confirm="onPadConfirm" bind:close="onPadClose"/>
+  <toast/>
+  <celebrate/>
+</view>

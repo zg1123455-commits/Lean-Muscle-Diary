@@ -103,7 +103,8 @@ export interface AppState {
 
   // ── 积分、提醒、体检
   game: Game;
-  health: { name: string; at: string; adj: Record<number, 'ok' | 'no'> } | null;
+  /** 体检报告：AI 读出的指标 [名称, 数值, 偏高/偏低/正常] 和计划调整建议 [怎么调, 依据]；adj = 每条建议采纳与否 */
+  health: { name: string; at: string; adj: Record<number, 'ok' | 'no'>; items: [string, string, string][]; tips: [string, string][] } | null;
 
   // ── AI 对话
   chat: ChatMessage[];

@@ -1,1 +1,47 @@
-<view class="page"><nav-bar title="health" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="体检报告" back="{{true}}"/>
+  <view class="page-body body">
+    <text class="intro">选填。上传后 AI 会读出和训练有关的指标，比如血压、血脂、尿酸，再调整动作、强度和饮食建议。不上传也能正常使用。</text>
+    <block wx:if="{{none}}">
+      <view class="drop" bindtap="onUpload" hover-class="drop-press" hover-stay-time="100">
+        <svg-icon name="file" color="{{iconColor}}" size="32"/>
+        <text class="drop-t">上传体检报告</text>
+        <text class="drop-d">拍照或从相册选 · 最多 3 张</text>
+      </view>
+      <view class="sample" bindtap="onSample">用示例报告看看效果 ›</view>
+    </block>
+    <view wx:if="{{busy}}" class="busy">
+      <text class="busy-t">AI 正在读报告…</text>
+      <text class="busy-d">只提取和训练、饮食有关的指标</text>
+    </view>
+    <block wx:if="{{has}}">
+      <view class="file">
+        <view class="file-txt"><text class="file-n">{{name}}</text><text class="file-at">{{at}}</text></view>
+        <view class="file-del" bindtap="onDelete">删除</view>
+      </view>
+      <view class="items">
+        <text class="h">读到的指标</text>
+        <view wx:for="{{items}}" wx:key="i" class="item divider-fade">
+          <text class="item-n">{{item.n}}</text><text class="item-v">{{item.v}}</text><text class="item-f" style="color:{{item.fg}}">{{item.f}}</text>
+        </view>
+      </view>
+      <view wx:if="{{tips.length}}" class="tips">
+        <text class="h">计划会这样调整</text>
+        <view wx:for="{{tips}}" wx:key="i" class="tip">
+          <text class="tip-t">{{item.t}}</text>
+          <text class="tip-why">{{item.why}}</text>
+          <view wx:if="{{item.open}}" class="tip-btns">
+            <view class="tip-ok" data-i="{{item.i}}" bindtap="onOk">采纳</view>
+            <view class="tip-no" data-i="{{item.i}}" bindtap="onNo">不采纳</view>
+          </view>
+          <view wx:if="{{item.done}}" class="tip-done">
+            <text class="tip-st">{{item.st}}</text>
+            <view class="tip-undo" data-i="{{item.i}}" bindtap="onUndo">撤销</view>
+          </view>
+        </view>
+      </view>
+    </block>
+    <text class="foot">体检报告属于敏感个人信息，上传前会单独征得你的同意。照片读完立即从服务器删除，读到的指标只存在你的手机里，可随时删除。AI 只用它调整训练和饮食，不做诊断；指标异常请遵医嘱，医生限制运动时以医生意见为准。</text>
+  </view>
+  <toast/>
+</view>

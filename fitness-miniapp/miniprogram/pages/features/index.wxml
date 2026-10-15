@@ -1,1 +1,24 @@
-<view class="page"><nav-bar title="features" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="功能开关" back="{{true}}"/>
+  <view class="page-body body">
+    <text class="intro">按自己的习惯开关。关掉只是隐藏入口，已记录的数据不会删除，随时可以再打开。</text>
+    <view class="presets">
+      <view wx:for="{{presets}}" wx:key="l" class="preset" style="border-color:{{item.bd}};color:{{item.fg}}" data-on="{{item.on}}" bindtap="onPreset" hover-class="preset-press" hover-stay-time="100">{{item.l}}</view>
+    </view>
+    <view class="group">
+      <text class="h">核心功能</text>
+      <view class="row">
+        <view class="row-txt"><text class="row-t">今天 · 训练录入 · 进步曲线</text><text class="row-d">这三项是主线，不能关闭</text></view>
+        <text class="row-v">始终开启</text>
+      </view>
+    </view>
+    <view class="group">
+      <text class="h">可选功能</text>
+      <view wx:for="{{list}}" wx:key="k" class="row row-opt divider-fade" data-k="{{item.k}}" bindtap="onToggle">
+        <view class="row-txt"><text class="row-t">{{item.l}}</text><text class="row-d">{{item.d}}</text></view>
+        <text class="row-v" style="color:{{item.fg}}">{{item.t}}</text>
+      </view>
+    </view>
+  </view>
+  <toast/>
+</view>

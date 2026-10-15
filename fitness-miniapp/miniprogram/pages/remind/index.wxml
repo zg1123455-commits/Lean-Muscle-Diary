@@ -1,1 +1,44 @@
-<view class="page"><nav-bar title="remind" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="提醒与休息" back="{{true}}"/>
+  <view class="page-body body">
+    <text class="h">提醒与暂停</text>
+    <view class="row divider-fade">
+      <view class="row-txt" bindtap="onTrainToggle"><text class="row-t">训练提醒 · 微信服务通知</text><text class="row-d">{{trSub}}</text></view>
+      <view class="time" bindtap="onTrainTime">{{tTime}}</view>
+      <view class="sw" style="color:{{tr.fg}}" bindtap="onTrainToggle">{{tr.t}}</view>
+    </view>
+    <view class="block divider-fade">
+      <view class="row-btn" bindtap="onRemindToggle">
+        <view class="row-txt"><text class="row-t">每周目标提醒</text><text class="row-d">{{remindSub}}</text></view>
+        <text class="sw-t" style="color:{{rm.fg}}">{{rm.t}}</text>
+      </view>
+      <view wx:if="{{remindOn}}" class="opts">
+        <text class="opt-l">哪天检查</text>
+        <view class="wd">
+          <view wx:for="{{remDays}}" wx:key="k" class="wd-btn" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onRemDay">{{item.l}}</view>
+        </view>
+        <text class="opt-l opt-gap">几点提醒</text>
+        <view class="pills">
+          <view wx:for="{{remTimes}}" wx:key="l" class="pill" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-l="{{item.l}}" bindtap="onRemTime">{{item.l}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="block block-last">
+      <view class="row-btn" bindtap="onPauseToggle">
+        <view class="row-txt"><text class="row-t">休息一段时间</text><text class="row-d">{{pausedSub}}</text></view>
+        <text class="sw-t" style="color:{{ps.fg}}">{{ps.t}}</text>
+      </view>
+      <view class="opts">
+        <text class="opt-l">休息多久</text>
+        <view class="pills">
+          <view wx:for="{{pLens}}" wx:key="n" class="pill" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-n="{{item.n}}" bindtap="onPauseLen">{{item.l}}</view>
+        </view>
+        <text class="opt-l opt-gap">回来后第一次训练</text>
+        <view class="pills">
+          <view wx:for="{{pDrops}}" wx:key="n" class="pill" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-n="{{item.n}}" bindtap="onPauseDrop">{{item.l}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+  <toast/>
+</view>

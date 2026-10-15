@@ -1,1 +1,1 @@
-{"usingComponents": {"nav-bar": "/components/nav-bar/index", "toast": "/components/toast/index"}}
+{ "usingComponents": { "nav-bar": "/components/nav-bar/index", "svg-icon": "/components/svg-icon/index", "line-chart": "/components/line-chart/index", "cycle-sheet": "/components/cycle-sheet/index", "toast": "/components/toast/index" } }

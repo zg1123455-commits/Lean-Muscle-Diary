@@ -47,7 +47,7 @@ public class NoticeServiceImpl implements NoticeService {
         e.setTitle(dto.getTitle().strip());
         e.setContent(dto.getContent());
         e.setPinned(dto.isPinned());
-        e.setStartAt(dto.getStartAt() == null ? LocalDateTime.now() : dto.getStartAt());
+        e.setStartAt(dto.getStartAt() == null ? LocalDateTime.now().withNano(0) : dto.getStartAt()); // DATETIME 不带小数秒，会四舍五入到下一秒
         e.setEndAt(dto.getEndAt());
         e.setEnabled(dto.isEnabled());
         e.setUpdatedBy(operatorId);

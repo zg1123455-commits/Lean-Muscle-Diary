@@ -1,1 +1,118 @@
-<view class="page"><nav-bar title="photo" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="身体变化" back="{{true}}"/>
+  <view class="page-body body">
+    <view class="head">
+      <view class="head-txt"><text class="head-t">身体照片</text><text class="head-s">{{head}}</text></view>
+      <view class="shoot" bindtap="onShoot" hover-class="shoot-press" hover-stay-time="100">{{shootT}}</view>
+    </view>
+
+    <view class="cmp">
+      <view class="cmp-head">
+        <text class="h">对比</text>
+        <view class="modes"><view wx:for="{{modes}}" wx:key="k" class="mode" style="background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onMode">{{item.l}}</view></view>
+      </view>
+      <view class="pickers">
+        <view class="picker" bindtap="onPickA" hover-class="picker-press" hover-stay-time="100">
+          <view class="picker-txt"><text class="picker-k">{{aK}}</text><text class="picker-d">{{aD}} · 换一天</text></view>
+          <svg-icon name="caretDown" color="{{caretColor}}" size="12"/>
+        </view>
+        <view class="picker" bindtap="onPickB" hover-class="picker-press" hover-stay-time="100">
+          <view class="picker-txt"><text class="picker-k">{{bK}}</text><text class="picker-d">{{bD}} · 换一天</text></view>
+          <svg-icon name="caretDown" color="{{caretColor}}" size="12"/>
+        </view>
+      </view>
+      <view wx:if="{{side}}" class="pair">
+        <view class="frame"><view class="slot" data-iso="{{aIso}}" bindtap="onSlot">
+          <image wx:if="{{aPhoto}}" class="slot-img" src="{{aPhoto}}" mode="aspectFill"/>
+          <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/><text class="slot-cap">点击添加照片</text></view>
+        </view></view>
+        <view class="frame"><view class="slot" data-iso="{{bIso}}" bindtap="onSlot">
+          <image wx:if="{{bPhoto}}" class="slot-img" src="{{bPhoto}}" mode="aspectFill"/>
+          <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/><text class="slot-cap">点击添加照片</text></view>
+        </view></view>
+      </view>
+      <block wx:if="{{slide}}">
+        <view class="slide">
+          <view class="fill"><view class="slot" data-iso="{{bIso}}" bindtap="onSlot">
+            <image wx:if="{{bPhoto}}" class="slot-img" src="{{bPhoto}}" mode="aspectFill"/>
+            <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/><text class="slot-cap">右图 · 点击添加照片</text></view>
+          </view></view>
+          <view class="fill" style="clip-path:{{clip}};-webkit-clip-path:{{clip}}"><view class="slot" data-iso="{{aIso}}" bindtap="onSlot">
+            <image wx:if="{{aPhoto}}" class="slot-img" src="{{aPhoto}}" mode="aspectFill"/>
+            <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/><text class="slot-cap">左图 · 点击添加照片</text></view>
+          </view></view>
+          <view class="split-line" style="left:{{line}}"></view>
+          <text class="tag tag-l">{{aK}}</text>
+          <text class="tag tag-r">{{bK}}</text>
+        </view>
+        <slider class="rng" min="0" max="100" value="{{split}}" activeColor="#aef512" backgroundColor="#595d6c" block-size="22" block-color="#aef512" bindchanging="onSplit" bindchange="onSplit"/>
+      </block>
+      <view class="pres">
+        <view wx:for="{{pres}}" wx:key="i" class="pre" style="border-color:{{item.bd}};color:{{item.fg}}" data-i="{{item.i}}" bindtap="onPreset">{{item.l}}</view>
+      </view>
+    </view>
+
+    <view class="diff">
+      <text class="span">{{span}}</text>
+      <view wx:for="{{cards}}" wx:key="l" class="diff-row divider-fade">
+        <text class="diff-l">{{item.l}}</text><text class="diff-ab">{{item.a}} → {{item.b}}</text><text class="diff-d" style="color:{{item.fg}}">{{item.d}}</text>
+      </view>
+    </view>
+
+    <view class="hist">
+      <view class="hist-head"><text class="h">历史照片</text><text class="hist-c">{{count}}</text></view>
+      <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="rg-scroll">
+        <view class="rgs"><view wx:for="{{rgs}}" wx:key="k" class="rg" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onRange">{{item.l}}</view></view>
+      </scroll-view>
+      <text wx:if="{{rgNone}}" class="hint">选一个时间范围，再加载这段时间的照片。</text>
+      <text wx:if="{{rgEmpty}}" class="hint">这段时间没有拍照。</text>
+      <block wx:if="{{rgHas}}">
+        <view class="grid">
+          <view wx:for="{{grid}}" wx:key="i" class="cell" data-i="{{item.i}}" bindtap="onGrid">
+            <view class="cell-img"><view class="slot">
+              <image wx:if="{{item.photo}}" class="slot-img" src="{{item.photo}}" mode="aspectFill"/>
+              <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/></view>
+            </view></view>
+            <view class="cell-meta"><text class="cell-d">{{item.d}}</text><text class="cell-tag">{{item.tag}}</text></view>
+          </view>
+        </view>
+        <view wx:if="{{gridMore}}" class="more" bindtap="onGridMore">{{gridMoreT}}</view>
+      </block>
+      <text class="note">拍照后自动压缩（长边约 1080 px），只保存在这台手机里，不上传。同一时间、同一位置、同样光线拍，对比才准。</text>
+    </view>
+  </view>
+
+  <view wx:if="{{pickOn}}" class="sheet-wrap">
+    <view class="sheet-mask" bindtap="onClose"></view>
+    <view class="sheet sheet-pick">
+      <text class="sheet-title">{{pickT}}</text>
+      <view class="pick-grid">
+        <view wx:for="{{pickList}}" wx:key="i" class="pick" style="opacity:{{item.op}}" data-i="{{item.i}}" data-dis="{{item.dis}}" bindtap="onPick">
+          <view class="pick-img" style="box-shadow:0 0 0 2px {{item.bd}}"><view class="slot">
+            <image wx:if="{{item.photo}}" class="slot-img" src="{{item.photo}}" mode="aspectFill"/>
+            <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/></view>
+          </view></view>
+          <text class="pick-k">{{item.k}}</text>
+          <text class="pick-d">{{item.d}} · {{item.w}}</text>
+        </view>
+      </view>
+      <view wx:if="{{pickMore}}" class="more" bindtap="onPickMore">{{pickMoreT}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{viewOn}}" class="sheet-wrap">
+    <view class="sheet-mask" bindtap="onClose"></view>
+    <view class="sheet">
+      <view class="view-head"><text class="sheet-title">{{viewT}}</text><text class="view-sub">{{viewSub}}</text></view>
+      <view class="view-img"><view class="slot" data-iso="{{viewIso}}" bindtap="onSlot">
+        <image wx:if="{{viewPhoto}}" class="slot-img" src="{{viewPhoto}}" mode="aspectFill"/>
+        <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/><text class="slot-cap">点击添加照片</text></view>
+      </view></view>
+      <view class="view-btns">
+        <view class="btn-outline" bindtap="onSetA">设为左图</view>
+        <view class="btn-outline" bindtap="onSetB">设为右图</view>
+      </view>
+    </view>
+  </view>
+  <toast/>
+</view>

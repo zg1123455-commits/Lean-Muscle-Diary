@@ -1,1 +1,50 @@
-<view class="page"><nav-bar title="chat" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="问 AI 教练" back="{{true}}"/>
+  <view class="top">
+    <text class="top-t">AI 回答仅供参考，不是医疗建议 · {{quota}}</text>
+    <view wx:if="{{has}}" class="clear" bindtap="onClear" hover-class="clear-press" hover-stay-time="100">清空</view>
+  </view>
+  <scroll-view scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{scrollTo}}" scroll-with-animation class="list">
+    <view class="list-in">
+      <block wx:if="{{empty}}">
+        <view class="hello">
+          <text class="hello-t">有什么想问的？</text>
+          <text class="hello-d">我能看到你的目标、今天的计划和最近的训练记录，回答会结合这些。</text>
+        </view>
+        <view class="sugs">
+          <view wx:for="{{sugs}}" wx:key="*this" class="sug" data-q="{{item}}" bindtap="onSug" hover-class="sug-press" hover-stay-time="100">{{item}}</view>
+        </view>
+      </block>
+      <block wx:for="{{msgs}}" wx:for-item="m" wx:key="id">
+        <text wx:if="{{m.user}}" class="bubble-u" user-select>{{m.t}}</text>
+        <view wx:else class="ai">
+          <view wx:if="{{m.warn}}" class="warn">
+            <text class="warn-t">涉及身体不适或疾病</text>
+            <text class="warn-d">下面只是一般性信息，不能代替医生诊断。疼痛加重、持续，或出现麻木、肿胀、胸闷、头晕，请停止训练并就医。</text>
+          </view>
+          <text class="bubble-a" style="color:{{m.fg}}" user-select>{{m.t}}</text>
+        </view>
+      </block>
+      <text wx:if="{{busy}}" class="thinking">正在想…</text>
+      <view id="end" class="end"></view>
+    </view>
+  </scroll-view>
+  <view class="input-bar">
+    <input class="in" value="{{text}}" bindinput="onInput" bindconfirm="onSend" confirm-type="send" placeholder="问动作、饮食、计划…" placeholder-class="ph" maxlength="500" cursor-spacing="20"/>
+    <view class="send" style="opacity:{{sendOp}}" bindtap="onSend" hover-class="send-press" hover-stay-time="100"><svg-icon name="send" color="{{sendIcon}}" size="20"/></view>
+  </view>
+
+  <view wx:if="{{gate}}" class="sheet-wrap gate">
+    <view class="sheet-mask gate-mask"></view>
+    <view class="sheet">
+      <text class="sheet-title">使用 AI 对话前请了解</text>
+      <view class="terms">
+        <view wx:for="{{terms}}" wx:key="n" class="term"><text class="term-n">{{item.n}}</text><text>{{item.t}}</text></view>
+      </view>
+      <view class="gate-btns">
+        <view class="btn-outline gate-back" bindtap="onBack">返回</view>
+        <view class="btn-primary gate-ok" bindtap="onAgree" hover-class="press" hover-stay-time="100">我已了解，开始使用</view>
+      </view>
+    </view>
+  </view>
+</view>

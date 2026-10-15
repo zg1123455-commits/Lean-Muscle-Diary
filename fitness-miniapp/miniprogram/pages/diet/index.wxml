@@ -1,1 +1,77 @@
-<view class="page"><nav-bar title="diet" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="饮食"/>
+  <view class="page-body body">
+    <!-- 蛋白质 -->
+    <view class="sum">
+      <text class="t-kicker">蛋白质</text>
+      <view class="sum-num"><text class="sum-v">{{p}}</text><text class="sum-t">{{pT}}</text></view>
+      <view class="sum-bar"><view class="sum-fill" style="width:{{pPct}}%"></view></view>
+      <view class="sum-foot"><text>{{pLeft}}</text><text>热量 {{k}} {{kT}}</text></view>
+    </view>
+
+    <!-- 快捷记录 -->
+    <view class="quick">
+      <view class="q-photo" bindtap="onCamera" hover-class="press press-scale" hover-stay-time="100">
+        <svg-icon name="camera" color="{{iconOnAccent}}" size="30"/>
+        <view class="q-photo-txt"><text class="q-photo-t">{{photoTitle}}</text><text class="q-photo-d">AI 认菜 · 算蛋白质</text></view>
+      </view>
+      <view class="q-btn" bindtap="onSame" hover-class="press-scale" hover-stay-time="100">
+        <svg-icon name="clockBack" color="{{iconAccent}}" size="22"/>
+        <view class="q-txt"><text class="q-t">{{sameTitle}}</text><text class="q-d">{{sameSub}}</text></view>
+      </view>
+      <view class="q-btn" bindtap="onVoice" hover-class="press-scale" hover-stay-time="100">
+        <svg-icon name="mic" color="{{iconAccent}}" size="22"/>
+        <view class="q-txt"><text class="q-t">说一句</text><text class="q-d">如：牛肉面加个蛋</text></view>
+      </view>
+    </view>
+
+    <!-- 今天的记录 -->
+    <view class="meals">
+      <text wx:if="{{empty}}" class="empty">{{emptyText}}</text>
+      <view wx:for="{{groups}}" wx:for-item="g" wx:key="slot" class="group">
+        <view class="group-head"><text class="group-slot">{{g.slot}}</text><text class="group-k">{{g.sumK}}</text></view>
+        <view wx:for="{{g.meals}}" wx:for-item="m" wx:key="id" class="meal">
+          <view class="meal-txt"><text class="meal-t">{{m.text}}</text><text class="meal-meta">{{m.meta}}</text></view>
+          <view class="meal-p"><text class="meal-p-v">{{m.p}}</text><text class="meal-p-u">g</text></view>
+          <view class="meal-del" data-id="{{m.id}}" bindtap="onDeleteMeal" hover-class="meal-del-press" hover-stay-time="100"><svg-icon name="close" color="{{iconDim}}" size="12"/></view>
+        </view>
+      </view>
+      <view class="manual" bindtap="onManual" hover-class="manual-press" hover-stay-time="100">+ 手动输入一餐</view>
+    </view>
+  </view>
+
+  <!-- 手动输入 -->
+  <view wx:if="{{mealSheet}}" class="sheet-wrap">
+    <view class="sheet-mask" bindtap="onSheetClose"></view>
+    <view class="sheet sheet-scroll">
+      <view class="slots">
+        <view wx:for="{{slots}}" wx:key="l" class="slot" style="border-color:{{item.bd}};color:{{item.fg}}" data-l="{{item.l}}" bindtap="onSlot">{{item.l}}</view>
+      </view>
+      <view class="input-row">
+        <view class="in-photo" bindtap="onSheetPhoto"><svg-icon name="camera" color="{{iconMuted}}" size="20"/></view>
+        <input class="in" value="{{text}}" bindinput="onText" bindconfirm="onAdd" confirm-type="send" placeholder="牛肉面一碗 加个蛋" placeholder-class="ph"/>
+        <view class="in-add" bindtap="onAdd" hover-class="in-add-press" hover-stay-time="100">{{btn}}</view>
+      </view>
+      <text class="in-hint">{{hint}}</text>
+      <view class="favs">
+        <text class="favs-h">常吃 · 点一下直接记</text>
+        <view wx:for="{{favs}}" wx:key="i" class="fav divider-fade" data-i="{{item.i}}" bindtap="onFav">
+          <text class="fav-t">{{item.t}}</text><text class="fav-p">{{item.p}}</text>
+        </view>
+      </view>
+      <view class="rec-btn" bindtap="onRecommend" hover-class="entry-press" hover-stay-time="100"><svg-icon name="sparkle" color="{{iconAccent200}}" size="16"/><text>{{recBtn}}</text></view>
+      <view wx:if="{{recOn}}" class="recs">
+        <text class="recs-sub">{{recSub}}</text>
+        <view wx:for="{{recs}}" wx:key="i" class="rec">
+          <view class="rec-txt"><text class="rec-n">{{item.n}}</text><text class="rec-d">{{item.p}} 蛋白质 · {{item.k}} · {{item.why}}</text></view>
+          <view class="rec-add" data-i="{{item.i}}" bindtap="onRecAdd">吃这个</view>
+        </view>
+        <text class="recs-by">{{recBy}}</text>
+      </view>
+    </view>
+  </view>
+
+  <meal-capture id="capture" slot="{{slot}}" bind:open="onCaptureOpen" bind:close="onCaptureClose" bind:error="onCaptureError"/>
+  <toast/>
+  <celebrate/>
+</view>

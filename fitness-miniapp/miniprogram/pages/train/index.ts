@@ -14,9 +14,7 @@ import { cheer } from '../../utils/device';
 import { f1, thousands, weightText } from '../../utils/format';
 import { PROG_SYS, SWAP_SYS, SYS } from '../../utils/prompts';
 import { setSheet } from '../../utils/tab-bar';
-import {
-  currentInput, currentPlan, e1rm, isRequired, kcalOf, nextTarget, painOf, restSec, setsOf, stepOf, swapAlternatives, warmupSets
-} from '../../utils/training';
+import { currentInput, currentPlan, e1rm, healthNote, isRequired, kcalOf, nextTarget, painOf, restSec, setsOf, stepOf, swapAlternatives, warmupSets } from '../../utils/training';
 
 const SHEETS = ['exSheet.show', 'swap', 'glossary', 'pad.show'];
 
@@ -277,7 +275,7 @@ Page({
       const t = await askAi({
         scene: 'progression', system: PROG_SYS, messages: [{
           role: 'user',
-          content: `动作：${e.name}（${e.big ? '大动作' : '小动作'}，${e.lo}–${e.hi} 下 × ${e.n} 组）\n上次：${w ? w + ' kg' : '自重'} × ${r.join('/')}\n${hh ? '近几次最大重量：' + hh.map(x => `${x[0]} ${x[1]}kg×${x[2]}`).join('，') + '\n' : ''}昨晚睡眠：${B.sleep ?? '未记录'} 小时；今天精神：${['很累', '一般', '好'][q.energy as number] || '未记录'}；不适：${s.game.pain.join('、') || '无'}${s.health ? '；体检：血压、尿酸偏高' : ''}\n可选项：\n${P.opts.map(o => `${o.k}: ${o.l}`).join('\n')}`
+          content: `动作：${e.name}（${e.big ? '大动作' : '小动作'}，${e.lo}–${e.hi} 下 × ${e.n} 组）\n上次：${w ? w + ' kg' : '自重'} × ${r.join('/')}\n${hh ? '近几次最大重量：' + hh.map(x => `${x[0]} ${x[1]}kg×${x[2]}`).join('，') + '\n' : ''}昨晚睡眠：${B.sleep ?? '未记录'} 小时；今天精神：${['很累', '一般', '好'][q.energy as number] || '未记录'}；不适：${s.game.pain.join('、') || '无'}${healthNote(s)}\n可选项：\n${P.opts.map(o => `${o.k}: ${o.l}`).join('\n')}`
         }]
       });
       const j = parseJson<{ rec: string; why: string }>(t);

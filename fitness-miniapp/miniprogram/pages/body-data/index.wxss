@@ -1,0 +1,9 @@
+.body { padding: var(--space-4) var(--space-6) var(--space-8); }
+.sec { display: flex; flex-direction: column; gap: var(--space-3); }
+.top { display: flex; align-items: baseline; gap: var(--space-3); }
+.h { font-size: 15px; font-weight: 500; }
+.now { font-size: 20px; font-weight: 500; }
+.gain { font-size: 13px; color: var(--color-neutral-200); }
+.rgs { display: flex; gap: var(--space-2); }
+.rg { height: 30px; display: flex; align-items: center; padding: 0 var(--space-3); border: 1px solid; border-radius: 15px; font-size: 12px; line-height: normal; }
+.info { font-size: 12px; color: var(--color-neutral-500); }

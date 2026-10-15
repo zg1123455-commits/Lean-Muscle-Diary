@@ -1,0 +1,4 @@
+<view wx:if="{{src}}" class="lc">
+  <image class="lc-img" src="{{src}}" mode="widthFix"/>
+  <view wx:for="{{hits}}" wx:key="i" class="lc-hit" style="left:{{item.x}}%;width:{{item.w}}%" data-i="{{item.i}}" bindtap="onHit"></view>
+</view>

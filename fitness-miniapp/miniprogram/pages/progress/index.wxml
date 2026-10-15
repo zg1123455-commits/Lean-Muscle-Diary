@@ -1,1 +1,166 @@
-<view class="page"><nav-bar title="progress" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="进步"/>
+
+  <!-- 分段：曲线与记录 / AI 分析 -->
+  <view wx:if="{{segOn && !isHistoryCold && !isReportCold}}" class="seg seg-top">
+    <view wx:for="{{seg}}" wx:key="k" class="seg-btn" style="background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onSeg">{{item.l}}</view>
+  </view>
+
+  <!-- 曲线与记录 -->
+  <view wx:if="{{isHistory}}" class="page-body body">
+    <view class="week card">
+      <view class="week-head">
+        <text class="week-l">本周</text>
+        <view class="week-num"><text class="week-v">{{hwDone}}</text><text class="week-t">{{hwGoal}}</text></view>
+      </view>
+      <view class="week-stats">
+        <view wx:for="{{hwStats}}" wx:key="l" class="week-stat">
+          <text class="ws-l">{{item.l}}</text><text class="ws-v">{{item.v}}</text><text class="ws-d" style="color:{{item.fg}}">{{item.d}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="sec">
+      <view class="sec-head"><text class="sec-t">动作曲线</text><view class="sec-edit" bindtap="onToggleEdit" hover-class="sec-edit-press" hover-stay-time="100">{{editTxt}}</view></view>
+      <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="chips-scroll">
+        <view class="chips">
+          <view wx:for="{{chips}}" wx:key="l" class="ex-chip" style="border-color:{{item.bd}}">
+            <view class="ex-chip-l" style="color:{{item.fg}}" data-l="{{item.l}}" bindtap="onChip">{{item.l}}</view>
+            <view wx:if="{{edit}}" class="ex-chip-x" data-l="{{item.l}}" bindtap="onUntrack">×</view>
+          </view>
+        </view>
+      </scroll-view>
+      <view wx:if="{{edit}}" class="add-box">
+        <text class="add-h">添加要跟踪的动作</text>
+        <view class="add-list">
+          <view wx:for="{{addable}}" wx:key="*this" class="add-chip" data-n="{{item}}" bindtap="onTrack" hover-class="add-chip-press" hover-stay-time="100">+ {{item}}</view>
+        </view>
+      </view>
+      <text wx:if="{{!curve}}" class="no-curve">{{noTxt}}</text>
+      <block wx:if="{{curve}}">
+        <view class="rgs">
+          <view wx:for="{{rgs}}" wx:key="k" class="rg" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onRange">{{item.l}}</view>
+        </view>
+        <view class="now"><text class="now-v">{{now}}</text><text class="now-g">{{gain}}</text></view>
+        <text class="info">{{info}}</text>
+        <line-chart chart="{{chart}}" tone="accent" bind:pick="onPick"/>
+      </block>
+    </view>
+
+    <view class="sec sec-recent">
+      <view class="recent-head"><text class="sec-t">最近训练</text><view class="all" bindtap="onLog">全部记录 ›</view></view>
+      <view wx:for="{{recent}}" wx:key="id" class="sess" bindtap="onLog" hover-class="press-light" hover-stay-time="100">
+        <view class="sess-date"><text class="sess-day">{{item.day}}</text><text class="sess-wd">{{item.wd}}</text></view>
+        <view class="sess-txt"><text class="sess-t">{{item.t}}日 · {{item.hl}}</text><text class="sess-m">{{item.m}}</text></view>
+        <text wx:if="{{item.pr}}" class="sess-pr">破纪录</text>
+      </view>
+    </view>
+
+    <view class="links">
+      <view wx:for="{{links}}" wx:key="k" class="link divider-fade" data-k="{{item.k}}" bindtap="onLink">
+        <text class="link-l">{{item.l}}</text><text class="link-v">{{item.v}}</text><text class="link-go">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新手版：曲线与记录 -->
+  <view wx:if="{{isHistoryCold}}" class="page-body body-cold">
+    <view wx:if="{{segOn}}" class="seg">
+      <view wx:for="{{seg}}" wx:key="k" class="seg-btn" style="background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onSeg">{{item.l}}</view>
+    </view>
+    <view class="cold-head">
+      <text class="cold-k">{{coldK}}</text>
+      <text class="cold-t">你的进步从这里开始</text>
+      <text class="cold-d">每练一次，这一页就多一点内容。前几次主要是记下你现在的水平，之后的曲线都以它为起点。</text>
+    </view>
+    <view class="steps">
+      <view wx:for="{{coldSteps}}" wx:key="t" class="step divider-fade">
+        <view class="step-mark" style="border-color:{{item.bd}};color:{{item.fg}}">{{item.mark}}</view>
+        <view class="step-txt"><text class="step-t">{{item.t}}</text><text class="step-d">{{item.d}}</text></view>
+        <text class="step-st" style="color:{{item.fg}}">{{item.st}}</text>
+      </view>
+    </view>
+    <view class="btn-primary" bindtap="onColdGo" hover-class="press" hover-stay-time="100">{{coldBtn}}</view>
+  </view>
+
+  <!-- AI 分析 -->
+  <block wx:if="{{isReport}}">
+    <view class="page-body body-report">
+      <view class="r-head">
+        <text class="r-date">{{rDate}}</text>
+        <text class="r-title">{{rTitle}}</text>
+        <text class="r-src">{{rSrc}}</text>
+      </view>
+      <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="chips-scroll">
+        <view class="chips">
+          <view wx:for="{{rRanges}}" wx:key="k" class="r-chip" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onReportRange">{{item.l}}</view>
+          <view class="r-chip r-custom" style="border-color:{{rcbd}};background:{{rcbg}};color:{{rcfg}}" bindtap="onCustomOpen">
+            <svg-icon name="calendar" color="{{rcfg}}" size="14"/><text>{{rCustom}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="r-stats">
+        <view wx:for="{{rStats}}" wx:key="l" class="r-stat"><text class="r-stat-l">{{item.l}}</text><text class="r-stat-v">{{item.v}}</text></view>
+      </view>
+      <view wx:for="{{rSecs}}" wx:key="h" class="r-sec">
+        <view class="r-sec-h"><view class="r-dash"></view><text class="r-sec-t">{{item.h}}</text></view>
+        <text class="r-sec-b">{{item.t}}</text>
+      </view>
+      <text wx:if="{{rErr}}" class="r-err">没连上：{{rErr}}。检查「我的 → AI 服务」。</text>
+      <text class="r-note">AI 只根据你自己的记录给建议，仅供参考，不能代替医生或持证教练。身体有不适时请先就医。</text>
+    </view>
+    <view class="r-foot">
+      <view class="btn-primary r-go" bindtap="onAnalyze" hover-class="press" hover-stay-time="100">{{rBtn}}</view>
+    </view>
+  </block>
+
+  <!-- 新手版：AI 分析 -->
+  <view wx:if="{{isReportCold}}" class="page-body body-cold">
+    <view wx:if="{{segOn}}" class="seg">
+      <view wx:for="{{seg}}" wx:key="k" class="seg-btn" style="background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onSeg">{{item.l}}</view>
+    </view>
+    <view class="cold-head">
+      <text class="cold-k">{{coldK}}</text>
+      <text class="cold-t">AI 分析还在攒数据</text>
+      <text class="cold-d">AI 只根据你自己的记录给建议。数据太少时建议不可靠，所以至少需要 3 次训练、7 天记录。</text>
+    </view>
+    <view class="cbars">
+      <view wx:for="{{coldBars}}" wx:key="l" class="cbar">
+        <view class="cbar-row"><text class="cbar-l">{{item.l}}</text><text>{{item.v}}</text></view>
+        <view class="bar"><view class="bar-fill cbar-fill" style="width:{{item.pct}}%"></view></view>
+      </view>
+    </view>
+    <view class="will">
+      <text class="sec-t">攒够后，报告里会有</text>
+      <view wx:for="{{coldWill}}" wx:key="*this" class="will-row"><view class="will-dash"></view><text>{{item}}</text></view>
+    </view>
+    <view class="btn-primary" bindtap="onColdGo" hover-class="press" hover-stay-time="100">{{coldBtn}}</view>
+    <text class="r-note">AI 建议仅供参考，不能代替医生或持证教练。</text>
+  </view>
+
+  <!-- 自定义区间 -->
+  <view wx:if="{{rSheet}}" class="sheet-wrap">
+    <view class="sheet-mask" bindtap="onSheetClose"></view>
+    <view class="sheet">
+      <text class="sheet-title">选择分析区间</text>
+      <view class="rs-quick">
+        <view wx:for="{{rsQuick}}" wx:key="i" class="r-chip" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-i="{{item.i}}" bindtap="onQuickRange">{{item.l}}</view>
+      </view>
+      <view class="rs-dates">
+        <view class="rs-col">
+          <text class="rs-l">开始</text>
+          <picker mode="date" value="{{rsFrom}}" start="{{rMin}}" end="{{rMax}}" bindchange="onFrom"><view class="rs-in">{{rsFromTxt}}</view></picker>
+        </view>
+        <view class="rs-col">
+          <text class="rs-l">结束</text>
+          <picker mode="date" value="{{rsTo}}" start="{{rMin}}" end="{{rMax}}" bindchange="onTo"><view class="rs-in">{{rsToTxt}}</view></picker>
+        </view>
+      </view>
+      <text class="rs-info">{{rsInfo}}</text>
+      <view class="btn-primary" bindtap="onApplyRange" hover-class="press" hover-stay-time="100">看这段时间</view>
+    </view>
+  </view>
+
+  <cycle-sheet show="{{cySheet}}" bind:close="onCycleClose"/>
+  <toast/>
+</view>

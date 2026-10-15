@@ -1,5 +1,5 @@
 // 训练、饮食、身体的原始记录（以服务端为准，本机缓存一份供离线启动），以及由它们算出来的统计：
-// 每个动作的历史曲线、体重曲线、身体测量对比、4 周周期总结、报告各时间段汇总、「照搬昨天 / 常吃」。
+// 每个动作的历史曲线、体重曲线、身体测量对比、4 周周期总结、任意时间段汇总、「照搬昨天 / 常吃」。
 // 纯计算、无界面依赖，可以在 Node 里测试。
 import { STARTER } from '../utils/constants';
 import type { PlanDay, PlanExercise } from '../utils/constants';
@@ -26,6 +26,10 @@ export type PhotoRow = [string, number, number, number, number, number];
 export interface CycleSummary {
   cur: string; curSub: string; k: string; h: string; doneWeeks: number;
   stats: [string, string, string][]; pr: [string, string][]; ai: string;
+  /** 周期内训练次数 / 计划次数 */
+  done: number; planned: number;
+  /** 体重、腰围的变化：[项目, 变化值, 单位]，没有记录时变化值为 — */
+  big: [string, string, string][];
 }
 
 /** 报告各时间段：[[训练次数, 日均蛋白质, 体重], [[段落标题, 内容]…]] */
@@ -53,8 +57,7 @@ class RecordStore {
   photoRows: PhotoRow[] = [];
   /** 身体测量第一次和最新一次的对比：[项目, 第一次, 最新, 变化] */
   photoDiff: [string, string, string, string][] = [];
-  cycle: CycleSummary = { cur: '', curSub: '', k: '', h: '', stats: [], pr: [], ai: '', doneWeeks: 0 };
-  reportSamples: Record<string, ReportSample> = {};
+  cycle: CycleSummary = { cur: '', curSub: '', k: '', h: '', stats: [], pr: [], ai: '', doneWeeks: 0, done: 0, planned: 12, big: [] };
   /** 「照搬昨天 / 常吃」：每一餐 [标签, 吃了什么, 蛋白质, 热量] */
   favorites: [string, string, number, number][] = [];
 
@@ -169,7 +172,6 @@ class RecordStore {
     this.photoDiff = ph.length ? [diff(2, '体重', 'kg'), diff(3, '腰围', 'cm'), diff(4, '胸围', 'cm'), diff(5, '体脂率', '%')] : [];
 
     this.rebuildCycle();
-    this.rebuildReports();
     this.rebuildFavorites();
   }
 
@@ -178,7 +180,8 @@ class RecordStore {
     const W = this.workouts, t = today(), planned4 = Math.max(1, this.schedCount) * 4;
     if (!W.length) {
       this.cycle = {
-        cur: '第 1 周期 · 还没开始', curSub: '完成第一次训练后开始计算', k: '第 1 周期', h: '还没有训练记录', doneWeeks: 0, pr: [],
+        cur: '第 1 周期 · 还没开始', curSub: '完成第一次训练后开始计算', k: '第 1 周期', h: '还没有训练记录', doneWeeks: 0, pr: [], done: 0, planned: planned4,
+        big: [['体重', '—', 'kg'], ['腰围', '—', 'cm']],
         stats: [['训练', `0 / ${planned4} 次`, '完成率 0%'], ['总容量', '0 kg', '练完自动累计'], ['体重', '—', ''], ['腰围', '—', '']],
         ai: '完成一个 4 周周期后，这里会总结这 4 周的变化。'
       };
@@ -193,6 +196,10 @@ class RecordStore {
     const weekVol = (k: number) => inR.filter(w => Math.floor(daysBetween(rs, fromIso(w.date)) / 7) === k).reduce((a, w) => a + volumeOf(w), 0);
     const v1 = weekVol(0), v4 = weekVol(idx > 0 ? 3 : week - 1);
     const bodyIn = (k: 'weight' | 'waist') => this.body.filter(b => b[k] != null && fromIso(b.date) >= rs && fromIso(b.date) <= re).map(b => Number(b[k]));
+    const delta = (k: 'weight' | 'waist', l: string, u: string): [string, string, string] => {
+      const v = bodyIn(k);
+      return [l, v.length > 1 ? signed(Math.round((v[v.length - 1] - v[0]) * 10) / 10) || '0' : '—', u];
+    };
     const change = (k: 'weight' | 'waist', u: string): [string, string] => {
       const v = bodyIn(k);
       if (!v.length) return ['—', ''];
@@ -216,7 +223,8 @@ class RecordStore {
       curSub: `还剩 ${daysBetween(t, ce) + 1} 天 · 完成 +200`,
       k: `第 ${ri + 1} 周期 · ${monthDay(rs)} – ${monthDay(re)}`,
       h: idx > 0 ? `4 周练了 ${done} 次${done >= planned4 ? '，一次没落' : `，计划 ${planned4} 次`}` : `本周期已练 ${done} 次 · 第 ${week} / 4 周`,
-      doneWeeks: week - 1,
+      doneWeeks: week - 1, done, planned: planned4,
+      big: [delta('weight', '体重', 'kg'), delta('waist', '腰围', 'cm')],
       stats: [
         ['训练', `${done} / ${planned4} 次`, `完成率 ${Math.round(done / planned4 * 100)}%`],
         ['总容量', `${thousands(vol)} kg`, v1 && v4 && v4 !== v1 ? `最近一周比第 1 周 ${v4 > v1 ? '+' : '−'}${Math.round(Math.abs(v4 - v1) / v1 * 100)}%` : '练完自动累计'],
@@ -228,27 +236,20 @@ class RecordStore {
     };
   }
 
-  /** 报告页各时间段的真实汇总（生成 AI 报告前展示） */
-  private rebuildReports() {
-    const t = today(), R: Record<string, ReportSample> = {};
-    ([['d1', 1], ['d3', 3], ['w', 7], ['m', 30], ['y', 0]] as [string, number][]).forEach(([k, n]) => {
-      const from = n ? toIso(new Date(t.getTime() - (n - 1) * DAY_MS)) : '0000-00-00', to = toIso(t), inR = (x: { date: string }) => x.date >= from && x.date <= to;
-      const W = this.workouts.filter(inR), M = this.meals.filter(inR), B = this.body.filter(inR);
-      const days = n || Math.max(1, this.daysUsed());
-      const mDays = new Set(M.map(m => m.date)).size, p = M.reduce((a, m) => a + (m.protein || 0), 0), kc = M.reduce((a, m) => a + (m.kcal || 0), 0);
-      const avgP = mDays ? Math.round(p / mDays) : 0, avgK = mDays ? Math.round(kc / mDays) : 0;
-      const ws = B.filter(b => b.weight != null).map(b => Number(b.weight)), sl = B.filter(b => b.sleep != null).map(b => Number(b.sleep));
-      const wTxt = !ws.length ? (n === 1 ? '未记录' : '—') : n === 1 ? `${f1(ws[ws.length - 1])} kg` : `${signed(Math.round((ws[ws.length - 1] - ws[0]) * 10) / 10) || '0'} kg`;
-      const sets = W.reduce((a, w) => a + w.exercises.reduce((b, e) => b + e.sets.length, 0), 0), vol = W.reduce((a, w) => a + volumeOf(w), 0);
-      R[k] = [[`${W.length} 次`, `${avgP} g`, wTxt], [
-        ['训练', W.length ? `${days} 天里练了 ${W.length} 次，共 ${sets} 组，总容量 ${thousands(vol)} kg。` : '这段时间还没有训练记录。'],
-        ['饮食', mDays ? `记录了 ${mDays} 天饮食，蛋白质日均 ${avgP} g，热量日均 ${thousands(avgK)} kcal。` : '这段时间还没有饮食记录。'],
-        ['身体', ws.length ? `体重 ${f1(ws[0])} → ${f1(ws[ws.length - 1])} kg${sl.length ? `，睡眠平均 ${f1(sl.reduce((a, x) => a + x, 0) / sl.length)} 小时` : ''}。` : '这段时间还没称体重。']
-      ]];
-    });
-    R.q = R.y;
-    R.all = R.y;
-    this.reportSamples = R;
+  /** 某段时间（含首尾，'YYYY-MM-DD'）的汇总：[训练次数, 日均蛋白质, 体重 / 体重变化] + 训练、饮食、身体三段文字 */
+  summarize(from: string, to: string, days: number): ReportSample {
+    const inR = (x: { date: string }) => x.date >= from && x.date <= to;
+    const W = this.workouts.filter(inR), M = this.meals.filter(inR), B = this.body.filter(inR);
+    const mDays = new Set(M.map(m => m.date)).size, p = M.reduce((a, m) => a + (m.protein || 0), 0), kc = M.reduce((a, m) => a + (m.kcal || 0), 0);
+    const avgP = mDays ? Math.round(p / mDays) : 0, avgK = mDays ? Math.round(kc / mDays) : 0;
+    const ws = B.filter(b => b.weight != null).map(b => Number(b.weight)), sl = B.filter(b => b.sleep != null).map(b => Number(b.sleep));
+    const wTxt = !ws.length ? (days === 1 ? '未记录' : '—') : days === 1 ? `${f1(ws[ws.length - 1])} kg` : `${signed(Math.round((ws[ws.length - 1] - ws[0]) * 10) / 10) || '0'} kg`;
+    const sets = W.reduce((a, w) => a + w.exercises.reduce((b, e) => b + e.sets.length, 0), 0), vol = W.reduce((a, w) => a + volumeOf(w), 0);
+    return [[`${W.length} 次`, `${avgP} g`, wTxt], [
+      ['训练', W.length ? `${days} 天里练了 ${W.length} 次，共 ${sets} 组，总容量 ${thousands(vol)} kg。` : '这段时间还没有训练记录。'],
+      ['饮食', mDays ? `记录了 ${mDays} 天饮食，蛋白质日均 ${avgP} g，热量日均 ${thousands(avgK)} kcal。` : '这段时间还没有饮食记录。'],
+      ['身体', ws.length ? `体重 ${f1(ws[0])} → ${f1(ws[ws.length - 1])} kg${sl.length ? `，睡眠平均 ${f1(sl.reduce((a, x) => a + x, 0) / sl.length)} 小时` : ''}。` : '这段时间还没称体重。']
+    ]];
   }
 
   /** 「照搬昨天 / 常吃」：昨天同一餐优先，其次这一餐最常吃的，再次所有餐里最常吃的 */

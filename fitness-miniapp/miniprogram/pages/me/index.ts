@@ -1,2 +1,110 @@
-// 待实现
-Page({ onShow() { const bar = (this as any).getTabBar && (this as any).getTabBar(); if (bar) bar.select('/pages/me/index'); } });
+// 我的：登录 / 头像昵称、目标与身体数据（弹层修改）、训练计划 / 体检 / 提醒 / 功能开关 / 积分 / 数据与账号 / AI 服务入口
+import { getState, setState } from '../../store/index';
+import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { note, setNumber } from '../../store/actions';
+import type { AppState } from '../../store/state';
+import { aiLabel, aiReady } from '../../services/ai';
+import { ensureLogin, saveProfile } from '../../services/auth';
+import { C, accentA } from '../../utils/colors';
+import { DEFAULT_FEATURES, FEATS, GOAL_EFFECT, GOALS, PROFILE_FIELDS, WD } from '../../utils/constants';
+import { persistImage } from '../../utils/device';
+import { f1, thousands } from '../../utils/format';
+import { dailyTargets } from '../../utils/nutrition';
+import { setSheet } from '../../utils/tab-bar';
+
+const SHEETS = ['goalSheet', 'pad.show'];
+
+function buildView(s: AppState, busy: boolean) {
+  const p = s.profile, T = dailyTargets(s), g = s.game, u = s.user, F = { ...DEFAULT_FEATURES, ...s.feat, ...s.remoteFeat };
+  const rows: [string, string, string, string?][] = [
+    ['plan', '训练计划', s.plan.map(d => d.day).join(' / ') + ' · ' + [...s.sched.days].sort((a, b) => a - b).map(d => WD[d].slice(1)).join('、')],
+    ['health', '体检报告', s.health ? '已上传 · 计划已调整' : '选填 · 让计划更贴合', s.health ? C.accent300 : undefined],
+    ['remind', '提醒与休息', g.paused ? '休息中' : g.tRem ? g.tTime + ' · 开' : '提醒已关'],
+    ['features', '功能开关', `可选功能开了 ${FEATS.filter(([k]) => F[k]).length} / ${FEATS.length}`],
+    ...(F.game ? [['rewards', '积分与奖励', `Lv.${Math.floor(g.xp / 500) + 1} · 测试中`] as [string, string, string]] : []),
+    ['account', '数据与账号', '导出 · 隐私 · 注销'],
+    ['ai-service', 'AI 服务', aiLabel(s), aiReady(s) ? C.accent300 : undefined]
+  ];
+  return {
+    logged: !!u.logged, nick: u.nick || '', avatar: u.avatar || '', init: (u.nick || '我').slice(0, 1),
+    uSub: '已登录 · 记录已同步到云端', loginTxt: busy ? '登录中…' : '微信一键登录',
+    goal: T.g[1], target: `蛋白质 ${T.p} g · 热量 ${thousands(T.kcal)} kcal`,
+    prof: `${p.sex} · ${f1(p.height)} cm · ${f1(p.weight)} kg · ${f1(p.age)} 岁`,
+    rows: rows.map(([k, l, v, fg]) => ({ k, l, v, fg: fg || C.n500 })),
+    // 目标弹层
+    goals: GOALS.map(([k, l, d]) => { const on = p.goal === k; return { k, l, d, eff: GOAL_EFFECT[k], bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.text, bg: on ? accentA(10) : 'transparent' }; }),
+    sexes: ['男', '女'].map(x => ({ l: x, bd: p.sex === x ? C.accent : C.divider, fg: p.sex === x ? C.accent200 : C.text })),
+    fields: Object.entries(PROFILE_FIELDS).map(([k, [l, uu, d]]) => ({ k, l, u: uu, d, v: (p as any)[k] == null ? '—' : f1((p as any)[k]) })),
+    sheetTarget: `蛋白质 ${T.p} g · 热量 ${thousands(T.kcal)} kcal`,
+    targetWhy: `蛋白质 = 体重的斤数（${f1(p.weight * 2)} 斤）；热量按「${T.g[1]}」${T.g[3] > 0 ? '小幅盈余' : T.g[3] < 0 ? '适度缺口' : '持平'}`,
+    iconPerson: C.n400
+  };
+}
+
+Page({
+  data: { goalSheet: false, pad: { show: false, key: '', label: '', unit: '', value: null, decimal: true }, rows: [], goals: [], sexes: [], fields: [], iconPerson: C.n400 } as Record<string, any>,
+  ui: null as unknown as { busy: boolean },
+
+  onLoad() { this.ui = { busy: false }; connect(this as any); },
+  onShow() {
+    const bar = (this as any).getTabBar && (this as any).getTabBar();
+    if (bar) bar.select('/pages/me/index');
+    setVisible(this as any, true);
+  },
+  onHide() { setVisible(this as any, false); },
+  onUnload() { disconnect(this as any); },
+  render() { update(this as any, buildView(getState(), this.ui.busy)); },
+
+  // ── 登录与资料
+  async onLogin() {
+    if (this.ui.busy) return;
+    this.ui.busy = true;
+    this.render();
+    try {
+      await ensureLogin();
+      setState({ user: { logged: true, nick: '', avatar: null } });
+      note('登录成功', '设置一下头像和昵称');
+    } catch (e) {
+      note('登录失败', (e as Error).message || '稍后再试');
+    }
+    this.ui.busy = false;
+    this.render();
+  },
+  onAvatar(e: WechatMiniprogram.CustomEvent) {
+    const tmp = e.detail.avatarUrl as string;
+    if (!tmp) return;
+    const path = persistImage(tmp);
+    setState(s => ({ user: { ...s.user, avatar: path } }));
+    saveProfile({ avatarPath: path }).catch(() => note('头像没同步上', '联网后再换一次'));
+  },
+  onNick(e: WechatMiniprogram.Input) {
+    const nick = String(e.detail.value || '').slice(0, 16);
+    setState(s => ({ user: { ...s.user, nick } }));
+  },
+  onNickDone(e: WechatMiniprogram.InputBlur) {
+    const nick = String(e.detail.value || '').trim().slice(0, 16);
+    if (nick) saveProfile({ nickname: nick }).catch(() => {});
+  },
+
+  // ── 目标与身体数据
+  onGoalOpen() { setSheet(this, { goalSheet: true }, SHEETS); },
+  onGoalClose() { setSheet(this, { goalSheet: false }, SHEETS); },
+  onPickGoal(e: WechatMiniprogram.TouchEvent) { setState(s => ({ profile: { ...s.profile, goal: e.currentTarget.dataset.k } })); },
+  onPickSex(e: WechatMiniprogram.TouchEvent) { setState(s => ({ profile: { ...s.profile, sex: e.currentTarget.dataset.l } })); },
+  onField(e: WechatMiniprogram.TouchEvent) {
+    const { k, l, u, d } = e.currentTarget.dataset;
+    this.setData({ pad: { show: true, key: 'profile.' + k, label: l, unit: u, value: (getState().profile as any)[k], decimal: d > 0 } });
+  },
+  onPadConfirm(e: WechatMiniprogram.CustomEvent) {
+    setNumber(this.data.pad.key, this.data.pad.label, e.detail.value);
+    this.setData({ 'pad.show': false });
+  },
+  onPadClose() { this.setData({ 'pad.show': false }); },
+
+  // ── 入口
+  onRow(e: WechatMiniprogram.TouchEvent) { wx.navigateTo({ url: `/pages/${e.currentTarget.dataset.k}/index` }); },
+  onRedo() {
+    setState({ onboarded: false, obStep: 0 });
+    wx.reLaunch({ url: '/pages/onboard/index' });
+  }
+});

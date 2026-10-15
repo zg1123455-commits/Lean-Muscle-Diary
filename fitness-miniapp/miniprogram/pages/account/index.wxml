@@ -1,1 +1,29 @@
-<view class="page"><nav-bar title="account" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="数据与账号" back="{{true}}"/>
+  <view class="page-body body">
+    <view class="group">
+      <text class="h">数据</text>
+      <view class="row divider-fade" bindtap="onCsv">
+        <view class="row-txt"><text class="row-t">导出 Excel 表格</text><text class="row-d">训练、饮食、身体数据，Excel / WPS 可直接打开</text></view>
+        <text class="go">›</text>
+      </view>
+      <view class="row divider-fade" bindtap="onBackup">
+        <view class="row-txt"><text class="row-t">备份到文件</text><text class="row-d">换手机时用它恢复全部记录</text></view>
+        <text class="go">›</text>
+      </view>
+      <view class="row" bindtap="onRestore">
+        <text class="row-t row-flex">从备份恢复</text>
+        <text class="go">›</text>
+      </view>
+      <text wx:if="{{msg}}" class="msg">{{msg}}</text>
+    </view>
+    <view class="group">
+      <text class="h">账号与隐私</text>
+      <view wx:for="{{rows}}" wx:key="k" class="row divider-fade" data-k="{{item.k}}" bindtap="onRow">
+        <view class="row-txt"><text class="row-t">{{item.l}}</text><text class="row-d">{{item.d}}</text></view>
+        <text class="go">›</text>
+      </view>
+    </view>
+  </view>
+  <toast/>
+</view>

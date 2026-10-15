@@ -21,6 +21,15 @@ export function dayCalc(days: number[], planLen: number): { rest: boolean; idx: 
 /** 今天的计划日 */
 export const currentPlan = (s: AppState): PlanDay => s.plan[s.dayIdx] || s.plan[0];
 
+/** 发给 AI 的体检摘要：异常指标 + 用户采纳的调整，没上传时为空 */
+export const healthNote = (s: AppState): string => {
+  const h = s.health;
+  if (!h) return '';
+  const bad = (h.items || []).filter(x => x[2] && x[2] !== '正常').map(x => x[0] + x[2]);
+  const ok = (h.tips || []).filter((_, i) => h.adj[i] === 'ok').map(x => x[0]);
+  return (bad.length ? '；体检：' + bad.join('、') : '') + (ok.length ? '；按体检要求：' + ok.join('；') : '');
+};
+
 /** 必练：没设置时大动作默认必练 */
 export const isRequired = (e: PlanExercise): boolean => e.req ?? !!e.big;
 

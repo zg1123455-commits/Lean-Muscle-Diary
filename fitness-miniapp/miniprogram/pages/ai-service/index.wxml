@@ -1,1 +1,47 @@
-<view class="page"><nav-bar title="ai-service" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="AI 服务" back="{{true}}"/>
+  <view class="page-body body">
+    <view class="modes">
+      <view wx:for="{{modes}}" wx:key="k" class="mode" style="border-color:{{item.bd}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onMode" hover-class="press-scale" hover-stay-time="100">
+        <text class="mode-l">{{item.l}}</text><text class="mode-d">{{item.d}}</text>
+      </view>
+    </view>
+    <block wx:if="{{built}}">
+      <text class="intro">由我们提供，不用注册任何平台，打开就能用。训练点评、饮食估算、每周报告各算一次。</text>
+      <view class="quota">
+        <view class="quota-row"><text class="quota-l">今天已用</text><text>{{quota}}</text></view>
+        <view class="bar"><view class="bar-fill quota-fill" style="width:{{quotaPct}}%"></view></view>
+        <text class="quota-d">每天 0 点重置。不够用可以切换到「自带 API Key」，不限次数。</text>
+      </view>
+      <text wx:if="{{msgOn}}" class="msg" style="color:{{msgFg}}">{{msg}}</text>
+      <view class="btn-outline" bindtap="onTest" hover-class="press-light" hover-stay-time="100">{{testTxt}}</view>
+    </block>
+    <block wx:if="{{own}}">
+      <text class="intro">只支持 DeepSeek。Key 在 platform.deepseek.com 申请，只存在你的手机上，不限次数，费用由 DeepSeek 直接向你收取。</text>
+      <view class="field">
+        <text class="field-l">接口地址</text>
+        <input class="in" value="{{url}}" bindinput="onUrl" placeholder="https://api.deepseek.com" placeholder-class="ph"/>
+      </view>
+      <view class="field">
+        <text class="field-l">API Key</text>
+        <view class="key-row">
+          <input class="in key" value="{{key}}" bindinput="onKey" placeholder="sk-..." placeholder-class="ph" password="{{password}}"/>
+          <view class="eye" bindtap="onEye">{{eye}}</view>
+        </view>
+      </view>
+      <view class="field">
+        <text class="field-l">模型</text>
+        <view class="models">
+          <view wx:for="{{models}}" wx:key="m" class="model" style="border-color:{{item.bd}};color:{{item.fg}}" data-m="{{item.m}}" bindtap="onModel">{{item.m}}</view>
+        </view>
+        <input class="in in-model" value="{{model}}" bindinput="onModelInput" placeholder="或填其他 DeepSeek 模型名" placeholder-class="ph"/>
+      </view>
+      <text wx:if="{{msgOn}}" class="msg" style="color:{{msgFg}}">{{msg}}</text>
+      <view class="btns">
+        <view class="btn-outline clear" bindtap="onClear" hover-class="press-light" hover-stay-time="100">清除 Key</view>
+        <view class="btn-primary test" bindtap="onTest" hover-class="press" hover-stay-time="100">{{testTxt}}</view>
+      </view>
+    </block>
+    <text class="priv">{{priv}}</text>
+  </view>
+</view>

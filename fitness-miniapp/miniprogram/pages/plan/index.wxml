@@ -1,1 +1,28 @@
-<view class="page"><nav-bar title="plan" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="训练计划" back="{{true}}"/>
+  <view class="page-body body">
+    <view class="head"><text class="head-t">训练计划</text><text class="head-s">{{schedTxt}}</text></view>
+    <view class="days">
+      <view wx:for="{{days}}" wx:key="k" class="day" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onToggleDay" hover-class="day-press" hover-stay-time="100">{{item.l}}</view>
+    </view>
+    <view wx:if="{{recOn}}" class="use-rec" bindtap="onUseRec">恢复推荐：周一、三、五 ›</view>
+    <view wx:for="{{plan}}" wx:for-item="d" wx:key="i" class="pd divider-fade">
+      <view class="pd-head" data-i="{{d.i}}" bindtap="onToggle">
+        <text class="pd-day">{{d.day}}</text>
+        <text class="pd-sub">{{d.sub}} · {{d.cnt}}</text>
+        <view class="chev" style="transform:{{d.chev}}"><svg-icon name="caretRight" color="{{chevColor}}" size="12"/></view>
+      </view>
+      <view wx:if="{{d.open}}" class="pd-list">
+        <view wx:for="{{d.list}}" wx:for-item="e" wx:key="k" class="pe" data-di="{{d.di}}" data-ei="{{e.k}}" bindtap="onEdit" hover-class="press-light" hover-stay-time="100">
+          <text class="pe-tag" style="color:{{e.tagFg}}">{{e.tag}}</text>
+          <text class="pe-n">{{e.n}}</text>
+          <text class="pe-v">{{e.v}}</text>
+          <text class="pe-edit">改</text>
+        </view>
+        <view class="pd-add" data-di="{{d.di}}" bindtap="onAdd" hover-class="pd-add-press" hover-stay-time="100">+ 添加动作</view>
+      </view>
+    </view>
+  </view>
+  <exercise-sheet show="{{exSheet.show}}" di="{{exSheet.di}}" ei="{{exSheet.ei}}" context="plan" bind:close="onSheetClose"/>
+  <toast/>
+</view>

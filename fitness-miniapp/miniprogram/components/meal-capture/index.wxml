@@ -1,0 +1,44 @@
+<view wx:if="{{show}}" class="cap">
+  <view class="cap-nav">
+    <view class="cap-back" bindtap="close"><svg-icon name="back" color="{{backColor}}" size="20"/></view>
+    <text class="cap-title">{{v.title}}</text>
+  </view>
+  <view class="cap-photo">
+    <image wx:if="{{img}}" class="cap-img" src="{{img}}" mode="aspectFill"/>
+    <view wx:if="{{stage === 'think'}}" class="cap-scan"></view>
+    <view wx:if="{{v.uploading}}" class="cap-up">
+      <view class="cap-up-box">
+        <view class="cap-up-row"><text class="cap-up-l">上传中</text><text class="cap-up-pct">{{v.upPct}}%</text></view>
+        <view class="cap-up-bar"><view class="cap-up-fill" style="width:{{v.upPct}}%"></view></view>
+        <text class="cap-up-txt">{{v.upText}}</text>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{v.busy}}" class="cap-busy">
+    <text class="cap-busy-t">{{v.busyTitle}}</text>
+    <view wx:for="{{v.steps}}" wx:key="l" class="cap-step">
+      <view class="cap-step-ic">
+        <svg-icon wx:if="{{item.done}}" name="check" color="{{checkColor}}" size="16"/>
+        <view wx:if="{{item.cur}}" class="spin"></view>
+        <view wx:if="{{item.wait}}" class="dot"></view>
+      </view>
+      <text style="color:{{item.fg}}">{{item.l}}</text>
+    </view>
+  </view>
+  <view wx:if="{{v.result}}" class="cap-res">
+    <text class="cap-count">{{v.count}}</text>
+    <view class="cap-items">
+      <view wx:for="{{v.items}}" wx:key="i" class="cap-item divider-fade">
+        <view class="cap-item-name"><text class="cap-n">{{item.n}}</text><text class="cap-q">{{item.q}}</text></view>
+        <view class="cap-item-num"><text class="cap-p">{{item.p}}</text><text class="cap-kc">{{item.kc}}</text></view>
+        <view class="cap-del" data-i="{{item.i}}" bindtap="onDelete"><svg-icon name="close" color="{{delColor}}" size="14"/></view>
+      </view>
+    </view>
+    <view class="cap-total"><text class="cap-total-l">合计</text><text class="cap-total-v">{{v.total}}</text></view>
+    <view class="cap-btns">
+      <view class="cap-retry" bindtap="onRetry">重拍</view>
+      <view class="btn-primary cap-save" bindtap="onSave" hover-class="press-scale" hover-stay-time="100">{{v.saveText}}</view>
+    </view>
+    <text class="cap-by">{{by}}</text>
+  </view>
+</view>

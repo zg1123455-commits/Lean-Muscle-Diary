@@ -1,1 +1,26 @@
-<view class="page"><nav-bar title="records" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="个人纪录" back="{{true}}"/>
+  <view class="page-body body">
+    <view class="head"><text class="head-t">{{head}}</text><text class="head-s">{{sub}}</text></view>
+    <view class="rg-box">
+      <view class="rgs">
+        <view wx:for="{{rgs}}" wx:key="k" class="rg" style="border-color:{{item.bd}};background:{{item.bg}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onRange">{{item.l}}</view>
+      </view>
+      <text class="info">{{info}}</text>
+    </view>
+    <view class="grid">
+      <view wx:for="{{main}}" wx:key="n" class="pr" data-n="{{item.n}}" bindtap="onCard" hover-class="press-scale" hover-stay-time="100">
+        <view class="pr-top"><text class="pr-n">{{item.n}}</text><text class="pr-g" style="color:{{item.gFg}}">{{item.gain}}</text></view>
+        <text class="pr-best">{{item.best}}</text>
+        <text class="pr-rm">{{item.rm}}</text>
+        <view class="pr-bar"><view class="pr-bar-fill" style="width:{{item.pct}}%"></view></view>
+        <text class="pr-rm">{{item.ml}}</text>
+      </view>
+    </view>
+    <view class="others">
+      <text class="others-h">其他动作 · 最近一次</text>
+      <view wx:for="{{other}}" wx:key="n" class="other divider-fade"><text class="other-n">{{item.n}}</text><text class="other-v">{{item.best}}</text></view>
+    </view>
+    <text class="note">点卡片看这个动作的曲线。估算 1RM = 重量 × (1 + 次数 ÷ 30)，用来比较不同次数的成绩，不需要真的去测最大重量。</text>
+  </view>
+</view>

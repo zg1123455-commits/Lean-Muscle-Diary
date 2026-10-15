@@ -1,1 +1,56 @@
-<view class="page"><nav-bar title="workout-log" back="{{true}}"/><text>建设中</text></view>
+<view class="page">
+  <nav-bar title="全部训练记录" back="{{true}}"/>
+  <view class="page-body body">
+    <view class="head">
+      <text class="h">训练记录</text>
+      <view class="head-r"><text class="cnt">{{cnt}}</text><view class="edit" bindtap="onToggleEdit">{{editTxt}}</view></view>
+    </view>
+    <view wx:if="{{edit}}" class="add" bindtap="onAddOpen" hover-class="add-press" hover-stay-time="100">+ 补录一次训练</view>
+    <view wx:for="{{weeks}}" wx:for-item="wk" wx:key="k" class="wk">
+      <view class="wk-head"><text class="wk-h">{{wk.h}}</text><text class="wk-sub">{{wk.sub}}</text></view>
+      <view wx:for="{{wk.items}}" wx:for-item="x" wx:key="id" class="sess">
+        <view class="sess-row">
+          <view class="sess-main" data-id="{{x.id}}" bindtap="onToggle">
+            <view class="sess-date"><text class="sess-day">{{x.day}}</text><text class="sess-wd">{{x.wd}}</text></view>
+            <view class="sess-txt">
+              <view class="sess-tags"><text class="sess-tag">{{x.t}}日</text><text wx:if="{{x.pr}}" class="sess-pr">破纪录</text></view>
+              <text class="sess-hl">{{x.hl}}</text>
+              <text class="sess-m">{{x.m}}</text>
+            </view>
+            <view class="chev" style="transform:{{x.chev}}"><svg-icon name="caretRight" color="{{chevColor}}" size="14"/></view>
+          </view>
+          <view wx:if="{{edit}}" class="sess-del" data-id="{{x.id}}" bindtap="onDel">删除</view>
+        </view>
+        <view wx:if="{{x.open}}" class="ex-list">
+          <view wx:for="{{x.ex}}" wx:for-item="e" wx:key="k" class="ex">
+            <text class="ex-n">{{e.n}}</text><text class="ex-v">{{e.v}}</text>
+            <view wx:if="{{edit}}" class="ex-del" data-id="{{x.id}}" data-k="{{e.k}}" bindtap="onDelEx">×</view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{moreOn}}" class="more" bindtap="onMore">{{moreTxt}}</view>
+  </view>
+
+  <view wx:if="{{sheet}}" class="sheet-wrap">
+    <view class="sheet-mask" bindtap="onSheetClose"></view>
+    <view class="sheet">
+      <text class="sheet-title">补录一次训练</text>
+      <view class="field">
+        <text class="field-l">哪天</text>
+        <view class="pills">
+          <view wx:for="{{days}}" wx:key="l" class="pill" style="border-color:{{item.bd}};color:{{item.fg}}" data-l="{{item.l}}" bindtap="onDay">{{item.l}}</view>
+        </view>
+      </view>
+      <view class="field">
+        <text class="field-l">练的什么</text>
+        <view class="types">
+          <view wx:for="{{types}}" wx:key="i" class="type" style="border-color:{{item.bd}};color:{{item.fg}}" data-i="{{item.i}}" bindtap="onType">{{item.l}}</view>
+        </view>
+        <text class="field-d">按计划填入 {{prev}}，保存后可展开删掉没做的动作。</text>
+      </view>
+      <view class="btn-primary" bindtap="onSave" hover-class="press" hover-stay-time="100">保存</view>
+    </view>
+  </view>
+  <toast/>
+</view>
