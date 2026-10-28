@@ -1,5 +1,5 @@
 # 自建服务器一次起全部服务（在 deploy/ 目录下）：docker compose --env-file .env up -d --build
-# 只有 nginx 暴露 80/443；MySQL、Redis、MinIO、后端、管理后台都在内部网络里。
+# 只有 nginx 对公网暴露 80/443（dozzle 日志页只绑服务器本机 127.0.0.1:9999）；MySQL、Redis、MinIO、后端、管理后台都在内部网络里。
 #   fitness-server  后端（../fitness-server）
 #   fitness-admin   管理后台网页（../fitness-admin）
 #   nginx           入口：HTTPS、限流；/api 和 /admin/api → 后端，/admin → 管理后台；文件域名 → MinIO
@@ -94,8 +94,21 @@ services:
       - ./certs:/certs:ro
     networks: [internal]
 
+  # 日志查看（Dozzle，网页实时看各容器日志）：只监听服务器本机 127.0.0.1:9999，不对公网开放，
+  # 在自己电脑上用 SSH 隧道访问：ssh -i ~/.ssh/fitness_tencent -N -L 9999:127.0.0.1:9999 root@服务器IP → http://localhost:9999
+  dozzle:
+    image: amir20/dozzle:v11.3.2
+    restart: unless-stopped
+    ports: ["127.0.0.1:9999:8080"]
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro", "dozzle-data:/data"]
+    environment:
+      DOZZLE_NO_ANALYTICS: "true"
+      DOZZLE_ENABLE_ACTIONS: "false"
+      DOZZLE_ENABLE_SHELL: "false"
+
 networks:
   internal: {}
 
 volumes:
   minio-data: {}
+  dozzle-data: {}
