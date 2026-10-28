@@ -17,8 +17,8 @@
         <view class="login-icon"><svg-icon name="person" color="{{iconPerson}}" size="24"/></view>
         <view class="login-txt"><text class="login-t">未登录</text><text class="login-d">{{loginD}}</text></view>
       </view>
-      <view class="btn-primary login-btn" bindtap="onLogin" hover-class="press" hover-stay-time="100">{{loginTxt}}</view>
-      <text class="login-note">只获取微信身份标识用于登录。头像和昵称由你自己选择填写，可以不填。</text>
+      <button class="btn-primary login-btn plain-btn" open-type="getPhoneNumber" bindgetphonenumber="onPhone" hover-class="press" hover-stay-time="100">{{loginTxt}}</button>
+      <text class="login-note">通过微信获取手机号和微信身份标识用于登录。头像和昵称由你自己选择填写，可以不填。</text>
     </view>
 
     <view class="goal" bindtap="onGoalOpen" hover-class="press-scale" hover-stay-time="100">

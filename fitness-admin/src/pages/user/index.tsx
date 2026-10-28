@@ -37,6 +37,7 @@ export default function UserPage() {
           { title: 'ID', dataIndex: 'id' },
           { title: 'OpenID', dataIndex: 'openid' },
           { title: '昵称', dataIndex: 'nickname' },
+          { title: '手机号', dataIndex: 'phone', render: (v: string | null) => v || '—' },
           { title: '状态', dataIndex: 'status', render: (s: number) => <Tag color={USER_STATUS[s].color}>{USER_STATUS[s].label}</Tag> },
           { title: '注册', dataIndex: 'createdAt' },
           { title: '最近登录', dataIndex: 'lastLoginAt' },

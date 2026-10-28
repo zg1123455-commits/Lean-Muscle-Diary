@@ -54,7 +54,9 @@ export async function revokePrivacy(scope: 'basic' | 'health' = 'basic') {
 export async function requestDeletion() { await ensureLogin(); return api<{ scheduledAt: string }>('POST', '/api/account/deletion'); }
 export async function logout() { try { await api('POST', '/api/auth/logout'); } catch (e) {} setSession(null); }
 
-export const getProfile = () => api<{ nickname: string | null; avatarUrl: string | null }>('GET', '/api/user/profile');
+export const getProfile = () => api<{ nickname: string | null; avatarUrl: string | null; phone: string | null }>('GET', '/api/user/profile');
+/** 手机号快捷登录：getPhoneNumber 的 code 交给后端向微信换号码并绑定，返回打码号码 */
+export const bindPhone = (code: string) => api<{ phone: string }>('POST', '/api/user/phone', { code });
 
 export async function saveProfile(p: { nickname?: string; avatarPath?: string }) {
   await ensureLogin();

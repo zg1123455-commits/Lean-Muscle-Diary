@@ -53,3 +53,6 @@
 .gs-target-v { font-size: 20px; font-weight: 500; color: var(--color-accent-200); }
 .pop { display: inline-block; animation: dcPop .5s cubic-bezier(.3,1.6,.5,1) both; }
 .gs-target-why { font-size: 12px; line-height: 1.6; color: var(--color-neutral-400); }
+
+.login-btn.plain-btn { width: 100%; margin: 0; padding: 0; }
+.login-btn.plain-btn::after { border: 0; }

@@ -64,6 +64,26 @@ public class WeChatClient {
         return new Session(j.get("openid").asText(), j.hasNonNull("unionid") ? j.get("unionid").asText() : null);
     }
 
+    /** 手机号快速验证：getPhoneNumber 返回的 code 换手机号（不带区号的纯号码） */
+    public String phoneNumber(String code) {
+        if (code == null || !code.matches("[A-Za-z0-9_-]{6,256}")) throw BizException.of(ErrorCode.WX_PHONE);
+        if (props.mock()) return "13800000000";
+        JsonNode j;
+        try {
+            j = parse(http.post().uri(u -> u.path("/wxa/business/getuserphonenumber").queryParam("access_token", accessToken()).build())
+                    .contentType(MediaType.APPLICATION_JSON).body(Map.of("code", code)).retrieve().body(String.class));
+        } catch (RuntimeException e) {
+            log.warn("getuserphonenumber 调用失败: {}", e.getClass().getSimpleName());
+            throw BizException.of(ErrorCode.WX_PHONE);
+        }
+        String phone = j == null ? "" : j.path("phone_info").path("purePhoneNumber").asText("");
+        if (phone.isBlank()) {
+            log.warn("getuserphonenumber 失败 errcode={}", j == null ? null : j.path("errcode").asInt());
+            throw BizException.of(ErrorCode.WX_PHONE);
+        }
+        return phone;
+    }
+
     /** 文本是否安全。scene：1 资料 2 评论 3 论坛 4 社交日志。接口故障时放行（AI 输出另有过滤兜底） */
     public boolean textSafe(String openid, String content, int scene) {
         if (props.mock() || content == null || content.isBlank()) return true;

@@ -20,6 +20,8 @@ public class AppUserVO {
     private String nickname;
     /** 头像文件 ID */
     private String avatarFileId;
+    /** 打码手机号 */
+    private String phone;
     /** 状态：0 正常 1 封禁 2 注销中 3 已注销 */
     private int status;
     /** 注册时间 */

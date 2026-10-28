@@ -15,7 +15,7 @@ export interface AiStats { calls: number; failures: number; failureRate: number;
 export interface Dashboard { usersTotal: number; usersBanned: number; usersDeleting: number; dau: number; wau: number; ai: AiStats }
 
 /** 小程序用户：status 0 正常 1 封禁 2 注销冷静期 3 已注销 */
-export interface AppUser { id: string; openid: string; nickname: string | null; avatarFileId: string | null; status: number; createdAt: string; lastLoginAt: string | null; deletionRequestedAt: string | null }
+export interface AppUser { id: string; openid: string; nickname: string | null; avatarFileId: string | null; phone: string | null; status: number; createdAt: string; lastLoginAt: string | null; deletionRequestedAt: string | null }
 export interface UserOverview {
   training: { workouts: number; workouts30d: number; lastDate: string | null; recent: string[] };
   nutrition: { meals30d: number; days30d: number; avgProtein30d: number; recent: string[] };

@@ -23,6 +23,7 @@ public enum ErrorCode {
     FEATURE_OFF(3004, "这个功能暂未开放"),
     FILE_TYPE(3005, "不支持的文件类型"),
     WX_LOGIN(3006, "微信登录失败，请重试"),
+    WX_PHONE(3007, "手机号获取失败，请重试"),
     INTERNAL(9000, "服务繁忙，请稍后再试");
 
     public final int code;

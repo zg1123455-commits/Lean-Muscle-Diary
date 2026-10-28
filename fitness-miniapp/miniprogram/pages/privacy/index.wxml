@@ -11,8 +11,8 @@
       <text>登录没成功：{{failed}}</text>
       <text class="skip" bindtap="onSkip">先不登录，直接进入 ›</text>
     </view>
-    <button wx:if="{{checked}}" class="btn-primary login plain-btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgree" hover-class="press" hover-stay-time="100" disabled="{{busy}}">{{busy ? '登录中…' : failed ? '重试登录' : '微信一键登录'}}</button>
-    <view wx:else class="btn-primary login" bindtap="onNeedCheck" hover-class="press" hover-stay-time="100">微信一键登录</view>
+    <button wx:if="{{checked}}" class="btn-primary login plain-btn" open-type="getPhoneNumber|agreePrivacyAuthorization" bindgetphonenumber="onPhone" bindagreeprivacyauthorization="onPrivacyOk" hover-class="press" hover-stay-time="100" disabled="{{busy}}">{{busy ? '登录中…' : failed ? '重试登录' : '手机号快捷登录'}}</button>
+    <view wx:else class="btn-primary login" bindtap="onNeedCheck" hover-class="press" hover-stay-time="100">手机号快捷登录</view>
 
     <view class="agree {{shake ? 'shake' : ''}}">
       <view class="box {{checked ? 'box-on' : ''}}" bindtap="onCheck" hover-stop-propagation>
@@ -23,7 +23,7 @@
         <text class="link" data-k="terms" bindtap="onDoc">《用户协议》</text>
         <text class="link" data-k="privacy" bindtap="onDoc">《隐私政策》</text>
         <text class="link" data-k="contract" bindtap="onDoc">《小程序隐私保护指引》</text>
-        <text bindtap="onCheck">，同意通过微信登录获取你的微信身份标识</text>
+        <text bindtap="onCheck">，同意通过微信获取你的手机号和微信身份标识用于登录</text>
       </view>
     </view>
     <text class="refuse" bindtap="onRefuse">不同意并退出</text>
@@ -38,11 +38,11 @@
         <text class="link" data-k="terms" bindtap="onDoc">《用户协议》</text>
         <text class="link" data-k="privacy" bindtap="onDoc">《隐私政策》</text>
         <text class="link" data-k="contract" bindtap="onDoc">《小程序隐私保护指引》</text>
-        <text>。我们会通过微信登录获取你的微信身份标识，用于同步你的健身记录。</text>
+        <text>。我们会通过微信获取你的手机号和微信身份标识，用于登录、找回账号和同步你的健身记录。</text>
       </view>
       <view class="dlg-btns">
         <view class="dlg-no" bindtap="onAskClose">不同意</view>
-        <button class="dlg-yes plain-btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgree" hover-class="press" hover-stay-time="100">同意并登录</button>
+        <button class="dlg-yes plain-btn" open-type="getPhoneNumber|agreePrivacyAuthorization" bindgetphonenumber="onPhone" bindagreeprivacyauthorization="onPrivacyOk" hover-class="press" hover-stay-time="100">同意并登录</button>
       </view>
     </view>
   </view>
