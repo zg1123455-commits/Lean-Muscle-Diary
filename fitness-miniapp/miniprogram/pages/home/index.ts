@@ -5,7 +5,7 @@ import { note, setGame, setNumber } from '../../store/actions';
 import { applyStatusOption, statusRows } from '../../store/status';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
-import { BODY_FIELDS, DEFAULT_FEATURES, RING_COLORS, RING_TRACKS, WD } from '../../utils/constants';
+import { BODY_FIELDS, DEFAULT_FEATURES, RING_COLORS, RING_TRACKS, SHARE, WD } from '../../utils/constants';
 import { C } from '../../utils/colors';
 import { checkinsThisWeek } from '../../utils/checkin';
 import { homeDate, todayWeekday } from '../../utils/date';
@@ -118,7 +118,7 @@ Page({
   },
   onHide() { setVisible(this as any, false); },
   onUnload() { disconnect(this as any); },
-  onShareAppMessage() { return { title: 'AI 健身助手 · 一次比一次多一点', path: '/pages/home/index' }; },
+  onShareAppMessage() { return SHARE; },
 
   render() {
     update(this as any, buildView(getState(), this.ui));

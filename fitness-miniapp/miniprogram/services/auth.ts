@@ -54,6 +54,10 @@ export async function revokePrivacy(scope: 'basic' | 'health' = 'basic') {
 export async function requestDeletion() { await ensureLogin(); return api<{ scheduledAt: string }>('POST', '/api/account/deletion'); }
 export async function logout() { try { await api('POST', '/api/auth/logout'); } catch (e) {} setSession(null); }
 
+/** 公告（后台「公告管理」发布；公开接口，未登录也能看） */
+export interface Notice { id: string; title: string; content: string; pinned: boolean; startAt: string }
+export const listNotices = () => publicApi<Notice[]>('GET', '/api/notices');
+
 export const getProfile = () => api<{ nickname: string | null; avatarUrl: string | null }>('GET', '/api/user/profile');
 
 export async function saveProfile(p: { nickname?: string; avatarPath?: string }) {

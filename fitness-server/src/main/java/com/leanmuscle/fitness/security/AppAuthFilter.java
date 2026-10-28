@@ -35,8 +35,8 @@ import java.util.Set;
 public class AppAuthFilter extends OncePerRequestFilter {
     /** 请求属性：当前会话 ID（退出登录用） */
     public static final String ATTR_SESSION_ID = "fitness.sid";
-    /** 无需登录的接口 */
-    private static final Set<String> PUBLIC = Set.of("/api/auth/wx-login", "/api/auth/refresh", "/api/config/bootstrap");
+    /** 无需登录的接口（公告是公开内容，未登录也能看） */
+    private static final Set<String> PUBLIC = Set.of("/api/auth/wx-login", "/api/auth/refresh", "/api/config/bootstrap", "/api/notices");
     /** 登录了但还没同意隐私时也能调的接口（同意、撤回、注销、退出） */
     private static final Set<String> NO_CONSENT = Set.of("/api/privacy/consents", "/api/privacy/consents/revoke", "/api/account/deletion", "/api/auth/logout");
     private static final int MAX_JSON = 64 * 1024;

@@ -1,19 +1,30 @@
-// 我的：登录 / 头像昵称、目标与身体数据（弹层修改）、训练计划 / 体检 / 提醒 / 功能开关 / 积分 / 数据与账号 / AI 服务入口
+// 我的：登录 / 头像昵称、公告栏、目标与身体数据（弹层修改）、训练计划 / 体检 / 提醒 / 功能开关 / 积分 / 数据与账号 / AI 服务入口
 import { getState, setState } from '../../store/index';
 import { connect, disconnect, setVisible, update } from '../../store/connect';
 import { note, setNumber } from '../../store/actions';
 import type { AppState } from '../../store/state';
 import { aiLabel, aiReady } from '../../services/ai';
-import { saveProfile } from '../../services/auth';
+import { listNotices, saveProfile } from '../../services/auth';
+import type { Notice } from '../../services/auth';
 import { signIn, signOut, loadRecords } from '../../services/boot';
 import { C, accentA } from '../../utils/colors';
-import { DEFAULT_FEATURES, FEATS, GOAL_EFFECT, GOALS, PROFILE_FIELDS, WD } from '../../utils/constants';
+import { DEFAULT_FEATURES, FEATS, GOAL_EFFECT, GOALS, PROFILE_FIELDS, SHARE, WD } from '../../utils/constants';
 import { persistImage } from '../../utils/device';
 import { f1, thousands } from '../../utils/format';
 import { dailyTargets } from '../../utils/nutrition';
 import { setSheet } from '../../utils/tab-bar';
 
-const SHEETS = ['goalSheet', 'pad.show'];
+const SHEETS = ['goalSheet', 'pad.show', 'noticeSheet'];
+const NOTICE_CACHE = 'fit-notices';
+const NOTICE_READ = 'fit-notice-read';
+
+/** 公告列表 → 页面数据：最新一条（置顶优先）显示在公告栏，有没看过的显示红点 */
+function noticeView(list: Notice[]) {
+  let read: string[] = [];
+  try { read = wx.getStorageSync(NOTICE_READ) || []; } catch (e) { /* 首次 */ }
+  const items = list.map(n => ({ id: n.id, t: n.title, c: n.content, pin: n.pinned, d: (n.startAt || '').slice(0, 10), unread: !read.includes(n.id) }));
+  return { notices: items, noticeTop: items[0] || null, noticeUnread: items.filter(n => n.unread).length };
+}
 
 function buildView(s: AppState, busy: boolean) {
   const p = s.profile, T = dailyTargets(s), g = s.game, u = s.user, F = { ...DEFAULT_FEATURES, ...s.feat, ...s.remoteFeat };
@@ -44,7 +55,7 @@ function buildView(s: AppState, busy: boolean) {
 }
 
 Page({
-  data: { goalSheet: false, pad: { show: false, key: '', label: '', unit: '', value: null, decimal: true }, rows: [], goals: [], sexes: [], fields: [], iconPerson: C.n400 } as Record<string, any>,
+  data: { goalSheet: false, noticeSheet: false, notices: [], noticeTop: null, noticeUnread: 0, pad: { show: false, key: '', label: '', unit: '', value: null, decimal: true }, rows: [], goals: [], sexes: [], fields: [], iconPerson: C.n400 } as Record<string, any>,
   ui: null as unknown as { busy: boolean },
 
   onLoad() { this.ui = { busy: false }; connect(this as any); },
@@ -52,10 +63,33 @@ Page({
     const bar = (this as any).getTabBar && (this as any).getTabBar();
     if (bar) bar.select('/pages/me/index');
     setVisible(this as any, true);
+    this.loadNotices();
   },
   onHide() { setVisible(this as any, false); },
   onUnload() { disconnect(this as any); },
   render() { update(this as any, buildView(getState(), this.ui.busy)); },
+
+  // ── 公告：先显示上次缓存的，再从服务器刷新（断网时用缓存）
+  loadNotices() {
+    try { const c = wx.getStorageSync(NOTICE_CACHE); if (c) this.setData(noticeView(c)); } catch (e) { /* 没有缓存 */ }
+    listNotices().then(list => {
+      try { wx.setStorageSync(NOTICE_CACHE, list); } catch (e) { /* 存不了下次再拉 */ }
+      this.setData(noticeView(list));
+    }).catch(e => console.warn('公告获取失败', e));
+  },
+  onNoticeOpen() {
+    const ids = (this.data.notices as { id: string }[]).map(n => n.id);
+    try { wx.setStorageSync(NOTICE_READ, ids); } catch (e) { /* 下次还显示红点 */ }
+    setSheet(this, { noticeSheet: true }, SHEETS);
+  },
+  onNoticeClose() {
+    setSheet(this, { noticeSheet: false }, SHEETS);
+    try { this.setData(noticeView(wx.getStorageSync(NOTICE_CACHE) || [])); } catch (e) { /* 忽略 */ }
+  },
+
+  // ── 分享（按钮 open-type=share 和右上角菜单都用这张卡片）
+  onShareAppMessage() { return SHARE; },
+  onShareTimeline() { return { title: SHARE.title, imageUrl: SHARE.imageUrl }; },
 
   // ── 登录与资料
   async onLogin() {

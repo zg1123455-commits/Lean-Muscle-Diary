@@ -21,6 +21,14 @@
       <text class="login-note">只获取微信身份标识用于登录。头像和昵称由你自己选择填写，可以不填。</text>
     </view>
 
+    <!-- 公告栏：有公告时显示最新一条，点开看全部 -->
+    <view wx:if="{{noticeTop}}" class="notice" bindtap="onNoticeOpen" hover-class="press-scale" hover-stay-time="100">
+      <text class="notice-tag">公告</text>
+      <text class="notice-t">{{noticeTop.t}}</text>
+      <view wx:if="{{noticeUnread}}" class="notice-dot"></view>
+      <text class="notice-go">{{notices.length > 1 ? notices.length + ' 条' : ''}} ›</text>
+    </view>
+
     <view class="goal" bindtap="onGoalOpen" hover-class="press-scale" hover-stay-time="100">
       <text class="goal-l">目标</text>
       <view class="goal-row"><text class="goal-v">{{goal}}</text><text class="goal-edit">修改 ›</text></view>
@@ -32,6 +40,9 @@
       <view wx:for="{{rows}}" wx:key="k" class="row divider-fade" data-k="{{item.k}}" bindtap="onRow">
         <text class="row-l">{{item.l}}</text><text class="row-v" style="color:{{item.fg}}">{{item.v}}</text><text class="row-go">›</text>
       </view>
+      <button class="row share plain divider-fade" open-type="share" hover-class="none">
+        <text class="row-l">分享给朋友</text><text class="row-v share-v">推荐薄肌日记</text><text class="row-go">›</text>
+      </button>
       <view wx:if="{{logged}}" class="logout" bindtap="onLogout">退出登录</view>
       <view class="redo" bindtap="onRedo">重新走一遍引导</view>
     </view>
@@ -63,6 +74,25 @@
         <text class="gs-target-why">{{targetWhy}}</text>
       </view>
       <view class="btn-primary" bindtap="onGoalClose" hover-class="press" hover-stay-time="100">好了</view>
+    </view>
+  </view>
+
+  <!-- 全部公告 -->
+  <view wx:if="{{noticeSheet}}" class="sheet-wrap">
+    <view class="sheet-mask" bindtap="onNoticeClose"></view>
+    <view class="sheet ns">
+      <text class="sheet-title">公告</text>
+      <scroll-view class="ns-list" scroll-y enhanced show-scrollbar="{{false}}">
+        <view wx:for="{{notices}}" wx:key="id" class="ns-item divider-fade">
+          <view class="ns-head">
+            <text wx:if="{{item.pin}}" class="ns-pin">置顶</text>
+            <text class="ns-t">{{item.t}}</text>
+          </view>
+          <text class="ns-c" user-select>{{item.c}}</text>
+          <text class="ns-d">{{item.d}}</text>
+        </view>
+      </scroll-view>
+      <view class="btn-primary" bindtap="onNoticeClose" hover-class="press" hover-stay-time="100">知道了</view>
     </view>
   </view>
 
