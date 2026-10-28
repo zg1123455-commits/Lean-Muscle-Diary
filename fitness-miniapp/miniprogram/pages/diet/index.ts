@@ -5,21 +5,22 @@ import { addMeal, mealCheer, note } from '../../store/actions';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
 import { aiReady, askAi, parseJson } from '../../services/ai';
-import { MEAL_SLOTS, REC_LOCAL } from '../../utils/constants';
+import { DEFAULT_FEATURES, MEAL_SLOTS, REC_LOCAL } from '../../utils/constants';
 import { C } from '../../utils/colors';
-import { persistImage } from '../../utils/device';
+import { persistImage, pickImages } from '../../utils/device';
 import { thousands } from '../../utils/format';
 import { dailyTargets, localEstimate, mealTotals, nextSlot } from '../../utils/nutrition';
 import { MEAL_REC_SYS, MEAL_TEXT_SYS } from '../../utils/prompts';
 import { setSheet } from '../../utils/tab-bar';
 import { currentPlan } from '../../utils/training';
 
-const SHEETS = ['mealSheet', 'capturing'];
+const SHEETS = ['mealSheet', 'capturing', 'sayOpen'];
 const SLOT_INDEX: Record<string, number> = { 早餐: 0, 午餐: 1, 晚餐: 2, 加餐: 3 };
 
 interface DietUi { text: string; busy: boolean; recBusy: boolean; photoBusy: boolean }
 
 function buildView(s: AppState, ui: DietUi) {
+  const fAi = ({ ...DEFAULT_FEATURES, ...s.feat, ...s.remoteFeat } as Record<string, boolean>).ai !== false;
   const T = dailyTargets(s), t = mealTotals(s), nx = nextSlot(s), fav = records.favorites[SLOT_INDEX[nx]] || ['', '', 0, 0];
   const groups = MEAL_SLOTS.map(slot => {
     const ms = s.meals.filter(m => m.slot === slot), k = ms.reduce((a, m) => a + (m.kcal || 0), 0);
@@ -32,6 +33,7 @@ function buildView(s: AppState, ui: DietUi) {
     };
   }).filter(g => g.meals.length);
   return {
+    fAi,
     p: String(t.p), pT: `/ ${T.p} g`, pPct: Math.min(100, Math.round(t.p / T.p * 100)), pLeft: t.p >= T.p ? '今天蛋白质够了' : '还差 ' + (T.p - t.p) + ' g',
     k: thousands(t.kcal), kT: `/ ${thousands(T.kcal)} kcal`,
     photoTitle: `拍${nx}`, sameTitle: '照搬昨天' + nx, sameSub: fav[1],
@@ -51,7 +53,7 @@ function buildView(s: AppState, ui: DietUi) {
 }
 
 Page({
-  data: { mealSheet: false, capturing: false, text: '', groups: [], slots: [], favs: [], recs: [], iconOnAccent: C.onAccent, iconAccent: C.accent, iconDim: C.n700, iconMuted: C.n300, iconAccent200: C.accent200 } as Record<string, any>,
+  data: { mealSheet: false, capturing: false, sayOpen: false, sayText: '', sayBusy: false, text: '', groups: [], slots: [], favs: [], recs: [], iconOnAccent: C.onAccent, iconAccent: C.accent, iconDim: C.n700, iconMuted: C.n300, iconAccent200: C.accent200 } as Record<string, any>,
   ui: null as any,
 
   onLoad() {
@@ -82,11 +84,30 @@ Page({
     setState({ mealSlot: nx });
     addMeal(fav[1], fav[2], fav[3], '照搬昨天' + nx + ' · 一键记', nx);
   },
-  /** 小程序里没有浏览器语音识别：先打字 */
-  onVoice() {
-    setState({ mealSlot: nextSlot(getState()), recs: null });
-    this.openSheet();
-    note('语音输入暂未开放', '先打字记录');
+  // ── 记一句：打一句话（可以一次写几样、几餐），AI 拆成一条条记录；暂不用麦克风
+  onSay() { setSheet(this, { sayOpen: true, sayText: '' }, SHEETS); },
+  onSayClose() { if (!this.data.sayBusy) setSheet(this, { sayOpen: false }, SHEETS); },
+  onSayInput(e: WechatMiniprogram.Input) { this.setData({ sayText: e.detail.value }); },
+  async onSaySave() {
+    const text = String(this.data.sayText || '').trim(), slot = nextSlot(getState());
+    if (!text || this.data.sayBusy) return;
+    this.setData({ sayBusy: true });
+    let items: { slot: string; name: string; p: number; kcal: number }[] = [], by = 'AI 估算 · 记一句';
+    try {
+      const t = await askAi({ scene: 'meal_voice', messages: [{ role: 'user', content: `用户说：「${text}」\n把吃的东西拆成一条条记录，按中国常见份量估算。餐次只能是 早餐/午餐/晚餐/加餐，没说是哪餐就用「${slot}」。只输出 JSON 数组：[{"slot":"餐次","name":"吃了什么含份量","protein":克,"kcal":千卡}]` }] });
+      items = parseJson<any[]>(t, 'array').filter(x => x && x.name).slice(0, 8).map(x => ({
+        slot: MEAL_SLOTS.includes(x.slot) ? x.slot : slot, name: String(x.name).slice(0, 40), p: Math.max(0, Math.round(Number(x.protein) || 0)), kcal: Math.max(0, Math.round(Number(x.kcal) || 0))
+      }));
+      if (!items.length) throw new Error('empty');
+    } catch (e) {
+      const r = localEstimate(text);
+      items = [{ slot, name: text.slice(0, 40), p: r.p, kcal: r.kcal }];
+      by = aiReady() ? 'AI 失败 · 本地估算' : '本地估算';
+    }
+    items.forEach(x => addMeal(x.name, x.p, x.kcal, by, x.slot));
+    this.setData({ sayBusy: false });
+    setSheet(this, { sayOpen: false }, SHEETS);
+    note('记好了', items.length > 1 ? `拆成 ${items.length} 条` : `${items[0].name} · ${items[0].p} g 蛋白质`);
   },
   onManual() {
     setState({ mealSlot: nextSlot(getState()), recs: null });
@@ -134,24 +155,21 @@ Page({
   },
   /** 拍照：直接识别成一条记录 */
   onSheetPhoto() {
-    wx.chooseMedia({
-      count: 1, mediaType: ['image'], sourceType: ['camera', 'album'], sizeType: ['compressed'],
-      success: async res => {
-        const path = persistImage(res.tempFiles[0].tempFilePath);
-        this.ui.photoBusy = true;
-        this.render();
-        try {
-          const t = await askAi({ scene: 'meal_photo', messages: [{ role: 'user', content: [{ type: 'text', text: '识别照片里的饭菜，按中国常见份量估算。只输出JSON：{"name":"菜名和份量","protein":克,"kcal":千卡}' }, { type: 'image', path }] }] });
-          const j = parseJson<{ name: string; protein: number; kcal: number }>(t);
-          setSheet(this, { mealSheet: false }, SHEETS);
-          addMeal(j.name, Math.round(j.protein), Math.round(j.kcal), '拍照识别 · AI');
-        } catch (e) {
-          note('没认出来', aiReady() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');
-        }
-        this.ui.photoBusy = false;
-        this.render();
+    pickImages(1).then(async ([tmp]) => {
+      const path = persistImage(tmp);
+      this.ui.photoBusy = true;
+      this.render();
+      try {
+        const t = await askAi({ scene: 'meal_photo', messages: [{ role: 'user', content: [{ type: 'text', text: '识别照片里的饭菜，按中国常见份量估算。只输出JSON：{"name":"菜名和份量","protein":克,"kcal":千卡}' }, { type: 'image', path }] }] });
+        const j = parseJson<{ name: string; protein: number; kcal: number }>(t);
+        setSheet(this, { mealSheet: false }, SHEETS);
+        addMeal(j.name, Math.round(j.protein), Math.round(j.kcal), '拍照识别 · AI');
+      } catch (e) {
+        note('没认出来', aiReady() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');
       }
-    });
+      this.ui.photoBusy = false;
+        this.render();
+    }).catch(() => { /* 取消或已提示原因 */ });
   },
   onFav(e: WechatMiniprogram.TouchEvent) {
     const f = records.favorites[Number(e.currentTarget.dataset.i)];

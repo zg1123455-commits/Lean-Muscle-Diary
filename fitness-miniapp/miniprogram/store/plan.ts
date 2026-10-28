@@ -14,6 +14,8 @@ export interface ExerciseForm {
   n: number;
   /** 必练；不填时按区间（大动作必练） */
   req?: boolean;
+  /** 器械（不填按动作名识别） */
+  equip?: PlanExercise['equip'];
 }
 
 /** 必练排在前面；今天的计划日同时调整已记录的组和当前动作 */
@@ -33,7 +35,7 @@ export function reorderRequired(di: number): void {
  */
 export function addExercise(di: number, f: ExerciseForm, today: boolean): number {
   const [, lo, hi, big] = RANGES[f.rg], name = f.name.trim();
-  const ex: PlanExercise = { name, lo, hi, n: f.n, big, req: f.req ?? big, last: [big ? 20 : 10, []] };
+  const ex: PlanExercise = { name, lo, hi, n: f.n, big, req: f.req ?? big, equip: f.equip, last: [big ? 20 : 10, []] };
   const s = getState(), at = s.plan[di].ex.length;
   const patch: Record<string, unknown> = { plan: s.plan.map((d, i) => (i === di ? { ...d, ex: [...d.ex, ex] } : d)) };
   if (di === s.dayIdx) {
@@ -50,7 +52,7 @@ export function addExercise(di: number, f: ExerciseForm, today: boolean): number
 /** 改动作的名称、次数区间、组数、必练 */
 export function updateExercise(di: number, ei: number, f: ExerciseForm): void {
   const [, lo, hi, big] = RANGES[f.rg], name = f.name.trim();
-  setState(s => ({ plan: s.plan.map((d, i) => (i !== di ? d : { ...d, ex: d.ex.map((e, k) => (k === ei ? { ...e, name, lo, hi, big, n: f.n, req: f.req ?? isRequired(e) } : e)) })) }));
+  setState(s => ({ plan: s.plan.map((d, i) => (i !== di ? d : { ...d, ex: d.ex.map((e, k) => (k === ei ? { ...e, name, lo, hi, big, n: f.n, req: f.req ?? isRequired(e), equip: f.equip ?? e.equip } : e)) })) }));
   reorderRequired(di);
 }
 

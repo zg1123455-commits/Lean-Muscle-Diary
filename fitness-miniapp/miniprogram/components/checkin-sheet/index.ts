@@ -1,13 +1,10 @@
 // 打卡面板：睡眠、精神、身体三项，记任意一项就能打卡（练完训练也会自动打卡）；已打卡后可以改状态
-import { award, note } from '../../store/actions';
+import { note } from '../../store/actions';
+import { checkinNow } from '../../store/checkin';
 import { getState, setState, subscribe } from '../../store/index';
 import { applyStatusOption, statusRows } from '../../store/status';
-import { records } from '../../store/records';
-import { checkinWeek, checkinsThisWeek } from '../../utils/checkin';
+import { checkinsThisWeek } from '../../utils/checkin';
 import { C } from '../../utils/colors';
-import { thisMonday } from '../../utils/date';
-import { cheer } from '../../utils/device';
-import { normalize } from '../../utils/streak';
 import { dayCalc } from '../../utils/training';
 
 const KEYS = ['sleep', 'energy', 'body'];
@@ -46,20 +43,11 @@ Component({
       if (applyStatusOption(key, i) === 'pain') this.triggerEvent('pain');
     },
     onCheckin() {
-      const s = getState(), ck = s.ck || { done: false }, { ok, full, aiFull } = this.data.v;
+      const ck = getState().ck || { done: false }, { ok, full, aiFull } = this.data.v;
       if (ck.done) { this.triggerEvent('close'); note('已保存', '状态已更新'); return; }
       if (!ok) { note('还差一点', '睡眠、精神、身体任选一项就行'); return; }
-      const days = [...(s.ckDays || []).filter(d => d !== s.day), s.day];
-      const g = { ...s.game, ...normalize(s.game) }, goal = s.sched.days.length, wkDone = records.weekCount(thisMonday()), remain = Math.max(0, goal - wkDone);
-      setState({ ck: { done: true }, ckDays: days });
       this.triggerEvent('close');
-      cheer();
-      const mile = g.paused ? '休息周 · 不影响连续周数' : remain ? `本周再练 ${remain} 次，连续就到 ${g.weeks + 1} 周` : `本周计划已完成，连续就到 ${g.weeks + 1} 周`;
-      award(20, '', {
-        rocket: true, title: '打卡成功！', num: `${wkDone} / ${goal}`, unit: '本周训练', sub: ok && !full ? '状态已记下，补齐另外几项，AI 调整得更准。' : aiFull,
-        chip: '+20 积分', week: checkinWeek(days),
-        mile: { l: mile, v: `连续 ${g.weeks} 周`, pct: goal ? Math.min(100, Math.round(wkDone / goal * 100)) : 100 }
-      });
+      checkinNow(ok && !full ? '状态已记下，补齐另外几项，AI 调整得更准。' : aiFull);
     },
     onLater() {
       this.triggerEvent('close');

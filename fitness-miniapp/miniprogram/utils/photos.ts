@@ -1,7 +1,7 @@
 // 身体照片：只存在这台手机里（不上传）。按日期存，一天一张；对比时配上那天的体重、腰围、胸围、体脂
 import { records } from '../store/records';
 import { daysBetween, fromIso, toIso, today } from './date';
-import { getPhotos, persistImage, savePhoto } from './device';
+import { getPhotos, persistImage, savePhoto, pickImages } from './device';
 
 const keyOf = (iso: string) => `photo-${iso}`;
 /** 旧版本的键（没有年份） */
@@ -15,13 +15,9 @@ export function photoOf(iso: string): string {
 
 /** 拍 / 选一张照片存到某天（默认今天）。压缩到长边约 1080 px */
 export function shootPhoto(iso = toIso(today())): Promise<string> {
-  return new Promise((resolve, reject) => wx.chooseMedia({
-    count: 1, mediaType: ['image'], sourceType: ['camera', 'album'], sizeType: ['compressed'],
-    success: r => {
-      const src = r.tempFiles[0].tempFilePath, done = (p: string) => { const path = persistImage(p); savePhoto(keyOf(iso), path); resolve(path); };
-      wx.compressImage({ src, quality: 70, compressedWidth: 1080, success: (c: { tempFilePath: string }) => done(c.tempFilePath), fail: () => done(src) } as any);
-    },
-    fail: reject
+  return pickImages(1).then(([src]) => new Promise<string>(resolve => {
+    const done = (p: string) => { const path = persistImage(p); savePhoto(keyOf(iso), path); resolve(path); };
+    wx.compressImage({ src, quality: 70, compressedWidth: 1080, success: (c: { tempFilePath: string }) => done(c.tempFilePath), fail: () => done(src) } as any);
   }));
 }
 

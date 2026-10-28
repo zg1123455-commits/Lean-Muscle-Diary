@@ -13,6 +13,12 @@
       <view wx:for="{{v.lib}}" wx:key="n" class="lib-item" style="border-color:{{item.bd}};color:{{item.fg}}" data-n="{{item.n}}" bindtap="onLib">{{item.n}}</view>
     </view>
     <view class="group">
+      <text class="group-h">器械 <text class="group-sub">{{v.equipAuto ? '按名称自动识别，不对可以改' : '决定每次能加多少重量'}}</text></text>
+      <view class="grid3">
+        <view wx:for="{{v.equips}}" wx:key="k" class="opt opt-sm" style="border-color:{{item.bd}};color:{{item.fg}}" data-k="{{item.k}}" bindtap="onEquip"><text class="opt-l">{{item.l}}</text></view>
+      </view>
+    </view>
+    <view class="group">
       <text class="group-h">每组次数</text>
       <view class="grid3">
         <view wx:for="{{v.ranges}}" wx:key="i" class="opt" style="border-color:{{item.bd}};color:{{item.fg}}" data-i="{{item.i}}" bindtap="onRange">

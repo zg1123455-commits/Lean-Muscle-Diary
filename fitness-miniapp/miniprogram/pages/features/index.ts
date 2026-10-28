@@ -15,7 +15,8 @@ Page({
   render() {
     const s = getState(), F = { ...DEFAULT_FEATURES, ...s.feat }, off = s.remoteFeat || {};
     update(this as any, {
-      presets: ([['精简：只留核心', false], ['全部打开', true]] as [string, boolean][]).map(([l, on]) => {
+      simpleNote: '精简：只留训练记录、一键打卡和进步曲线。不用记饮食、睡眠和状态，也不出现 AI 建议。',
+      presets: ([['精简：只留训练和打卡', false], ['全部打开', true]] as [string, boolean][]).map(([l, on]) => {
         const cur = FEATS.every(([k]) => !!F[k] === on);
         return { l, on, bd: cur ? C.accent : C.divider, fg: cur ? C.accent200 : C.n300 };
       }),

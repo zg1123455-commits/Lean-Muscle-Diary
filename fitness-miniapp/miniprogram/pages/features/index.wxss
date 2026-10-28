@@ -11,3 +11,5 @@
 .row-t { font-size: 15px; }
 .row-d { font-size: 12px; line-height: 1.5; color: var(--color-neutral-500); }
 .row-v { flex: none; font-size: 13px; color: var(--color-neutral-500); }
+
+.simple-note { font-size: 12px; line-height: 1.6; color: var(--color-neutral-500); margin-top: calc(-1 * var(--space-2)); }

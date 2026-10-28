@@ -64,7 +64,7 @@
             <view class="prog-head">
               <svg-icon name="sparkle" color="{{iconAccent}}" size="14"/>
               <text class="prog-by">{{progBy}}</text>
-              <view class="prog-ask" bindtap="onAskProg" hover-class="entry-press" hover-stay-time="100">{{progAskText}}</view>
+              <view wx:if="{{fAi}}" class="prog-ask" bindtap="onAskProg" hover-class="entry-press" hover-stay-time="100">{{progAskText}}</view>
               <view class="prog-fold" bindtap="onToggleWhy">收起</view>
             </view>
             <text class="prog-why">{{progWhy}}</text>
@@ -161,10 +161,10 @@
           <view wx:if="{{item.done}}" class="nx-done"><text style="color:{{item.stFg}}">{{item.stTxt}}</text><view class="nx-undo" data-name="{{item.name}}" bindtap="onNextUndo">改</view></view>
         </view>
       </view>
-      <text wx:if="{{ai}}" class="ai">{{ai}}</text>
+      <text wx:if="{{ai && fAi}}" class="ai">{{ai}}</text>
     </view>
     <view class="fin-actions">
-      <view class="btn-ask" bindtap="onAskAi" hover-class="press-light" hover-stay-time="100">{{askText}}</view>
+      <view wx:if="{{fAi}}" class="btn-ask" bindtap="onAskAi" hover-class="press-light" hover-stay-time="100">{{askText}}</view>
       <view class="btn-primary btn-home" bindtap="onHome" hover-class="press" hover-stay-time="100">回到今天</view>
     </view>
   </block>

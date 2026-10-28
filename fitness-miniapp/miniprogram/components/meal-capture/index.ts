@@ -2,7 +2,7 @@
 import { addMeal } from '../../store/actions';
 import { aiName, aiReady, askAi, parseJson } from '../../services/ai';
 import { C } from '../../utils/colors';
-import { persistImage } from '../../utils/device';
+import { persistImage, pickImages } from '../../utils/device';
 import { MEAL_ITEMS_ASK } from '../../utils/prompts';
 
 type Item = [string, string, number, number];
@@ -12,7 +12,7 @@ Component({
   options: { styleIsolation: 'apply-shared' },
   properties: {
     /** 记到哪一餐 */
-    slot: { type: String, value: '晚餐' }
+    mealSlot: { type: String, value: '晚餐' }
   },
   data: {
     show: false, stage: '' as '' | 'upload' | 'think' | 'result', img: '', up: 0, kb: 0, step: 0,
@@ -23,11 +23,7 @@ Component({
     /** 打开相机 / 相册（页面调用） */
     open() {
       this.stop();
-      wx.chooseMedia({
-        count: 1, mediaType: ['image'], sourceType: ['camera', 'album'], sizeType: ['compressed'], camera: 'back',
-        success: r => this.upload(persistImage(r.tempFiles[0].tempFilePath)),
-        fail: e => { if (!/cancel/.test((e && e.errMsg) || '')) this.triggerEvent('error', { t: '打不开相机', l: '请在设置里允许使用相机' }); }
-      });
+      pickImages(1).then(([p]) => this.upload(persistImage(p))).catch(() => { /* 取消或已提示原因 */ });
     },
     stop() {
       const self = this as any;
@@ -69,7 +65,7 @@ Component({
       if (this.data.stage === 'think') { this.setData({ stage: 'result', step: 3, items, by }); this.render(); }
     },
     render() {
-      const { stage, step, items, slot, up, kb } = this.data, st = stage === 'upload' ? -1 : step;
+      const { stage, step, items, mealSlot: slot, up, kb } = this.data, st = stage === 'upload' ? -1 : step;
       const P = items.reduce((a, x) => a + x[2], 0), K = items.reduce((a, x) => a + x[3], 0);
       this.setData({
         v: {
@@ -90,7 +86,7 @@ Component({
       this.render();
     },
     onSave() {
-      const { items, by, slot } = this.data;
+      const { items, by, mealSlot: slot } = this.data;
       if (!items.length) return;
       const { P, K } = this.data.v;
       this.close();

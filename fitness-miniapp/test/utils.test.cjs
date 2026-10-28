@@ -75,3 +75,25 @@ test('折线图：坐标在画布内，选中点出提示框', () => {
   assert.match(c.tip.t2, /较上次 \+2\.5 kg/);
   assert.equal(buildChart(rows.slice(0, 1), 'all', null, String).pts, '', '不够 2 个点不出曲线');
 });
+
+test('器械与加重档位：只建议真实存在的重量', () => {
+  const q = load('utils/equipment.js');
+  assert.equal(q.guessEquip('上斜卧推'), 'dumbbell');
+  assert.equal(q.guessEquip('哑铃卧推'), 'dumbbell');
+  assert.equal(q.guessEquip('平板卧推'), 'barbell');
+  assert.equal(q.guessEquip('史密斯深蹲'), 'smith');
+  assert.equal(q.guessEquip('腿举'), 'machine');
+  assert.equal(q.guessEquip('三头下压'), 'cable');
+  assert.equal(q.guessEquip('引体向上'), 'body');
+  const db = { name: '上斜卧推' }, bb = { name: '深蹲' }, mc = { name: '器械推胸' };
+  assert.equal(q.nextWeight(db, 20), 22.5, '20 kg 哑铃下一档 22.5，不是 21');
+  assert.equal(q.nextWeight(db, 8), 9, '10 kg 以下哑铃 1 kg 一档');
+  assert.equal(q.nextWeight(db, 9), 10);
+  assert.equal(q.prevWeight(db, 10), 9);
+  assert.equal(q.snapWeight(db, 21), 20);
+  assert.equal(q.nextWeight(bb, 60), 62.5);
+  assert.equal(q.nextWeight(mc, 40), 45);
+  assert.equal(q.nextWeight({ name: '上斜卧推', equip: 'barbell' }, 20), 22.5, '手动指定器械优先');
+  assert.equal(q.bigJump(db, 20), true);
+  assert.equal(q.bigJump(bb, 60), false);
+});

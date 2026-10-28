@@ -6,7 +6,9 @@ import { applyStatusOption, statusRows } from '../../store/status';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
 import { shareCard } from '../../services/boot';
-import { BODY_FIELDS, DEFAULT_FEATURES, RING_COLORS, RING_TRACKS, WD } from '../../utils/constants';
+import { BODY_FIELDS, DEFAULT_FEATURES, isSimple, RING_COLORS, RING_TRACKS, WD } from '../../utils/constants';
+import { checkinNow } from '../../store/checkin';
+import { syncSteps } from '../../services/werun';
 import { C } from '../../utils/colors';
 import { checkinsThisWeek } from '../../utils/checkin';
 import { homeDate, todayWeekday } from '../../utils/date';
@@ -29,11 +31,12 @@ function buildView(s: AppState, ui: HomeUi) {
   const done = s.wSets.reduce((a, x) => a + x.length, 0), all = d.ex.reduce((a, e) => a + e.n, 0), totals = mealTotals(s), steps = s.body.steps || 0;
   const ck = s.ck || { done: false }, g = { ...s.game, ...normalize(s.game) }, home = s.privacy && s.onboarded;
 
-  // 三环：训练组数、蛋白质、步数
+  // 三环：训练组数、蛋白质（饮食记录开着时）、步数（快速记录开着时）
+  const simple = isSimple(F);
   const ringData: [string, number, string, string][] = [
     ['训练', s.wFin ? 1 : done / all, `${done}/${all}`, '组'],
-    ['蛋白质', totals.p / T.p, `${totals.p}/${T.p}`, 'g'],
-    ['步数', steps / 8000, `${thousands(steps)}/8k`, '']
+    ...(F.diet ? [['蛋白质', totals.p / T.p, `${totals.p}/${T.p}`, 'g'] as [string, number, string, string]] : []),
+    ...(F.quick ? [['步数', steps / 8000, steps ? `${thousands(steps)}/8k` : '点我同步', ''] as [string, number, string, string]] : [])
   ];
   const rings = ringData.map(([l, p, v, u], i) => {
     const r = 54 - i * 13, c = 2 * Math.PI * r;
@@ -67,8 +70,11 @@ function buildView(s: AppState, ui: HomeUi) {
   return {
     date: homeDate(),
     ckCard: home && !ck.done,
-    ckTitle: info.rest ? '休息日 · 记一下状态也算打卡' : '今天怎么样？',
-    ckSub: `本周已打卡 ${checkinsThisWeek(s.ckDays)} 天 · 记一下状态，或练完自动打卡`,
+    ckTitle: simple ? '今天打卡' : info.rest ? '休息日 · 记一下状态也算打卡' : '今天怎么样？',
+    ckSub: simple ? `本周已打卡 ${checkinsThisWeek(s.ckDays)} 天 · 点一下就打卡，练完也会自动打卡` : `本周已打卡 ${checkinsThisWeek(s.ckDays)} 天 · 记一下状态，或练完自动打卡`,
+    ckBtn: simple ? '打卡' : '去打卡',
+    ckEdit: !simple,
+    simple,
     ckDone: home && !!ck.done,
     ckDoneText: `今天已打卡 · 本周 ${checkinsThisWeek(s.ckDays)} 天`,
     banner,
@@ -87,7 +93,7 @@ function buildView(s: AppState, ui: HomeUi) {
     statusBtn: ui.statusOpen ? '收起' : '记录 ›',
     statusOpen: ui.statusOpen,
     rows,
-    weeklyOn: missing.length > 0,
+    weeklyOn: !simple && missing.length > 0,
     weeklySub: '还差：' + missing.map(k => BODY_FIELDS[k][0]).join('、'),
     weekly: WEEKLY_KEYS.map(k => { const [l, u] = BODY_FIELDS[k], v = (s.body as any)[k]; return { k, l, u: v == null ? '' : u, v: v == null ? '记录' : f1(v), fg: v == null ? C.n500 : C.text }; }),
     photo: (s.supp.photo ? '本周已拍' : '本周还没拍') + ` · 共 ${photos} 张`,
@@ -116,6 +122,15 @@ Page({
     const bar = (this as any).getTabBar && (this as any).getTabBar();
     if (bar) bar.select('/pages/home/index');
     setVisible(this as any, true);
+    syncSteps(false).catch(e => console.warn('步数同步失败', e));
+  },
+  /** 点三环里的「步数」：同步微信运动（首次会弹微信授权） */
+  onRing(e: WechatMiniprogram.TouchEvent) {
+    if (e.currentTarget.dataset.l !== '步数') return;
+    wx.showLoading({ title: '同步微信步数' });
+    syncSteps(true)
+      .then(n => { wx.hideLoading(); note('已同步微信运动', `今天 ${thousands(n || 0)} 步`); })
+      .catch(err => { wx.hideLoading(); note('没同步上', (err as Error).message || '稍后再试'); });
   },
   onHide() { setVisible(this as any, false); },
   onUnload() { disconnect(this as any); },
@@ -126,7 +141,11 @@ Page({
   },
 
   // ── 打卡
-  onCheckinOpen() { setSheet(this, { checkin: true }, SHEETS); },
+  onCheckinOpen() {
+    // 精简模式：不用记睡眠和状态，点一下就打卡
+    if (isSimple({ ...DEFAULT_FEATURES, ...(getState().feat || {}) })) { checkinNow('精简模式 · 坚持练就好'); return; }
+    setSheet(this, { checkin: true }, SHEETS);
+  },
   onCheckinClose() { setSheet(this, { checkin: false }, SHEETS); },
   onBanner(e: WechatMiniprogram.TouchEvent) {
     if (e.currentTarget.dataset.k === 'restore') setGame({ adj: 1, adjWhy: '' });

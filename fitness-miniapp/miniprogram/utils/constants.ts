@@ -1,6 +1,9 @@
 // 业务常量：训练计划模板、动作库、文案、规则表。只放数据，不放逻辑。
 
-/** 计划里的一个动作。last = [上次最大重量 kg, 上次那几组的次数]；req = 必练（不填时大动作默认必练） */
+/**
+ * 计划里的一个动作。last = [上次最大重量 kg, 上次那几组的次数]；req = 必练（不填时大动作默认必练）；
+ * equip = 器械（不填按名字识别；加重档位按器械算，见 utils/equipment.ts）；step = 旧版字段，已不使用
+ */
 export interface PlanExercise {
   name: string;
   lo: number;
@@ -8,6 +11,7 @@ export interface PlanExercise {
   n: number;
   big?: boolean;
   req?: boolean;
+  equip?: 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'smith' | 'body';
   step?: number;
   last: [number, number[]];
 }
@@ -24,20 +28,20 @@ export const PLAN: PlanDay[] = [
     { name: '上斜卧推', lo: 4, hi: 6, n: 3, big: true, last: [30, [6, 6, 6]] },
     { name: '平板卧推', lo: 4, hi: 6, n: 3, big: true, last: [40, [6, 5, 5]] },
     { name: '杠铃肩推', lo: 4, hi: 6, n: 3, big: true, last: [25, [5, 5, 4]] },
-    { name: '侧平举飞鸟', lo: 8, hi: 12, n: 3, step: 1, last: [6, [12, 12, 11]] },
+    { name: '侧平举飞鸟', lo: 8, hi: 12, n: 3, last: [6, [12, 12, 11]] },
     { name: '三头下压', lo: 8, hi: 12, n: 3, last: [20, [12, 12, 12]] }] },
   { day: '拉', sub: '背 / 二头', ex: [
     { name: '硬拉', lo: 4, hi: 6, n: 3, big: true, last: [60, [6, 6, 6]] },
     { name: '引体向上', lo: 4, hi: 6, n: 3, big: true, last: [0, [6, 5, 5]] },
     { name: '杠铃划船', lo: 4, hi: 6, n: 3, big: true, last: [40, [6, 6, 5]] },
-    { name: '后束飞鸟', lo: 8, hi: 12, n: 3, step: 1, last: [5, [12, 12, 10]] },
+    { name: '后束飞鸟', lo: 8, hi: 12, n: 3, last: [5, [12, 12, 10]] },
     { name: '面拉', lo: 8, hi: 12, n: 3, last: [15, [12, 12, 12]] },
-    { name: '二头弯举', lo: 8, hi: 12, n: 3, step: 1, last: [10, [10, 10, 9]] }] },
+    { name: '二头弯举', lo: 8, hi: 12, n: 3, last: [10, [10, 10, 9]] }] },
   { day: '腿', sub: '腿 / 肩 / 外形补强', ex: [
     { name: '深蹲', lo: 4, hi: 6, n: 3, big: true, last: [50, [6, 6, 5]] },
     { name: '杠铃肩推', lo: 4, hi: 6, n: 3, big: true, last: [25, [5, 5, 5]] },
     { name: '面拉', lo: 8, hi: 12, n: 3, last: [15, [12, 12, 11]] },
-    { name: '侧平举飞鸟', lo: 8, hi: 12, n: 3, step: 1, last: [6, [12, 11, 11]] },
+    { name: '侧平举飞鸟', lo: 8, hi: 12, n: 3, last: [6, [12, 11, 11]] },
     { name: '卷腹', lo: 8, hi: 12, n: 3, last: [0, [12, 12, 10]] },
     { name: '臀桥', lo: 8, hi: 12, n: 3, last: [40, [12, 12, 12]] }] }
 ];
@@ -124,8 +128,11 @@ export const PROFILE_FIELDS: Record<string, [string, string, number]> = { height
 export const FEATS: [string, string, string][] = [
   ['diet', '饮食记录', '蛋白质和热量。关掉后隐藏「饮食」标签和首页饮食卡片'], ['quick', '快速记录', '首页的体重、睡眠、步数、补剂小格子'],
   ['photo', '身体变化', '围度对比，照片对比可选'], ['pr', '个人纪录', '每个动作的最好成绩和里程碑'], ['game', '积分与连续周', '火焰、等级、积分规则和保护卡'],
-  ['cycle', '周期总结', '每 4 周一次的阶段回顾'], ['report', 'AI 分析报告', '进步页里的「AI 分析」'], ['chat', 'AI 对话', '首页的「问 AI 教练」入口']
+  ['cycle', '周期总结', '每 4 周一次的阶段回顾'], ['report', 'AI 分析报告', '进步页里的「AI 分析」'], ['chat', 'AI 对话', '首页的「问 AI 教练」入口'],
+  ['ai', 'AI 建议', '训练页的 AI 点评和加重判断、饮食页的 AI 推荐。关掉后按本地规则给建议']
 ];
+/** 精简模式：可选功能全关，只留训练记录、打卡（一键完成，不用记睡眠和状态）和进步曲线 */
+export const isSimple = (f: Record<string, boolean>): boolean => FEATS.every(([k]) => f[k] === false);
 export const DEFAULT_FEATURES: Record<string, boolean> = Object.fromEntries(FEATS.map(([k]) => [k, true]));
 
 /** 不舒服的部位 → 这个部位会暂停的动作 */
@@ -161,7 +168,7 @@ export const SHARE = { title: '薄肌日记 · 记训练、算饮食、看进步
 export const PRIVACY_ITEMS: [string, string][] = [
   ['登录信息', '同意后通过微信登录获取你的微信身份标识（OpenID），用来识别账号、同步记录。不获取手机号。'],
   ['头像和昵称', '只在你主动选择头像、填写昵称时收集，用于「我的」页展示；昵称会经过微信内容安全检测。可以不填。'],
-  ['健身记录', '你记录的训练（动作、重量、次数）、饮食（餐次、食物、热量、蛋白质）、身体数据（体重、体脂、围度、睡眠、步数、不适部位）和身体资料（性别、身高、年龄、目标）。保存在手机，并加密传输到我们的服务器，用于生成计划、曲线和分析，换手机也能找回。'],
+  ['健身记录', '你记录的训练（动作、重量、次数）、饮食（餐次、食物、热量、蛋白质）、身体数据（体重、体脂、围度、睡眠、步数（经你授权后从微信运动同步）、不适部位）和身体资料（性别、身高、年龄、目标）。保存在手机，并加密传输到我们的服务器，用于生成计划、曲线和分析，换手机也能找回。'],
   ['照片和文件', '饮食照片：你拍照或从相册选择后上传，用于 AI 识别热量。体检报告：上传前再单独征得同意，识别完成后服务器立即删除原图，读出的指标只存在手机里。身体照片：只存在手机里，不上传。备份文件：只在你恢复数据时读取。'],
   ['AI 服务', 'AI 功能由深度求索（DeepSeek）提供。使用时，你的提问、选中的照片和你本人的训练、饮食、身体记录摘要会发给 DeepSeek 生成建议。不发送 OpenID、头像和昵称；AI 只会读取你本人的数据，不会读取其他用户的数据。AI 对话记录只存在手机里。'],
   ['安全与保存', '全程 HTTPS 加密传输，接口请求需要签名校验，你的数据只有你本人登录后可以访问。数据保存到你注销账号为止；服务器日志保存 30 天。'],

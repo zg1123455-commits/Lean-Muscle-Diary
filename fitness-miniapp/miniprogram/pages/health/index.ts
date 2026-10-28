@@ -9,6 +9,7 @@ import { agreePrivacy } from '../../services/auth';
 import { C } from '../../utils/colors';
 import { HEALTH_ADJ, HEALTH_ITEMS } from '../../utils/constants';
 import { monthDay, today } from '../../utils/date';
+import { pickImages } from '../../utils/device';
 
 const CONSENT_KEY = 'fit-health-consent';
 type Health = NonNullable<AppState['health']>;
@@ -62,10 +63,7 @@ Page({
   async onUpload() {
     if (!aiReady()) { note('AI 暂时不能用', isBuiltin() ? '今天的免费次数用完了' : '先在「AI 服务」里配置'); return; }
     if (!(await askConsent())) return;
-    wx.chooseMedia({
-      count: 3, mediaType: ['image'], sourceType: ['camera', 'album'], sizeType: ['compressed'],
-      success: res => this.read(res.tempFiles.map(f => f.tempFilePath))
-    });
+    pickImages(3).then(paths => this.read(paths)).catch(() => { /* 取消或已提示原因 */ });
   },
   async read(paths: string[]) {
     this.ui.busy = true;

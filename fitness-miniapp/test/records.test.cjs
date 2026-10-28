@@ -76,3 +76,17 @@ test('体检摘要只带异常指标和已采纳的调整', () => {
   assert.equal(healthNote(s), '；体检：尿酸偏高；按体检要求：多喝水');
   assert.equal(healthNote({ ...s, health: null }), '');
 });
+
+test('下次目标：20 kg 哑铃上斜卧推 3×6 → 先加次数，不出现 21 kg', () => {
+  const t = load('utils/training.js');
+  const e = { name: '上斜卧推', lo: 4, hi: 6, n: 3, big: true, last: [20, [6, 6, 6]] };
+  const sets = [{ w: 20, r: 6, f: '刚好' }, { w: 20, r: 6, f: '刚好' }, { w: 20, r: 6, f: '刚好' }];
+  const txt = t.nextTarget(e, sets);
+  assert.match(txt, /20 kg 每组冲 7 下/);
+  assert.match(txt, /22\.5 kg/);
+  assert.doesNotMatch(txt, /21 kg/);
+  const done8 = sets.map(x => ({ ...x, r: 8 }));
+  assert.match(t.nextTarget(e, done8), /22\.5 kg × 4/, '做到上限 +2 后换下一对');
+  const bar = { name: '深蹲', lo: 4, hi: 6, n: 3, big: true, last: [60, [6, 6, 6]] };
+  assert.match(t.nextTarget(bar, sets.map(x => ({ ...x, w: 60 }))), /62\.5 kg × 4/);
+});

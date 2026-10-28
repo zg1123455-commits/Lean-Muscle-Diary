@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * 微信服务端接口（api.weixin.qq.com）：
- * - code2Session：小程序 wx.login 的 code 换 openid
+ * - code2Session：小程序 wx.login 的 code 换 openid（和 session_key，只在解密微信运动步数时临时用，不保存）
  * - textSafe：文本内容安全检测（msgSecCheck v2）
  * access_token 用 stable_token 接口获取，缓存在 Redis，多实例共用。
  * 注意：jscode2session 返回 JSON 但 Content-Type 是 text/plain，所以统一按字符串读再自己解析。
@@ -35,7 +35,7 @@ public class WeChatClient {
     private final KvStore kv;
     private final RestClient http;
 
-    public record Session(String openid, String unionid) {}
+    public record Session(String openid, String unionid, String sessionKey) {}
 
     public WeChatClient(WeChatProperties props, KvStore kv) {
         this.props = props;
@@ -48,7 +48,7 @@ public class WeChatClient {
 
     public Session code2Session(String code) {
         if (code == null || !code.matches("[A-Za-z0-9_-]{6,128}")) throw BizException.of(ErrorCode.WX_LOGIN);
-        if (props.mock()) return new Session(MOCK_OPENID, null);
+        if (props.mock()) return new Session(MOCK_OPENID, null, null);
         JsonNode j;
         try {
             j = parse(http.get().uri(u -> u.path("/sns/jscode2session").queryParam("appid", props.appid()).queryParam("secret", props.secret())
@@ -61,7 +61,16 @@ public class WeChatClient {
             log.warn("code2session 失败 errcode={}", j == null ? null : j.path("errcode").asInt());
             throw BizException.of(ErrorCode.WX_LOGIN);
         }
-        return new Session(j.get("openid").asText(), j.hasNonNull("unionid") ? j.get("unionid").asText() : null);
+        return new Session(j.get("openid").asText(), j.hasNonNull("unionid") ? j.get("unionid").asText() : null, j.path("session_key").asText(null));
+    }
+
+    /** 本小程序的 AppID（校验解密数据里的水印） */
+    public String appid() {
+        return props.appid();
+    }
+
+    public boolean mock() {
+        return props.mock();
     }
 
     /** 文本是否安全。scene：1 资料 2 评论 3 论坛 4 社交日志。接口故障时放行（AI 输出另有过滤兜底） */

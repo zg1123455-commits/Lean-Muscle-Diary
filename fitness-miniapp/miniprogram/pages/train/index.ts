@@ -7,14 +7,15 @@ import { records } from '../../store/records';
 import { swapExercise } from '../../store/plan';
 import type { AppState, WorkSet } from '../../store/state';
 import { aiName, aiReady, askAi, parseJson } from '../../services/ai';
-import { FEELS, TIPS, TIPS_DEF } from '../../utils/constants';
+import { DEFAULT_FEATURES, FEELS, TIPS, TIPS_DEF } from '../../utils/constants';
 import { C, accentA, textA } from '../../utils/colors';
 import { thisMonday } from '../../utils/date';
 import { cheer } from '../../utils/device';
 import { f1, thousands, weightText } from '../../utils/format';
 import { PROG_SYS, SWAP_SYS, SYS } from '../../utils/prompts';
 import { setSheet } from '../../utils/tab-bar';
-import { currentInput, currentPlan, e1rm, healthNote, isRequired, kcalOf, nextTarget, painOf, restSec, setsOf, stepOf, swapAlternatives, warmupSets } from '../../utils/training';
+import { currentInput, currentPlan, e1rm, healthNote, isRequired, kcalOf, nextTarget, painOf, restSec, setsOf, swapAlternatives, warmupSets } from '../../utils/training';
+import { equipNote, nextWeight, prevWeight, snapWeight } from '../../utils/equipment';
 
 const SHEETS = ['exSheet.show', 'swap', 'glossary', 'pad.show'];
 
@@ -148,6 +149,7 @@ function buildView(s: AppState, ui: TrainUi) {
     // 练完
     sum: `${cnt} 组 · 容量 ${thousands(Math.round(vol))} kg`, kcal: String(K.kcal), finKcal: ui.finKcal, finKcalText: ui.finKcal ? '收起' : '怎么算 ›',
     kcalHow: `力量训练按 MET 5 估算：5 × 体重 ${f1(K.bw)} kg × 约 ${K.min} 分钟（${K.n} 组 + 组间休息 + 热身）。误差约 ±20%，戴手环更准。`,
+    fAi: ({ ...DEFAULT_FEATURES, ...s.feat, ...s.remoteFeat } as Record<string, boolean>).ai !== false,
     next, ai: s.wAI, askText: ui.aiBusy ? 'AI 分析中…' : s.wAI ? '重新点评' : 'AI 点评这次训练',
     iconText: C.text, iconMuted: C.n200, iconAccent: C.accent, iconAccent200: C.accent200
   };
@@ -231,7 +233,7 @@ Page({
   // ── 重量、次数
   onAdjust(e: WechatMiniprogram.TouchEvent) {
     const { f, d } = e.currentTarget.dataset, c = currentInput(getState(), this.ui.wW, this.ui.wR, aiName());
-    if (f === 'w') this.setUi({ wW: Math.max(0, Math.round((c.w + Number(d) * stepOf(c.e)) * 10) / 10) });
+    if (f === 'w') this.setUi({ wW: Number(d) > 0 ? nextWeight(c.e, c.w) : prevWeight(c.e, c.w) });
     else this.setUi({ wR: Math.max(1, c.r + Number(d)) });
   },
   onPadWeight() {
@@ -275,7 +277,7 @@ Page({
       const t = await askAi({
         scene: 'progression', system: PROG_SYS, messages: [{
           role: 'user',
-          content: `动作：${e.name}（${e.big ? '大动作' : '小动作'}，${e.lo}–${e.hi} 下 × ${e.n} 组）\n上次：${w ? w + ' kg' : '自重'} × ${r.join('/')}\n${hh ? '近几次最大重量：' + hh.map(x => `${x[0]} ${x[1]}kg×${x[2]}`).join('，') + '\n' : ''}昨晚睡眠：${B.sleep ?? '未记录'} 小时；今天精神：${['很累', '一般', '好'][q.energy as number] || '未记录'}；不适：${s.game.pain.join('、') || '无'}${healthNote(s)}\n可选项：\n${P.opts.map(o => `${o.k}: ${o.l}`).join('\n')}`
+          content: `动作：${e.name}（${e.big ? '大动作' : '小动作'}，${e.lo}–${e.hi} 下 × ${e.n} 组；器械：${equipNote(e, w)}）\n上次：${w ? w + ' kg' : '自重'} × ${r.join('/')}\n${hh ? '近几次最大重量：' + hh.map(x => `${x[0]} ${x[1]}kg×${x[2]}`).join('，') + '\n' : ''}昨晚睡眠：${B.sleep ?? '未记录'} 小时；今天精神：${['很累', '一般', '好'][q.energy as number] || '未记录'}；不适：${s.game.pain.join('、') || '无'}${healthNote(s)}\n可选项：\n${P.opts.map(o => `${o.k}: ${o.l}`).join('\n')}`
         }]
       });
       const j = parseJson<{ rec: string; why: string }>(t);
@@ -375,11 +377,11 @@ Page({
   async onAskAi() {
     if (this.ui.aiBusy) return;
     const s = getState(), ex = currentPlan(s).ex;
-    const sum = ex.map((e, i) => `${e.name}：${(s.wSets[i] || []).map(x => `${x.w || '自重'}kg×${x.r}`).join('，') || '未做'}（上次 ${e.last[0]}kg×${e.last[1].join('/')}，目标 ${e.lo}–${e.hi} 下）`).join('\n');
+    const sum = ex.map((e, i) => { const sets = s.wSets[i] || [], w = sets.length ? Math.max(...sets.map(x => x.w)) : e.last[0]; return `${e.name}：${sets.map(x => `${x.w || '自重'}kg×${x.r}`).join('，') || '未做'}（上次 ${e.last[0]}kg×${e.last[1].join('/')}，目标 ${e.lo}–${e.hi} 下；${equipNote(e, w)}；本地规则建议：${nextTarget(e, sets)}）`; }).join('\n');
     this.setUi({ aiBusy: true });
     setState({ wAI: '' });
     try {
-      const t = await askAi({ scene: 'workout_review', system: SYS, messages: [{ role: 'user', content: `今天${currentPlan(s).day}日训练：\n${sum}\n估算消耗约 ${kcalOf(s).kcal} kcal。请逐个动作告诉我下次怎么进步（每组留 1–2 下余力、不做到力竭；加重优先 1 kg 或 3 磅，也可以加次数或偶尔加一组），最后一句说明练后该补多少蛋白质和碳水。不超过 150 字。` }] });
+      const t = await askAi({ scene: 'workout_review', system: SYS, messages: [{ role: 'user', content: `今天${currentPlan(s).day}日训练：\n${sum}\n估算消耗约 ${kcalOf(s).kcal} kcal。请逐个动作告诉我下次怎么进步（每组留 1–2 下余力、不做到力竭）。加重只能按括号里该器械的最小一档加（比如 20 kg 哑铃下一档是 22.5 kg，没有 21 kg），不能编出不存在的重量；一档跳得大时先同重量加次数，做到上限再换。可以参考本地规则建议。最后一句说明练后该补多少蛋白质和碳水。不超过 150 字。` }] });
       setState({ wAI: t });
     } catch (e: any) {
       setState({ wAI: e.message + '。上面的「下次目标」是本地按渐进超负荷规则算的，不依赖 AI。' });
@@ -405,7 +407,7 @@ Page({
       const others = currentPlan(s).ex.map(x => x.name).filter(n => n !== e.name).join('、');
       const t = await askAi({ scene: 'swap', system: SWAP_SYS, messages: [{ role: 'user', content: `当前动作：${e.name}（${e.big ? '大动作' : '小动作'}，计划 ${e.lo}–${e.hi} 下 × ${e.n} 组）\n上次：${w ? w + ' kg' : '自重'} × ${r.length ? r.join('、') : '没有记录'}\n体重：${bw} kg\n今天计划里的其他动作：${others}` }] });
       const j = parseJson<any[]>(t, 'array');
-      const list = j.filter(x => x && x.name).slice(0, 4).map(x => ({ n: String(x.name), w: Math.max(0, Number(x.kg) || 0), r: Math.max(1, Math.round(Number(x.reps) || e.lo)), nt: x.note && x.note !== '空' ? String(x.note) : '', why: String(x.why || '') }));
+      const list = j.filter(x => x && x.name).slice(0, 4).map(x => ({ n: String(x.name), w: snapWeight({ name: String(x.name) }, Math.max(0, Number(x.kg) || 0)), r: Math.max(1, Math.round(Number(x.reps) || e.lo)), nt: x.note && x.note !== '空' ? String(x.note) : '', why: String(x.why || '') }));
       if (!list.length) throw new Error('没有结果');
       this.ui.swapAi = { for: e.name, list };
     } catch (err) {

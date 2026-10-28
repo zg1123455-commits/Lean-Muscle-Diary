@@ -1,4 +1,4 @@
-// 手机能力：振动、音效、图片保存到本机、导出文件
+// 手机能力：振动、音效、拍照 / 选图、图片保存到本机、导出文件
 const prefs = { vibrate: true, sound: true };
 
 /** 振动：数组是「振动, 停, 振动…」毫秒，≥120ms 用长振动 */
@@ -27,6 +27,33 @@ export function cheer(): void {
     audio.stop();
     audio.play();
   } catch (e) { /* 没有声音不影响使用 */ }
+}
+
+/**
+ * 拍照或从相册选图，返回临时路径。用户取消时 reject('cancel')（调用方忽略即可）；
+ * 其他失败当场说明原因：没给相机 / 相册权限 → 引导去设置打开；没同意隐私保护指引 → 提示先同意；其他 → 显示微信给的原因
+ */
+export function pickImages(count = 1): Promise<string[]> {
+  return new Promise((resolve, reject) => wx.chooseMedia({
+    count, mediaType: ['image'], sourceType: ['camera', 'album'], sizeType: ['compressed'], camera: 'back',
+    success: r => resolve(r.tempFiles.map(f => f.tempFilePath)),
+    fail: e => {
+      const m = (e && e.errMsg) || '';
+      if (/cancel/i.test(m)) { reject(new Error('cancel')); return; }
+      console.warn('chooseMedia 失败', m);
+      if (/auth|deny|permission|authorize/i.test(m) && !/privacy/i.test(m)) {
+        wx.showModal({
+          title: '需要相机和相册权限', content: '拍饭菜、体检报告和身体照片要用到相机和相册。去设置里打开后再试。', confirmText: '去设置',
+          success: x => { if (x.confirm) wx.openSetting({}); }
+        });
+      } else if (/privacy|scope is not declared/i.test(m)) {
+        wx.showModal({ title: '还没同意隐私保护指引', content: '同意《小程序隐私保护指引》后才能拍照和选图。可以在「我的 → 数据与账号」重新同意。', showCancel: false });
+      } else {
+        wx.showModal({ title: '打不开相机', content: m.replace(/^chooseMedia:fail\s*/, '') || '请稍后再试', showCancel: false });
+      }
+      reject(new Error(m));
+    }
+  }));
 }
 
 /** 选择的图片是临时路径，会被系统清理；拷到用户目录长期保存 */

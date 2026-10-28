@@ -60,6 +60,9 @@ export async function logout() { try { await api('POST', '/api/auth/logout'); } 
 export interface Notice { id: string; title: string; content: string; pinned: boolean; startAt: string }
 export const listNotices = () => publicApi<Notice[]>('GET', '/api/notices');
 
+/** 微信运动：新 code + 加密的步数数据，后端解密后返回今天和最近 30 天的步数 */
+export const syncWeRun = (code: string, encryptedData: string, iv: string) => api<{ today: number; days: { date: string; step: number }[] }>('POST', '/api/werun', { code, encryptedData, iv });
+
 export const getProfile = () => api<{ nickname: string | null; avatarUrl: string | null }>('GET', '/api/user/profile');
 
 export async function saveProfile(p: { nickname?: string; avatarPath?: string }) {
