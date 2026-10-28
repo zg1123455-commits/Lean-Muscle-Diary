@@ -1,5 +1,5 @@
 .hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); padding: 0 var(--space-8); animation: dcRise .4s both; }
-.logo { width: 72px; height: 72px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: var(--color-accent); color: var(--color-on-accent); font-size: 34px; font-weight: 700; box-shadow: 0 10px 30px rgba(174,245,18,0.25); }
+.logo { width: 88px; height: 88px; border-radius: 22px; display: block; box-shadow: 0 0 0 1px rgba(174,245,18,0.18), 0 10px 32px rgba(174,245,18,0.18); }
 .brand { margin-top: var(--space-2); font-size: 28px; font-weight: 600; letter-spacing: 0.02em; }
 .slogan { font-size: 14px; line-height: 1.6; color: var(--color-neutral-400); text-align: center; }
 

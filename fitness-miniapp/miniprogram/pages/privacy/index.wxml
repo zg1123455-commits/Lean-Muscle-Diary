@@ -1,7 +1,7 @@
 <view class="page">
   <nav-bar/>
   <view class="hero">
-    <view class="logo">薄</view>
+    <image class="logo" src="/assets/logo.png" mode="aspectFill"/>
     <text class="brand">薄肌日记</text>
     <text class="slogan">记训练、算饮食、看进步，AI 按你的记录给建议</text>
   </view>
