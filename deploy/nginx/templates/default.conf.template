@@ -51,6 +51,8 @@ server {
   }
   # 日志查看（Dozzle，需账号密码登录）：日志用 SSE 实时推送，关闭缓冲、拉长超时；登录接口限流防爆破
   location = /logs/api/token { limit_req zone=login burst=5 nodelay; proxy_pass http://dozzle:8080; }
+  # 页面静态资源（打开时一次加载上百个 JS）：不限流，浏览器缓存 7 天
+  location /logs/assets/ { proxy_pass http://dozzle:8080; expires 7d; }
   location /logs/ {
     limit_req zone=api burst=40 nodelay;
     proxy_pass http://dozzle:8080;
