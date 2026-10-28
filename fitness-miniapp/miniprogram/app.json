@@ -54,7 +54,10 @@
     "backgroundColor": "#0d1013",
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#0d1013",
-    "navigationBarTextStyle": "white"
+    "navigationBarTextStyle": "white",
+    "backgroundColorContent": "#0d1013FF",
+    "backgroundColorTop": "#0d1013",
+    "backgroundColorBottom": "#0d1013"
   },
   "__usePrivacyCheck__": true,
   "lazyCodeLoading": "requiredComponents",

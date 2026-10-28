@@ -4,7 +4,7 @@
     <view class="head">
       <text class="kicker">用户隐私保护提示</text>
       <text class="title">使用前，请了解我们怎么处理你的信息</text>
-      <text class="intro">AI 健身助手需要联网，把记录保存到云端，换手机也不会丢。下面是会收集的信息和用途。</text>
+      <text class="intro">薄肌日记需要微信登录，把你的健身记录保存到云端，换手机也不会丢。下面是会收集的信息、用途和你的权利。</text>
     </view>
     <view class="items">
       <view wx:for="{{items}}" wx:key="t" class="item divider-fade">
@@ -14,23 +14,22 @@
     </view>
     <view class="docs">
       <text>完整内容见</text>
-      <text class="doc-link" bindtap="onTerms">《用户协议》</text>
-      <text>和</text>
+      <text class="doc-link" bindtap="onContract">《小程序隐私保护指引》</text>
       <text class="doc-link" bindtap="onPrivacy">《隐私政策》</text>
-    </view>
+      <text>和</text>
+      <text class="doc-link" bindtap="onTerms">《用户协议》</text>
+      </view>
   </view>
   <view class="foot">
-    <block wx:if="{{refused}}">
-      <text class="refused">不同意的话，无法使用记录、云端同步和 AI 功能。可以再看看，或者退出，下次打开时再选。</text>
-      <view class="btns">
-        <view class="btn-side" bindtap="onExit">退出</view>
-        <view class="btn-primary btn-main" bindtap="onBack" hover-class="press" hover-stay-time="100">再看看</view>
-      </view>
-    </block>
-    <view wx:else class="btns">
-      <view class="btn-side" bindtap="onRefuse">不同意</view>
-      <view class="btn-primary btn-main" bindtap="onAgree" hover-class="press press-scale" hover-stay-time="100">同意并继续</view>
+    <view wx:if="{{failed}}" class="failed">
+      <text>登录没成功：{{failed}}。可以重试，或先不登录进入（记录只存在手机里，之后在「我的」里登录）。</text>
+      <text class="skip" bindtap="onSkip">先不登录，直接进入 ›</text>
     </view>
+    <view class="btns">
+      <view class="btn-side" bindtap="onRefuse">不同意</view>
+      <button class="btn-primary btn-main plain-btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgree" hover-class="press" hover-stay-time="100" disabled="{{busy}}">{{busy ? '登录中…' : failed ? '重试登录' : '同意并微信登录'}}</button>
+    </view>
+    <text class="foot-note">点「不同意」会退出小程序，下次打开时可以重新选择。</text>
   </view>
   <toast/>
 </view>

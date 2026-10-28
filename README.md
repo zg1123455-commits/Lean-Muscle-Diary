@@ -47,7 +47,7 @@ deploy/local/start-server.sh                   # 后端 http://127.0.0.1:8080（
 cd fitness-admin && npm install && npm run dev # 管理后台 http://127.0.0.1:5173/admin/
 ```
 
-- **小程序**：微信开发者工具「导入项目」选 `fitness-miniapp/` 目录（AppID `wx62d08611fea002e6`）。模拟器里自动请求本机后端（`services/config.ts` 的 `LOCAL_IN_DEVTOOLS`）。
+- **小程序**：微信开发者工具「导入项目」选 `fitness-miniapp/` 目录（AppID `wx0e7326e38586ddcc`）。模拟器里自动请求本机后端（`services/config.ts` 的 `LOCAL_IN_DEVTOOLS`）。
 - 后端必须用 JDK 17 编译（Lombok 不支持更新的 JDK）：`JAVA_HOME=$(/usr/libexec/java_home -v 17) mvn package`。
 
 ### 测试

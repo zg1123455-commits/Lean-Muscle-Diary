@@ -3,7 +3,7 @@
   "miniprogramRoot": "miniprogram/",
   "srcMiniprogramRoot": "miniprogram/",
   "compileType": "miniprogram",
-  "appid": "wx62d08611fea002e6",
+  "appid": "wx0e7326e38586ddcc",
   "projectname": "Fitness",
   "setting": {
     "useCompilerPlugins": [
@@ -38,5 +38,6 @@
   "libVersion": "3.6.0",
   "editorSetting": {},
   "condition": {},
-  "simulatorPluginLibVersion": {}
+  "simulatorPluginLibVersion": {},
+  "isGameTourist": false
 }

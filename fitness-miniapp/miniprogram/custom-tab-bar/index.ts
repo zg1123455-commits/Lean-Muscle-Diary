@@ -1,5 +1,7 @@
 // 自定义底部导航（微信 tabBar.custom）：悬浮胶囊 + 毛玻璃，选中项有高亮块；可以按住左右拖动切换。
 // 关掉「饮食记录」功能时隐藏饮食标签。各标签页在 onShow 里调用 getTabBar().select(路径)。
+// 每个标签页有自己的一份导航实例：创建时直接停在当前页（不从第一个滑过来）；点击时先在当前实例里把高亮块滑到目标，
+// 滑到位再 switchTab，新页面的实例已经停在同一位置，看起来是一次连续的过渡。
 import { getState, subscribe } from '../store/index';
 import { ICONS, iconUri } from '../utils/icons';
 import { C } from '../utils/colors';
@@ -28,6 +30,10 @@ Component({
   lifetimes: {
     attached() {
       this.build();
+      // 当前页对应的标签：直接定位，不要过渡动画
+      const pages = getCurrentPages(), route = pages.length ? '/' + pages[pages.length - 1].route : '';
+      const i = this.data.tabs.findIndex(t => t.url === route);
+      if (i >= 0) this.setData({ current: i, hot: i, pos: i / this.data.tabs.length, dragging: true });
       (this as any).unsub = subscribe(() => this.build());
     },
     detached() { (this as any).unsub && (this as any).unsub(); }
@@ -45,12 +51,24 @@ Component({
     /** 标签页 onShow 时调用：标出当前页 */
     select(url: string) {
       const i = Math.max(0, this.data.tabs.findIndex(t => t.url === url));
-      this.setData({ current: i, hot: i, pos: i / this.data.tabs.length, dragging: false });
+      (this as any).switching = false;
+      // 已经在这个位置（创建时定好、或切走前滑过来的）就不再动，避免高亮块闪一下
+      if (i === this.data.current && i === this.data.hot && Math.abs(this.data.pos - i / this.data.tabs.length) < 1e-6) {
+        if (this.data.dragging) setTimeout(() => this.setData({ dragging: false }), 50);
+        return;
+      }
+      // 回到之前打开过的标签页：它的高亮块还停在离开时滑去的位置，直接归位（不播动画）
+      this.setData({ current: i, hot: i, pos: i / this.data.tabs.length, dragging: true });
+      setTimeout(() => this.setData({ dragging: false }), 50);
     },
     go(i: number) {
-      const t = this.data.tabs[i];
-      if (!t || i === this.data.current) { this.setData({ pos: this.data.current / this.data.tabs.length, hot: this.data.current, dragging: false }); return; }
-      wx.switchTab({ url: t.url });
+      const t = this.data.tabs[i], n = this.data.tabs.length;
+      if (!t || i === this.data.current) { this.setData({ pos: this.data.current / n, hot: this.data.current, dragging: false }); return; }
+      if ((this as any).switching) return;
+      (this as any).switching = true;
+      // 先把高亮块滑到目标，再切页；目标页的导航实例创建时已经停在这里
+      this.setData({ pos: i / n, hot: i, dragging: false });
+      setTimeout(() => wx.switchTab({ url: t.url, complete: () => { (this as any).switching = false; } }), 170);
     },
     onTap(e: WechatMiniprogram.TouchEvent) {
       if (Date.now() - ((this as any).dragEnd || 0) < 400) return;

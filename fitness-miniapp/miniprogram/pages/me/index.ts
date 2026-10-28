@@ -4,7 +4,8 @@ import { connect, disconnect, setVisible, update } from '../../store/connect';
 import { note, setNumber } from '../../store/actions';
 import type { AppState } from '../../store/state';
 import { aiLabel, aiReady } from '../../services/ai';
-import { ensureLogin, saveProfile } from '../../services/auth';
+import { saveProfile } from '../../services/auth';
+import { signIn, signOut, loadRecords } from '../../services/boot';
 import { C, accentA } from '../../utils/colors';
 import { DEFAULT_FEATURES, FEATS, GOAL_EFFECT, GOALS, PROFILE_FIELDS, WD } from '../../utils/constants';
 import { persistImage } from '../../utils/device';
@@ -28,6 +29,7 @@ function buildView(s: AppState, busy: boolean) {
   return {
     logged: !!u.logged, nick: u.nick || '', avatar: u.avatar || '', init: (u.nick || '我').slice(0, 1),
     uSub: '已登录 · 记录已同步到云端', loginTxt: busy ? '登录中…' : '微信一键登录',
+    loginD: u.out ? '已退出登录，记录只存在这台手机里' : '登录后记录同步到云端，换手机也不丢',
     goal: T.g[1], target: `蛋白质 ${T.p} g · 热量 ${thousands(T.kcal)} kcal`,
     prof: `${p.sex} · ${f1(p.height)} cm · ${f1(p.weight)} kg · ${f1(p.age)} 岁`,
     rows: rows.map(([k, l, v, fg]) => ({ k, l, v, fg: fg || C.n500 })),
@@ -61,14 +63,23 @@ Page({
     this.ui.busy = true;
     this.render();
     try {
-      await ensureLogin();
-      setState({ user: { logged: true, nick: '', avatar: null } });
-      note('登录成功', '设置一下头像和昵称');
+      await signIn();
+      note('登录成功', getState().user.nick ? '记录正在同步' : '设置一下头像和昵称');
+      loadRecords();
     } catch (e) {
       note('登录失败', (e as Error).message || '稍后再试');
     }
     this.ui.busy = false;
     this.render();
+  },
+  onLogout() {
+    wx.showModal({
+      title: '退出登录', content: '退出后记录只保存在这台手机里，不再同步到云端；云端数据不受影响，再次登录即可恢复同步。', confirmText: '退出',
+      success: r => {
+        if (!r.confirm) return;
+        signOut().then(() => note('已退出登录', '')).catch(() => note('已退出登录', ''));
+      }
+    });
   },
   onAvatar(e: WechatMiniprogram.CustomEvent) {
     const tmp = e.detail.avatarUrl as string;

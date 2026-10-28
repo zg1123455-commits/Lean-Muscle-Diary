@@ -33,6 +33,7 @@
 .row-v { font-size: 13px; }
 .row-go { color: var(--color-neutral-500); }
 .redo { display: flex; align-items: center; min-height: 56px; color: var(--color-neutral-400); font-size: 15px; }
+.logout { display: flex; align-items: center; min-height: 56px; color: var(--color-danger, #e5484d); font-size: 15px; }
 
 .gs { max-height: 90vh; overflow-y: auto; }
 .gs-goals { display: flex; flex-direction: column; gap: var(--space-2); }

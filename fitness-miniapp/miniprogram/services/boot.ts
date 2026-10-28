@@ -10,7 +10,7 @@ import type { AppState } from '../store/state';
 import { addDays, thisMonday, todayIso } from '../utils/date';
 import { catchUp, messageOf } from '../utils/streak';
 import { dayCalc, setClientProps } from '../utils/training';
-import { vibrate } from '../utils/device';
+import { persistImage, vibrate } from '../utils/device';
 import * as auth from './auth';
 import { setDailyFree } from './ai';
 import { config } from './config';
@@ -103,7 +103,7 @@ export function start(): void {
   watchCloudSnapshot();
   setInterval(checkDay, 60000);
   flushStreakNote();
-  if (getState().privacy) afterConsent(false);
+  if (getState().privacy) afterConsent(false).catch(e => console.warn('自动登录失败，先用本机数据', e));
 }
 
 /** 跨天检查（app.onShow 和每分钟） */
@@ -129,26 +129,64 @@ function applyBoot(b: auth.Bootstrap) {
   if (b.props) setClientProps(b.props);
 }
 
+// 用户在「我的」里主动退出后，不再自动登录
+auth.setAutoLoginGuard(() => !getState().user.out);
+
+/**
+ * 登录：wx.login 拿 code → 后端换 openid、签发会话 → 标记已登录 → 同步头像昵称。
+ * 隐私页「同意」、「我的」页「微信一键登录」、已同意的老用户启动时都走这里。失败抛出原因。
+ */
+export async function signIn(): Promise<void> {
+  setState(s => ({ user: { ...s.user, out: false } }));
+  await auth.ensureLogin();
+  setState(s => ({ user: { ...s.user, logged: true, out: false } }));
+  syncProfile();
+}
+
+/** 退出登录：作废服务端会话；本机记录保留，之后不再自动登录 */
+export async function signOut(): Promise<void> {
+  await auth.logout();
+  setState({ user: { logged: false, nick: '', avatar: null, out: true } });
+}
+
+/** 本机没有头像昵称时（换手机、重装），用云端保存的 */
+async function syncProfile() {
+  try {
+    const p = await auth.getProfile(), u = getState().user;
+    if (p.nickname && !u.nick) setState(s => ({ user: { ...s.user, nick: p.nickname as string } }));
+    if (p.avatarUrl && !u.avatar) {
+      wx.downloadFile({
+        url: p.avatarUrl,
+        success: r => { if (r.statusCode === 200) setState(s => ({ user: { ...s.user, avatar: persistImage(r.tempFilePath) } })); }
+      });
+    }
+  } catch (e) {
+    console.warn('头像昵称同步失败', e);
+  }
+}
+
 /**
  * 同意隐私后（或已同意的老用户启动时）：登录 → 记录同意 → 拉启动配置 → 拉全部记录
  * @param record 是否刚刚同意（需要上报同意记录）
+ * 登录失败时抛出（隐私页据此提示）；启动配置和记录拉取失败只记日志，先用本地数据
  */
 export async function afterConsent(record: boolean): Promise<void> {
+  if (record || !getState().user.out) await signIn();
+  if (record) {
+    await auth.agreePrivacy('basic');
+    wx.setStorageSync(POLICY_KEY, config.policyVersion);
+  }
   try {
-    if (record) {
-      await auth.agreePrivacy('basic');
-      wx.setStorageSync(POLICY_KEY, config.policyVersion);
-    } else await auth.ensureLogin();
     const b = await auth.bootstrap();
     wx.setStorageSync(BOOT_KEY, b);
     applyBoot(b);
     // 后台远程关闭的功能：直接关掉，且用户不能在「功能开关」里再打开
     const off = Object.keys(b.features || {}).filter(k => b.features[k] === false);
     setState(st => ({ remoteFeat: b.features || {}, feat: { ...st.feat, ...Object.fromEntries(off.map(k => [k, false])) } }));
-    await loadRecords();
   } catch (e) {
     console.warn('启动配置获取失败，先用本地默认', e);
   }
+  if (getState().user.logged) await loadRecords();
 }
 
 /** 先把本机没发出去的发完，再以服务端记录为准刷新 */

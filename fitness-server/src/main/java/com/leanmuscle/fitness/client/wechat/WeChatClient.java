@@ -1,6 +1,8 @@
 package com.leanmuscle.fitness.client.wechat;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.leanmuscle.fitness.common.cache.KvStore;
 import com.leanmuscle.fitness.common.exception.BizException;
 import com.leanmuscle.fitness.common.exception.ErrorCode;
@@ -19,11 +21,13 @@ import java.util.Map;
  * - code2Session：小程序 wx.login 的 code 换 openid
  * - textSafe：文本内容安全检测（msgSecCheck v2）
  * access_token 用 stable_token 接口获取，缓存在 Redis，多实例共用。
+ * 注意：jscode2session 返回 JSON 但 Content-Type 是 text/plain，所以统一按字符串读再自己解析。
  */
 @Slf4j
 @Component
 public class WeChatClient {
     private static final String TOKEN_KEY = "wx:access_token";
+    private static final ObjectMapper JSON = new ObjectMapper();
     /** 本地模拟模式下固定的开发账号 openid */
     public static final String MOCK_OPENID = "mock_local_dev_user";
 
@@ -45,8 +49,14 @@ public class WeChatClient {
     public Session code2Session(String code) {
         if (code == null || !code.matches("[A-Za-z0-9_-]{6,128}")) throw BizException.of(ErrorCode.WX_LOGIN);
         if (props.mock()) return new Session(MOCK_OPENID, null);
-        JsonNode j = http.get().uri(u -> u.path("/sns/jscode2session").queryParam("appid", props.appid()).queryParam("secret", props.secret())
-                .queryParam("js_code", code).queryParam("grant_type", "authorization_code").build()).retrieve().body(JsonNode.class);
+        JsonNode j;
+        try {
+            j = parse(http.get().uri(u -> u.path("/sns/jscode2session").queryParam("appid", props.appid()).queryParam("secret", props.secret())
+                    .queryParam("js_code", code).queryParam("grant_type", "authorization_code").build()).retrieve().body(String.class));
+        } catch (RuntimeException e) {
+            log.warn("code2session 调用失败: {}", e.getClass().getSimpleName());
+            throw BizException.of(ErrorCode.WX_LOGIN);
+        }
         if (j == null || !j.hasNonNull("openid")) {
             log.warn("code2session 失败 errcode={}", j == null ? null : j.path("errcode").asInt());
             throw BizException.of(ErrorCode.WX_LOGIN);
@@ -58,10 +68,11 @@ public class WeChatClient {
     public boolean textSafe(String openid, String content, int scene) {
         if (props.mock() || content == null || content.isBlank()) return true;
         try {
-            JsonNode j = http.post().uri(u -> u.path("/wxa/msg_sec_check").queryParam("access_token", accessToken()).build())
+            String r = http.post().uri(u -> u.path("/wxa/msg_sec_check").queryParam("access_token", accessToken()).build())
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of("openid", openid, "scene", scene, "version", 2, "content", content))
-                    .retrieve().body(JsonNode.class);
+                    .retrieve().body(String.class);
+            JsonNode j = parse(r);
             if (j == null || j.path("errcode").asInt(-1) != 0) {
                 log.warn("内容安全接口异常 errcode={}", j == null ? null : j.path("errcode").asInt());
                 return true;
@@ -77,12 +88,21 @@ public class WeChatClient {
     private String accessToken() {
         String t = kv.get(TOKEN_KEY);
         if (t != null) return t;
-        JsonNode j = http.post().uri("/cgi-bin/stable_token").contentType(MediaType.APPLICATION_JSON)
+        JsonNode j = parse(http.post().uri("/cgi-bin/stable_token").contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("grant_type", "client_credential", "appid", props.appid(), "secret", props.secret()))
-                .retrieve().body(JsonNode.class);
+                .retrieve().body(String.class));
         if (j == null || !j.hasNonNull("access_token")) throw new IllegalStateException("获取 access_token 失败");
         t = j.get("access_token").asText();
         kv.set(TOKEN_KEY, t, Duration.ofSeconds(Math.max(60, j.path("expires_in").asLong(7200) - 300)));
         return t;
+    }
+
+    private static JsonNode parse(String body) {
+        if (body == null || body.isBlank()) return null;
+        try {
+            return JSON.readTree(body);
+        } catch (JsonProcessingException e) {
+            return null;
+        }
     }
 }

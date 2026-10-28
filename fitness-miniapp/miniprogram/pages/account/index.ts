@@ -2,9 +2,9 @@
 import { getState, setState } from '../../store/index';
 import { connect, disconnect, setVisible, update } from '../../store/connect';
 import { note } from '../../store/actions';
-import { logout, requestDeletion, revokePrivacy } from '../../services/auth';
+import { requestDeletion, revokePrivacy } from '../../services/auth';
 import { exportBackup, exportCsv, importBackup } from '../../services/backup';
-import { openDoc } from '../../services/boot';
+import { openDoc, signOut } from '../../services/boot';
 
 Page({
   data: { rows: [], msg: '' } as Record<string, any>,
@@ -58,7 +58,7 @@ Page({
       return;
     }
     if (k === 'logout') {
-      logout().finally(() => { setState({ user: { logged: false, nick: '', avatar: null } }); note('已退出登录', ''); });
+      signOut().finally(() => note('已退出登录', ''));
       return;
     }
     if (k === 'delete') {

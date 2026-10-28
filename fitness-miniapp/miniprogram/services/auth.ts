@@ -1,5 +1,5 @@
 // 登录、隐私授权、启动配置、个人资料、AI 调用、云端偏好快照
-import { api, publicApi, setSession, getSession, setAuthLostHandler, upload } from './request';
+import { api, ApiError, publicApi, setSession, getSession, setAuthLostHandler, upload } from './request';
 import { config } from './config';
 
 export interface Bootstrap {
@@ -31,9 +31,17 @@ export function silentLogin(): Promise<void> {
   }
   return logging;
 }
-setAuthLostHandler(silentLogin);
+// 用户主动退出后不再自动登录（由 boot.ts 根据状态设置）
+let autoLogin = () => true;
+export function setAutoLoginGuard(fn: () => boolean) { autoLogin = fn; }
+setAuthLostHandler(() => (autoLogin() ? silentLogin() : Promise.reject(new ApiError(401, '请先登录'))));
 
-export async function ensureLogin() { if (!getSession()) await silentLogin(); }
+/** 需要登录的操作前调用：没有会话时静默登录；用户主动退出过则提示先登录 */
+export async function ensureLogin() {
+  if (getSession()) return;
+  if (!autoLogin()) throw new ApiError(401, '请先在「我的」里登录');
+  await silentLogin();
+}
 
 export async function agreePrivacy(scope: 'basic' | 'health' = 'basic') {
   await ensureLogin();
@@ -45,6 +53,8 @@ export async function revokePrivacy(scope: 'basic' | 'health' = 'basic') {
 }
 export async function requestDeletion() { await ensureLogin(); return api<{ scheduledAt: string }>('POST', '/api/account/deletion'); }
 export async function logout() { try { await api('POST', '/api/auth/logout'); } catch (e) {} setSession(null); }
+
+export const getProfile = () => api<{ nickname: string | null; avatarUrl: string | null }>('GET', '/api/user/profile');
 
 export async function saveProfile(p: { nickname?: string; avatarPath?: string }) {
   await ensureLogin();

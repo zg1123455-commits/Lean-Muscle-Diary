@@ -5,7 +5,7 @@
 //   request 合法域名 = SERVER_URL，uploadFile 合法域名 = SERVER_URL，downloadFile 合法域名 = 文件域名（见 deploy/.env 的 FILES_DOMAIN）
 const SERVER_URL = 'https://api.bojiriji.cn';
 const LOCAL_URL = 'http://127.0.0.1:8080';
-/** 想在模拟器里也连服务器，把它改成 false */
+/** 模拟器连本机后端（先运行 deploy/local/start-server.sh）；想连线上服务器改成 false */
 const LOCAL_IN_DEVTOOLS = true;
 
 const envVersion = (() => {
