@@ -7,6 +7,7 @@ import { note } from '../store/actions';
 import { records } from '../store/records';
 import { emptySets, RECORD_KEYS } from '../store/state';
 import type { AppState } from '../store/state';
+import { SHARE } from '../utils/constants';
 import { addDays, thisMonday, todayIso } from '../utils/date';
 import { catchUp, messageOf } from '../utils/streak';
 import { dayCalc, setClientProps } from '../utils/training';
@@ -274,6 +275,15 @@ export async function pullCloud(): Promise<boolean> {
   j.api = { ...j.api, key: getState().api.key };
   setState(st => ({ ...j, ...derived({ ...st, ...j }) }));
   return true;
+}
+
+/** 分享卡片：后台配置优先（标题非空、图片为 https 地址时才用），否则用内置默认 */
+export function shareCard(): { title: string; path: string; imageUrl: string } {
+  let s: auth.Bootstrap['share'];
+  try { const b = auth.cachedBoot() || (wx.getStorageSync(BOOT_KEY) as auth.Bootstrap | ''); s = b ? b.share : undefined; } catch (e) { s = undefined; }
+  const title = s && s.title && s.title.trim() ? s.title.trim().slice(0, 40) : SHARE.title;
+  const imageUrl = s && s.imageUrl && /^https:\/\//.test(s.imageUrl) ? s.imageUrl : SHARE.imageUrl;
+  return { title, path: SHARE.path, imageUrl };
 }
 
 /** 打开隐私政策 / 用户协议（web-view，地址来自启动配置） */

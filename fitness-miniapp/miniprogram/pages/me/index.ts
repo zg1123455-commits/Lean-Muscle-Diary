@@ -6,9 +6,9 @@ import type { AppState } from '../../store/state';
 import { aiLabel, aiReady } from '../../services/ai';
 import { listNotices, saveProfile } from '../../services/auth';
 import type { Notice } from '../../services/auth';
-import { signIn, signOut, loadRecords } from '../../services/boot';
+import { signIn, signOut, loadRecords, shareCard } from '../../services/boot';
 import { C, accentA } from '../../utils/colors';
-import { DEFAULT_FEATURES, FEATS, GOAL_EFFECT, GOALS, PROFILE_FIELDS, SHARE, WD } from '../../utils/constants';
+import { DEFAULT_FEATURES, FEATS, GOAL_EFFECT, GOALS, PROFILE_FIELDS, WD } from '../../utils/constants';
 import { persistImage } from '../../utils/device';
 import { f1, thousands } from '../../utils/format';
 import { dailyTargets } from '../../utils/nutrition';
@@ -88,8 +88,8 @@ Page({
   },
 
   // ── 分享（按钮 open-type=share 和右上角菜单都用这张卡片）
-  onShareAppMessage() { return SHARE; },
-  onShareTimeline() { return { title: SHARE.title, imageUrl: SHARE.imageUrl }; },
+  onShareAppMessage() { return shareCard(); },
+  onShareTimeline() { const c = shareCard(); return { title: c.title, imageUrl: c.imageUrl }; },
 
   // ── 登录与资料
   async onLogin() {

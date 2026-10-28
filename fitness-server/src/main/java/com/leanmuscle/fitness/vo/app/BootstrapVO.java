@@ -27,4 +27,6 @@ public class BootstrapVO {
     private String fontUrl;
     /** 提示图片 */
     private JsonNode tipImages;
+    /** 分享卡片：title、imageUrl */
+    private JsonNode share;
 }

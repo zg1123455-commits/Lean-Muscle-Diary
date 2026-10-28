@@ -11,6 +11,8 @@ export interface Bootstrap {
   fontUrl?: string;
   docs: { privacy: string; terms: string };
   tipImages: Record<string, string>;
+  /** 分享卡片（后台「系统参数 client.share」） */
+  share?: { title?: string; imageUrl?: string };
 }
 
 let boot: Bootstrap | null = null;

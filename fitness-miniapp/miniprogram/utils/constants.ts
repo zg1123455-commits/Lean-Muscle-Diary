@@ -155,7 +155,7 @@ export const MEAL_SLOTS = ['早餐', '午餐', '晚餐', '加餐'];
 export const QUICK_FOODS = ['鸡蛋两个', '牛奶一杯', '蛋白粉一勺', '鸡胸肉150克', '米饭一碗'];
 
 /** 隐私授权页的条目 */
-/** 分享给朋友 / 朋友圈的卡片（图片用 5:4 的正式图标图，不截当前页面，避免把个人数据分享出去） */
+/** 分享卡片默认值（后台「系统参数 client.share」可改，见 services/boot.ts shareCard）。图片用 5:4 的正式图标图，不截当前页面，避免把个人数据分享出去 */
 export const SHARE = { title: '薄肌日记 · 记训练、算饮食、看进步，AI 按你的记录给建议', path: '/pages/home/index', imageUrl: '/assets/share.jpg' };
 
 export const PRIVACY_ITEMS: [string, string][] = [

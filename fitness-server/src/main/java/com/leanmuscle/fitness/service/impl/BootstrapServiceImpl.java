@@ -29,6 +29,7 @@ public class BootstrapServiceImpl implements BootstrapService {
                 configService.get("ai.dailyFree", Integer.class, 20),
                 configService.get("client.props", JsonNode.class, JsonUtils.M.createObjectNode()),
                 configService.get("client.fontUrl", String.class, ""),
-                configService.get("client.tipImages", JsonNode.class, JsonUtils.M.createObjectNode()));
+                configService.get("client.tipImages", JsonNode.class, JsonUtils.M.createObjectNode()),
+                configService.get("client.share", JsonNode.class, JsonUtils.M.createObjectNode()));
     }
 }
