@@ -1,35 +1,65 @@
 <view class="page">
   <nav-bar/>
-  <view class="page-body body">
-    <view class="head">
-      <text class="kicker">用户隐私保护提示</text>
-      <text class="title">使用前，请了解我们怎么处理你的信息</text>
-      <text class="intro">薄肌日记需要微信登录，把你的健身记录保存到云端，换手机也不会丢。下面是会收集的信息、用途和你的权利。</text>
-    </view>
-    <view class="items">
-      <view wx:for="{{items}}" wx:key="t" class="item divider-fade">
-        <text class="item-t">{{item.t}}</text>
-        <text class="item-d">{{item.d}}</text>
-      </view>
-    </view>
-    <view class="docs">
-      <text>完整内容见</text>
-      <text class="doc-link" bindtap="onContract">《小程序隐私保护指引》</text>
-      <text class="doc-link" bindtap="onPrivacy">《隐私政策》</text>
-      <text>和</text>
-      <text class="doc-link" bindtap="onTerms">《用户协议》</text>
-      </view>
+  <view class="hero">
+    <view class="logo">薄</view>
+    <text class="brand">薄肌日记</text>
+    <text class="slogan">记训练、算饮食、看进步，AI 按你的记录给建议</text>
   </view>
+
   <view class="foot">
     <view wx:if="{{failed}}" class="failed">
-      <text>登录没成功：{{failed}}。可以重试，或先不登录进入（记录只存在手机里，之后在「我的」里登录）。</text>
+      <text>登录没成功：{{failed}}</text>
       <text class="skip" bindtap="onSkip">先不登录，直接进入 ›</text>
     </view>
-    <view class="btns">
-      <view class="btn-side" bindtap="onRefuse">不同意</view>
-      <button class="btn-primary btn-main plain-btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgree" hover-class="press" hover-stay-time="100" disabled="{{busy}}">{{busy ? '登录中…' : failed ? '重试登录' : '同意并微信登录'}}</button>
+    <button wx:if="{{checked}}" class="btn-primary login plain-btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgree" hover-class="press" hover-stay-time="100" disabled="{{busy}}">{{busy ? '登录中…' : failed ? '重试登录' : '微信一键登录'}}</button>
+    <view wx:else class="btn-primary login" bindtap="onNeedCheck" hover-class="press" hover-stay-time="100">微信一键登录</view>
+
+    <view class="agree {{shake ? 'shake' : ''}}">
+      <view class="box {{checked ? 'box-on' : ''}}" bindtap="onCheck" hover-stop-propagation>
+        <svg-icon wx:if="{{checked}}" name="check" color="{{checkColor}}" size="12"/>
+      </view>
+      <view class="agree-txt">
+        <text bindtap="onCheck">我已阅读并同意</text>
+        <text class="link" data-k="terms" bindtap="onDoc">《用户协议》</text>
+        <text class="link" data-k="privacy" bindtap="onDoc">《隐私政策》</text>
+        <text class="link" data-k="contract" bindtap="onDoc">《小程序隐私保护指引》</text>
+        <text bindtap="onCheck">，同意通过微信登录获取你的微信身份标识</text>
+      </view>
     </view>
-    <text class="foot-note">点「不同意」会退出小程序，下次打开时可以重新选择。</text>
+    <text class="refuse" bindtap="onRefuse">不同意并退出</text>
+  </view>
+
+  <!-- 没勾选时点登录：请用户确认 -->
+  <view wx:if="{{ask}}" class="dlg-wrap">
+    <view class="sheet-mask" bindtap="onAskClose"></view>
+    <view class="dlg">
+      <text class="dlg-t">请阅读并同意以下条款</text>
+      <view class="dlg-d">
+        <text class="link" data-k="terms" bindtap="onDoc">《用户协议》</text>
+        <text class="link" data-k="privacy" bindtap="onDoc">《隐私政策》</text>
+        <text class="link" data-k="contract" bindtap="onDoc">《小程序隐私保护指引》</text>
+        <text>。我们会通过微信登录获取你的微信身份标识，用于同步你的健身记录。</text>
+      </view>
+      <view class="dlg-btns">
+        <view class="dlg-no" bindtap="onAskClose">不同意</view>
+        <button class="dlg-yes plain-btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgree" hover-class="press" hover-stay-time="100">同意并登录</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 条款全文 -->
+  <view wx:if="{{doc}}" class="sheet-wrap doc-wrap">
+    <view class="sheet-mask" bindtap="onDocClose"></view>
+    <view class="sheet doc">
+      <text class="sheet-title">{{docTitle}}</text>
+      <scroll-view class="doc-list" scroll-y enhanced show-scrollbar="{{false}}">
+        <view wx:for="{{docItems}}" wx:key="t" class="item divider-fade">
+          <text class="item-t">{{item.t}}</text>
+          <text class="item-d">{{item.d}}</text>
+        </view>
+      </scroll-view>
+      <view class="btn-primary" bindtap="onDocClose" hover-class="press" hover-stay-time="100">知道了</view>
+    </view>
   </view>
   <toast/>
 </view>
