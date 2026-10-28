@@ -210,8 +210,9 @@ function watchCloudSnapshot() {
   });
 }
 
+// 体检指标（health）和 AI 对话（chat）按隐私指引只存手机，不进云端快照
 const PREF_KEYS = (['onboarded', 'obStep', 'privacy', 'user', 'profile', 'api', 'quota', 'feat', 'plan', 'sched', 'dayIdx', 'prog', 'progAI', 'rej',
-  'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'adv', 'rRange', 'rFrom', 'rTo', 'game', 'health', 'chat', 'chatAgreed', 'mealSlot', 'recs', 'recBy'] as (keyof AppState)[])
+  'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'adv', 'rRange', 'rFrom', 'rTo', 'game', 'chatAgreed', 'mealSlot', 'recs', 'recBy'] as (keyof AppState)[])
   .filter(k => !RECORD_KEYS.includes(k));
 
 export async function pushCloud(): Promise<void> {
@@ -231,6 +232,7 @@ export async function pullCloud(): Promise<boolean> {
   if (!snap || !snap.data || getState().onboarded) return false;
   const j = JSON.parse(snap.data);
   RECORD_KEYS.forEach(k => delete j[k]);
+  delete j.health; delete j.chat; // 旧版本快照里可能有
   j.api = { ...j.api, key: getState().api.key };
   setState(st => ({ ...j, ...derived({ ...st, ...j }) }));
   return true;
