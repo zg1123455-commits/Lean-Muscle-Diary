@@ -122,13 +122,13 @@ Page({
     const bar = (this as any).getTabBar && (this as any).getTabBar();
     if (bar) bar.select('/pages/home/index');
     setVisible(this as any, true);
-    syncSteps(false).catch(e => console.warn('步数同步失败', e));
+    syncSteps('auto').catch(e => console.warn('步数同步失败', e));
   },
   /** 点三环里的「步数」：同步微信运动（首次会弹微信授权） */
   onRing(e: WechatMiniprogram.TouchEvent) {
     if (e.currentTarget.dataset.l !== '步数') return;
     wx.showLoading({ title: '同步微信步数' });
-    syncSteps(true)
+    syncSteps('tap')
       .then(n => { wx.hideLoading(); note('已同步微信运动', `今天 ${thousands(n || 0)} 步`); })
       .catch(err => { wx.hideLoading(); note('没同步上', (err as Error).message || '稍后再试'); });
   },
