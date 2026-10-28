@@ -17,7 +17,8 @@ import { currentPlan } from '../../utils/training';
 const SHEETS = ['mealSheet', 'capturing', 'sayOpen'];
 const SLOT_INDEX: Record<string, number> = { 早餐: 0, 午餐: 1, 晚餐: 2, 加餐: 3 };
 
-interface DietUi { text: string; busy: boolean; recBusy: boolean; photoBusy: boolean }
+/** recSlot = 推荐卡片选中的餐次（默认下一餐） */
+interface DietUi { text: string; busy: boolean; recBusy: boolean; photoBusy: boolean; recSlot: string }
 
 function buildView(s: AppState, ui: DietUi) {
   const fAi = ({ ...DEFAULT_FEATURES, ...s.feat, ...s.remoteFeat } as Record<string, boolean>).ai !== false;
@@ -44,7 +45,9 @@ function buildView(s: AppState, ui: DietUi) {
     btn: ui.busy ? '估算中…' : '记下',
     hint: ui.photoBusy ? '正在识别照片…' : aiReady(s) ? '写吃了什么，AI 估算蛋白质和热量。' : '写吃了什么。还没配置 AI，先用本地食物表粗估，配置后更准。',
     favs: records.favorites.slice(0, 3).map((f, i) => ({ f, i })).filter(({ f }, n, a) => f[1] && a.findIndex(x => x.f[1] === f[1]) === n).map(({ f: [tag, text, p, k], i }) => ({ i, tag, t: text, p: `${p} g`, k: `${k} kcal` })),
-    recBtn: ui.recBusy ? '正在想…' : s.recs ? '换一批' : '不知道吃什么？让 AI 推荐',
+    recSlot: ui.recSlot || nx,
+    recSlots: MEAL_SLOTS.map(l => { const on = l === (ui.recSlot || nx); return { l, bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.n400 }; }),
+    recBtn: ui.recBusy ? 'AI 正在想…' : s.recs ? '换一批' : `AI 推荐${ui.recSlot || nx}吃什么`,
     recOn: !!(s.recs && s.recs.length), recBy: s.recBy,
     recSub: `还差蛋白质 ${Math.max(0, T.p - t.p)} g · 热量 ${thousands(Math.max(0, T.kcal - t.kcal))} kcal`,
     recs: (s.recs || []).map((r, i) => ({ i, n: r[0], p: `${r[1]} g`, k: `${r[2]} kcal`, why: r[3] })),
@@ -57,7 +60,7 @@ Page({
   ui: null as any,
 
   onLoad() {
-    this.ui = { text: '', busy: false, recBusy: false, photoBusy: false } as DietUi;
+    this.ui = { text: '', busy: false, recBusy: false, photoBusy: false, recSlot: '' } as DietUi;
     connect(this as any);
   },
   onShow() {
@@ -177,8 +180,16 @@ Page({
     addMeal(f[1], f[2], f[3], '常吃 · 一键记');
   },
   /** AI 推荐下一餐吃什么；没有 AI 时从本地清单里挑最接近缺口的 3 个 */
+  /** 推荐卡片切换餐次：清掉上一批推荐 */
+  onRecSlot(e: WechatMiniprogram.TouchEvent) {
+    this.ui.recSlot = e.currentTarget.dataset.l;
+    setState({ recs: null });
+    this.render();
+  },
   async onRecommend() {
     if (this.ui.recBusy) return;
+    const slot = this.ui.recSlot || nextSlot(getState());
+    setState({ mealSlot: slot });
     const s = getState(), T = dailyTargets(s), t = mealTotals(s), rp = Math.max(0, T.p - t.p), rk = Math.max(0, T.kcal - t.kcal);
     this.ui.recBusy = true;
     this.render();
@@ -200,6 +211,6 @@ Page({
     const r = (getState().recs || [])[Number(e.currentTarget.dataset.i)];
     if (!r) return;
     setState(s => ({ recs: (s.recs || []).filter(x => x !== r) }));
-    addMeal(r[0], r[1], r[2], '按推荐');
+    addMeal(r[0], r[1], r[2], '按推荐', this.ui.recSlot || nextSlot(getState()));
   }
 });

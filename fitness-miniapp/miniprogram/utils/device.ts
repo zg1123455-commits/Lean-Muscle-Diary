@@ -46,8 +46,11 @@ export function pickImages(count = 1): Promise<string[]> {
           title: '需要相机和相册权限', content: '拍饭菜、体检报告和身体照片要用到相机和相册。去设置里打开后再试。', confirmText: '去设置',
           success: x => { if (x.confirm) wx.openSetting({}); }
         });
-      } else if (/privacy|scope is not declared/i.test(m)) {
-        wx.showModal({ title: '还没同意隐私保护指引', content: '同意《小程序隐私保护指引》后才能拍照和选图。可以在「我的 → 数据与账号」重新同意。', showCancel: false });
+      } else if (/not declared/i.test(m)) {
+        // 开发者的问题：小程序后台的隐私保护指引里没声明「选中的照片或视频信息」（或还没生效）
+        wx.showModal({ title: '拍照功能暂时不可用', content: '小程序的隐私保护指引还没声明「选中的照片或视频信息」，开发者补上后即可使用。', showCancel: false });
+      } else if (/privacy/i.test(m)) {
+        wx.showModal({ title: '还没同意隐私保护指引', content: '同意《小程序隐私保护指引》后才能拍照和选图。', showCancel: false });
       } else {
         wx.showModal({ title: '打不开相机', content: m.replace(/^chooseMedia:fail\s*/, '') || '请稍后再试', showCancel: false });
       }

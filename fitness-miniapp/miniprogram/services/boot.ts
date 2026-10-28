@@ -286,11 +286,11 @@ export function shareCard(): { title: string; path: string; imageUrl: string } {
   return { title, path: SHARE.path, imageUrl };
 }
 
-/** 打开隐私政策 / 用户协议（web-view，地址来自启动配置） */
+/** 打开隐私政策 / 用户协议：后台配置了真实网页地址时用 web-view，否则显示内置条款 */
 export function openDoc(kind: 'privacy' | 'terms'): void {
   const b = auth.cachedBoot() || (wx.getStorageSync(BOOT_KEY) as auth.Bootstrap | ''), url = b && b.docs ? b.docs[kind] : '';
-  if (!url) { note(kind === 'privacy' ? '隐私政策' : '用户协议', '联网后可查看'); return; }
-  wx.navigateTo({ url: '/pages/doc/index?url=' + encodeURIComponent(url) });
+  const web = /^https:\/\//.test(url || '') && !/example\.com/.test(url);
+  wx.navigateTo({ url: web ? '/pages/doc/index?url=' + encodeURIComponent(url) : '/pages/doc/index?kind=' + kind });
 }
 
 /** 记录变了时重新推算（补录、删除训练后由页面调用） */

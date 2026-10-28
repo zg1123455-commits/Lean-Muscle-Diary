@@ -25,6 +25,23 @@
       </view>
     </view>
 
+    <!-- AI 推荐：选早 / 午 / 晚 / 加餐，按今天还差的蛋白质和热量推荐 3 个，点「吃这个」直接记 -->
+    <view wx:if="{{fAi}}" class="rec-card">
+      <view class="rec-head"><svg-icon name="sparkle" color="{{iconAccent200}}" size="16"/><text class="rec-title">不知道吃什么？</text></view>
+      <view class="rec-slots">
+        <view wx:for="{{recSlots}}" wx:key="l" class="rec-slot" style="border-color:{{item.bd}};color:{{item.fg}}" data-l="{{item.l}}" bindtap="onRecSlot">{{item.l}}</view>
+      </view>
+      <view class="rec-btn" bindtap="onRecommend" hover-class="entry-press" hover-stay-time="100"><text>{{recBtn}}</text></view>
+      <view wx:if="{{recOn}}" class="recs">
+        <text class="recs-sub">{{recSub}}</text>
+        <view wx:for="{{recs}}" wx:key="i" class="rec">
+          <view class="rec-txt"><text class="rec-n">{{item.n}}</text><text class="rec-d">{{item.p}} 蛋白质 · {{item.k}} · {{item.why}}</text></view>
+          <view class="rec-add" data-i="{{item.i}}" bindtap="onRecAdd">吃这个</view>
+        </view>
+        <text class="recs-by">{{recBy}}</text>
+      </view>
+    </view>
+
     <!-- 今天的记录 -->
     <view class="meals">
       <text wx:if="{{empty}}" class="empty">{{emptyText}}</text>
@@ -58,15 +75,6 @@
         <view wx:for="{{favs}}" wx:key="i" class="fav divider-fade" data-i="{{item.i}}" bindtap="onFav">
           <text class="fav-t">{{item.t}}</text><text class="fav-p">{{item.p}}</text>
         </view>
-      </view>
-      <view wx:if="{{fAi}}" class="rec-btn" bindtap="onRecommend" hover-class="entry-press" hover-stay-time="100"><svg-icon name="sparkle" color="{{iconAccent200}}" size="16"/><text>{{recBtn}}</text></view>
-      <view wx:if="{{recOn}}" class="recs">
-        <text class="recs-sub">{{recSub}}</text>
-        <view wx:for="{{recs}}" wx:key="i" class="rec">
-          <view class="rec-txt"><text class="rec-n">{{item.n}}</text><text class="rec-d">{{item.p}} 蛋白质 · {{item.k}} · {{item.why}}</text></view>
-          <view class="rec-add" data-i="{{item.i}}" bindtap="onRecAdd">吃这个</view>
-        </view>
-        <text class="recs-by">{{recBy}}</text>
       </view>
     </view>
   </view>

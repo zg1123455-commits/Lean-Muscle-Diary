@@ -1,1 +1,12 @@
-<web-view src="{{url}}"/>
+<web-view wx:if="{{url}}" src="{{url}}"/>
+<view wx:else class="page">
+  <nav-bar title="{{title}}" back="{{true}}"/>
+  <view class="page-body body">
+    <view wx:for="{{items}}" wx:key="t" class="item divider-fade">
+      <text class="item-t">{{item.t}}</text>
+      <text class="item-d" user-select>{{item.d}}</text>
+    </view>
+    <text class="more">更完整的说明见</text>
+    <text class="link" bindtap="onContract">《小程序隐私保护指引》</text>
+  </view>
+</view>
