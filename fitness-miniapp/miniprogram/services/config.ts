@@ -3,7 +3,7 @@
 //   · 真机预览 / 体验版 / 正式版 → 自己服务器的 HTTPS 域名
 // 上线前：把 SERVER_URL 改成你的域名，并在小程序后台「开发管理 → 服务器域名」登记：
 //   request 合法域名 = SERVER_URL，uploadFile 合法域名 = SERVER_URL，downloadFile 合法域名 = 文件域名（见 deploy/.env 的 FILES_DOMAIN）
-const SERVER_URL = 'https://api.example.com';
+const SERVER_URL = 'https://api.bojiriji.cn';
 const LOCAL_URL = 'http://127.0.0.1:8080';
 /** 想在模拟器里也连服务器，把它改成 false */
 const LOCAL_IN_DEVTOOLS = true;
