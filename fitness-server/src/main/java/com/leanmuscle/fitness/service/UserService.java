@@ -22,9 +22,6 @@ public interface UserService {
 
     void updateProfile(long userId, ProfileUpdateDTO dto);
 
-    /** 手机号快捷登录：用 getPhoneNumber 的 code 向微信换手机号，加密保存，返回打码号码 */
-    String bindPhone(long userId, String phoneCode);
-
     /** 申请注销：进入冷静期，返回数据删除时间 */
     LocalDateTime requestDeletion(long userId);
 

@@ -28,7 +28,7 @@ function buildView(s: AppState, busy: boolean) {
   ];
   return {
     logged: !!u.logged, nick: u.nick || '', avatar: u.avatar || '', init: (u.nick || '我').slice(0, 1),
-    uSub: u.phone ? `${u.phone} · 记录已同步到云端` : '已登录 · 记录已同步到云端', loginTxt: busy ? '登录中…' : '手机号快捷登录',
+    uSub: '已登录 · 记录已同步到云端', loginTxt: busy ? '登录中…' : '微信一键登录',
     loginD: u.out ? '已退出登录，记录只存在这台手机里' : '登录后记录同步到云端，换手机也不丢',
     goal: T.g[1], target: `蛋白质 ${T.p} g · 热量 ${thousands(T.kcal)} kcal`,
     prof: `${p.sex} · ${f1(p.height)} cm · ${f1(p.weight)} kg · ${f1(p.age)} 岁`,
@@ -58,18 +58,12 @@ Page({
   render() { update(this as any, buildView(getState(), this.ui.busy)); },
 
   // ── 登录与资料
-  /** 「手机号快捷登录」按钮（open-type=getPhoneNumber）：微信弹窗授权手机号后登录 */
-  onPhone(e: WechatMiniprogram.CustomEvent) {
-    const d = (e.detail || {}) as { code?: string; errMsg?: string };
-    if (!d.code && /deny|cancel/i.test(String(d.errMsg || ''))) { note('需要授权手机号', '用于登录和找回账号'); return; }
-    this.onLogin(d.code);
-  },
-  async onLogin(phoneCode?: string) {
+  async onLogin() {
     if (this.ui.busy) return;
     this.ui.busy = true;
     this.render();
     try {
-      await signIn(phoneCode);
+      await signIn();
       note('登录成功', getState().user.nick ? '记录正在同步' : '设置一下头像和昵称');
       loadRecords();
     } catch (e) {

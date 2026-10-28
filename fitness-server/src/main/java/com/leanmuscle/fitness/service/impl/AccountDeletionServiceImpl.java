@@ -59,8 +59,7 @@ public class AccountDeletionServiceImpl implements AccountDeletionService {
         // 匿名化：updateById 会跳过 null 字段，所以用 UpdateWrapper 显式置空
         appUserMapper.update(null, new LambdaUpdateWrapper<AppUser>().eq(AppUser::getId, id)
                 .set(AppUser::getStatus, UserStatus.DELETED).set(AppUser::getOpenid, "deleted:" + id)
-                .set(AppUser::getUnionid, null).set(AppUser::getNickname, null).set(AppUser::getAvatarFileId, null)
-                .set(AppUser::getPhoneEnc, null).set(AppUser::getPhoneMask, null));
+                .set(AppUser::getUnionid, null).set(AppUser::getNickname, null).set(AppUser::getAvatarFileId, null));
         kv.delete("user:st:" + id);
         log.info("用户 {} 注销完成，数据已删除", id);
     }

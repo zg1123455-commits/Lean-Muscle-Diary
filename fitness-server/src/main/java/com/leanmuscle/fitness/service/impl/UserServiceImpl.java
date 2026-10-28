@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.leanmuscle.fitness.client.wechat.WeChatClient;
 import com.leanmuscle.fitness.common.cache.KvStore;
 import com.leanmuscle.fitness.common.constant.FilePurpose;
-import com.leanmuscle.fitness.common.crypto.CryptoService;
 import com.leanmuscle.fitness.common.constant.UserStatus;
 import com.leanmuscle.fitness.common.exception.BizException;
 import com.leanmuscle.fitness.common.exception.ErrorCode;
@@ -41,7 +40,6 @@ public class UserServiceImpl implements UserService {
     private final FileService fileService;
     private final TokenService tokenService;
     private final WeChatClient weChatClient;
-    private final CryptoService crypto;
 
     @Override
     @Transactional
@@ -105,7 +103,7 @@ public class UserServiceImpl implements UserService {
     public UserProfileVO getProfile(long userId) {
         AppUser u = load(userId);
         return new UserProfileVO(u.getNickname() == null ? "" : u.getNickname(),
-                u.getAvatarFileId() == null ? "" : fileService.getUrl(u.getAvatarFileId()), u.getPhoneMask() == null ? "" : u.getPhoneMask());
+                u.getAvatarFileId() == null ? "" : fileService.getUrl(u.getAvatarFileId()));
     }
 
     @Override
@@ -122,18 +120,6 @@ public class UserServiceImpl implements UserService {
             u.setAvatarFileId(dto.getAvatarFileId());
         }
         appUserMapper.updateById(u);
-    }
-
-    @Override
-    public String bindPhone(long userId, String phoneCode) {
-        AppUser u = load(userId);
-        String phone = weChatClient.phoneNumber(phoneCode);
-        String mask = phone.length() >= 7 ? phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4) : "****";
-        u.setPhoneEnc(crypto.encrypt(phone));
-        u.setPhoneMask(mask);
-        appUserMapper.updateById(u);
-        log.info("用户 {} 绑定手机号 {}", userId, mask);
-        return mask;
     }
 
     @Override
@@ -193,6 +179,6 @@ public class UserServiceImpl implements UserService {
     private static AppUserVO toAdminVO(AppUser u) {
         String o = u.getOpenid();
         String tail = o == null || o.length() < 6 ? "" : "…" + o.substring(o.length() - 6);
-        return new AppUserVO(u.getId(), tail, u.getNickname(), u.getAvatarFileId(), u.getPhoneMask(), u.getStatus(), u.getCreatedAt(), u.getLastLoginAt(), u.getDeletionRequestedAt());
+        return new AppUserVO(u.getId(), tail, u.getNickname(), u.getAvatarFileId(), u.getStatus(), u.getCreatedAt(), u.getLastLoginAt(), u.getDeletionRequestedAt());
     }
 }

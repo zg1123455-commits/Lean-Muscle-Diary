@@ -133,29 +133,26 @@ function applyBoot(b: auth.Bootstrap) {
 auth.setAutoLoginGuard(() => !getState().user.out);
 
 /**
- * 登录：wx.login 拿 code → 后端换 openid、签发会话 → 有手机号 code 时绑定手机号 → 标记已登录 → 同步头像昵称。
- * 登录页「手机号快捷登录」、「我的」页登录、已同意的老用户启动时（不带手机号）都走这里。失败抛出原因。
+ * 登录：wx.login 拿 code → 后端换 openid、签发会话 → 标记已登录 → 同步头像昵称。
+ * 隐私页「同意」、「我的」页「微信一键登录」、已同意的老用户启动时都走这里。失败抛出原因。
  */
-export async function signIn(phoneCode?: string): Promise<void> {
+export async function signIn(): Promise<void> {
   setState(s => ({ user: { ...s.user, out: false } }));
   await auth.ensureLogin();
-  let phone = getState().user.phone;
-  if (phoneCode) phone = (await auth.bindPhone(phoneCode)).phone;
-  setState(s => ({ user: { ...s.user, logged: true, out: false, phone } }));
+  setState(s => ({ user: { ...s.user, logged: true, out: false } }));
   syncProfile();
 }
 
 /** 退出登录：作废服务端会话；本机记录保留，之后不再自动登录 */
 export async function signOut(): Promise<void> {
   await auth.logout();
-  setState({ user: { logged: false, nick: '', avatar: null, out: true, phone: '' } });
+  setState({ user: { logged: false, nick: '', avatar: null, out: true } });
 }
 
 /** 本机没有头像昵称时（换手机、重装），用云端保存的 */
 async function syncProfile() {
   try {
     const p = await auth.getProfile(), u = getState().user;
-    if (p.phone && p.phone !== u.phone) setState(s => ({ user: { ...s.user, phone: p.phone as string } }));
     if (p.nickname && !u.nick) setState(s => ({ user: { ...s.user, nick: p.nickname as string } }));
     if (p.avatarUrl && !u.avatar) {
       wx.downloadFile({
@@ -171,11 +168,10 @@ async function syncProfile() {
 /**
  * 同意隐私后（或已同意的老用户启动时）：登录 → 记录同意 → 拉启动配置 → 拉全部记录
  * @param record 是否刚刚同意（需要上报同意记录）
- * @param phoneCode 手机号快捷登录拿到的 code（登录页传入）
  * 登录失败时抛出（隐私页据此提示）；启动配置和记录拉取失败只记日志，先用本地数据
  */
-export async function afterConsent(record: boolean, phoneCode?: string): Promise<void> {
-  if (record || !getState().user.out) await signIn(phoneCode);
+export async function afterConsent(record: boolean): Promise<void> {
+  if (record || !getState().user.out) await signIn();
   if (record) {
     await auth.agreePrivacy('basic');
     wx.setStorageSync(POLICY_KEY, config.policyVersion);

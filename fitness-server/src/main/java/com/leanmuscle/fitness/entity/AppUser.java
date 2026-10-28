@@ -18,10 +18,6 @@ public class AppUser extends BaseEntity {
     private String nickname;
     /** 头像文件 ID */
     private String avatarFileId;
-    /** 手机号（AES-GCM 加密） */
-    private String phoneEnc;
-    /** 打码手机号 */
-    private String phoneMask;
     /** 状态，见 UserStatus */
     private Integer status;
     /** 最近登录时间 */

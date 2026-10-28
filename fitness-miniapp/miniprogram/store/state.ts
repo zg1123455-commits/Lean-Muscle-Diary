@@ -41,7 +41,7 @@ export interface AppState {
   onboarded: boolean;
   obStep: number;
   /** logged：已登录（有服务端会话）；out：用户在「我的」里主动退出，之后不再自动登录，直到再点登录 */
-  user: { logged: boolean; nick: string; avatar: string | null; out?: boolean; /** 打码手机号 */ phone?: string };
+  user: { logged: boolean; nick: string; avatar: string | null; out?: boolean };
   profile: Profile;
   api: ApiConfig;
   quota: { day: string; used: number };

@@ -13,6 +13,4 @@ public class UserProfileVO {
     private String nickname;
     /** 头像地址（10 分钟有效） */
     private String avatarUrl;
-    /** 打码手机号（未绑定为空） */
-    private String phone;
 }
