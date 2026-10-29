@@ -95,7 +95,7 @@
     </view>
   </view>
 
-  <meal-capture id="capture" meal-slot="{{slot}}" bind:open="onCaptureOpen" bind:close="onCaptureClose" bind:error="onCaptureError"/>
+  <meal-capture id="capture" meal-slot="{{slot || '晚餐'}}" bind:open="onCaptureOpen" bind:close="onCaptureClose" bind:error="onCaptureError"/>
   <toast/>
   <celebrate/>
 </view>
