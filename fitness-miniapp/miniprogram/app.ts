@@ -2,10 +2,13 @@
 import { checkDay, start } from './services/boot';
 import { flushSave, getState, setState } from './store/index';
 import { syncSteps } from './services/werun';
+import { seedDemo } from './services/demo';
 
 App({
   /** 全局状态（开发调试、自动化测试时可以通过 getApp().store 读写） */
   store: { getState, setState },
+  /** 开发版造测试数据：Console 里 getApp().seedDemo() （见 services/demo.ts） */
+  seedDemo,
 
   onLaunch() {
     start();
