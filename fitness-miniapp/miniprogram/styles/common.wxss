@@ -3,8 +3,8 @@
 /* ── 页面框架：状态栏 + 导航栏 + 内容（内容区自己滚动） */
 .page { position: relative; height: 100vh; display: flex; flex-direction: column; background: var(--color-bg); color: var(--color-text); font-variant-numeric: tabular-nums; overflow: hidden; }
 .page-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; }
-/* 内容比屏幕高时，flex 会把子元素压扁；横向滚动的芯片行（scroll-view）会被压到 0 高、和下面的内容叠在一起。子元素一律不压缩 */
-.page-body > * { flex-shrink: 0; }
+/* 内容比屏幕高时，flex 会把子元素压扁；横向滚动的芯片行（scroll-view）会被压到 0 高、和下面的内容叠在一起。子元素一律不压缩（WXSS 不支持 *，按标签列出） */
+.page-body > view, .page-body > scroll-view, .page-body > text, .page-body > image, .page-body > swiper { flex-shrink: 0; }
 /* 底部有导航栏的页面，内容底部留出空间 */
 .tab-page { padding-bottom: 168px; }
 
