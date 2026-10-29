@@ -1,7 +1,7 @@
 // 数据与账号：导出表格、备份 / 恢复、隐私政策、用户协议、撤回授权、退出登录、注销账号
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
-import { note } from '../../store/actions';
+import { notify } from '../../store/actions';
 import { requestDeletion, revokePrivacy } from '../../services/auth';
 import { clearOplog } from '../../services/oplog';
 import { exportBackup, exportCsv, importBackup } from '../../services/backup';
@@ -56,7 +56,7 @@ Page(storePage({
       return;
     }
     if (k === 'logout') {
-      signOut().finally(() => note('已退出登录', ''));
+      signOut().finally(() => notify('已退出登录', ''));
       return;
     }
     if (k === 'delete') {
@@ -64,7 +64,7 @@ Page(storePage({
         title: '注销账号', content: '提交后 7 天内登录可以撤销；7 天后云端的训练、饮食、身体数据会永久删除，不能恢复。', confirmText: '注销', confirmColor: '#e5484d',
         success: r => {
           if (!r.confirm) return;
-          requestDeletion().then(() => note('注销申请已提交', '7 天内登录可撤销')).catch(err => note('提交失败', (err as Error).message || '稍后再试'));
+          requestDeletion().then(() => notify('注销申请已提交', '7 天内登录可撤销')).catch(err => notify('提交失败', (err as Error).message || '稍后再试'));
         }
       });
     }

@@ -8,12 +8,13 @@ let nowFn = () => new Date();
 export const setNow = (fn: () => Date) => { nowFn = fn; };
 export const now = () => nowFn();
 
-const pad = (n: number) => String(n).padStart(2, '0');
+/** 补成两位：5 → '05' */
+export const twoDigits = (n: number) => String(n).padStart(2, '0');
 
 /** 今天 0 点 */
 export const today = (): Date => { const n = nowFn(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
 /** Date → 'YYYY-MM-DD' */
-export const toIso = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const toIso = (d: Date): string => `${d.getFullYear()}-${twoDigits(d.getMonth() + 1)}-${twoDigits(d.getDate())}`;
 /** 'YYYY-MM-DD' → Date（本地 0 点） */
 export const fromIso = (s: string): Date => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 export const todayIso = (): string => toIso(today());

@@ -27,7 +27,7 @@ public class FeatureFlagServiceImpl implements FeatureFlagService {
         this.cache = new LocalCache(kv, "flag:changed", 60_000);
     }
 
-    private Map<String, FeatureFlagDTO> all() {
+    private Map<String, FeatureFlagDTO> allFlags() {
         return cache.get("flags", () -> {
             Map<String, FeatureFlagDTO> m = new LinkedHashMap<>();
             for (FeatureFlag f : featureFlagMapper.selectList(null)) m.put(f.getCode(), toDTO(f));
@@ -37,7 +37,7 @@ public class FeatureFlagServiceImpl implements FeatureFlagService {
 
     @Override
     public boolean isEnabled(String code, Long userId) {
-        FeatureFlagDTO f = all().get(code);
+        FeatureFlagDTO f = allFlags().get(code);
         if (f == null) return true; // 没登记的功能默认开
         if (!f.isEnabled()) return false;
         if (userId != null && f.getWhitelist().contains(userId)) return true;
@@ -50,13 +50,13 @@ public class FeatureFlagServiceImpl implements FeatureFlagService {
     @Override
     public Map<String, Boolean> snapshot(Long userId) {
         Map<String, Boolean> m = new LinkedHashMap<>();
-        all().keySet().forEach(k -> m.put(k, isEnabled(k, userId)));
+        allFlags().keySet().forEach(k -> m.put(k, isEnabled(k, userId)));
         return m;
     }
 
     @Override
     public List<FeatureFlagDTO> list() {
-        return List.copyOf(all().values());
+        return List.copyOf(allFlags().values());
     }
 
     @Override

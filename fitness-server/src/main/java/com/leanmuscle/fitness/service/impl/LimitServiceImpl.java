@@ -1,5 +1,6 @@
 package com.leanmuscle.fitness.service.impl;
 
+import com.leanmuscle.fitness.common.util.NumberUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.leanmuscle.fitness.common.exception.BizException;
 import com.leanmuscle.fitness.common.exception.ErrorCode;
@@ -39,7 +40,7 @@ public class LimitServiceImpl implements LimitService {
         Rule r = rules().get(key);
         if (r == null) return;
         if ((r.min() != null && value < r.min()) || (r.max() != null && value > r.max()))
-            throw new BizException(ErrorCode.OUT_OF_RANGE, String.format("数值超出范围（%s–%s）", fmt(r.min()), fmt(r.max())));
+            throw new BizException(ErrorCode.OUT_OF_RANGE, String.format("数值超出范围（%s–%s）", NumberUtils.plain(r.min()), NumberUtils.plain(r.max())));
     }
 
     @Override
@@ -72,9 +73,5 @@ public class LimitServiceImpl implements LimitService {
             out.put(k, m);
         });
         return out;
-    }
-
-    private static String fmt(Double d) {
-        return d == null ? "" : (d == Math.floor(d) ? String.valueOf(d.longValue()) : String.valueOf(d));
     }
 }

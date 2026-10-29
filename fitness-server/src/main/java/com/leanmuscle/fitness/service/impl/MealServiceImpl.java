@@ -23,7 +23,7 @@ public class MealServiceImpl implements MealService {
 
     @Override
     public String save(long userId, MealDTO dto) {
-        DateUtils.check(dto.getDate());
+        DateUtils.requireRecent(dto.getDate());
         limitService.checkText("text.meal", dto.getText());
         Meal exist = findByClientId(userId, dto.getClientId());
         if (exist != null) { // 同一条记录的估算结果后到（先存「估算中」，AI 返回后再更新）
@@ -57,7 +57,7 @@ public class MealServiceImpl implements MealService {
 
     @Override
     public List<MealDTO> list(long userId, int days) {
-        return mealMapper.selectList(new LambdaQueryWrapper<Meal>().eq(Meal::getUserId, userId).ge(Meal::getMealDate, DateUtils.since(days))
+        return mealMapper.selectList(new LambdaQueryWrapper<Meal>().eq(Meal::getUserId, userId).ge(Meal::getMealDate, DateUtils.startOfLastDays(days))
                         .orderByAsc(Meal::getMealDate).orderByAsc(Meal::getId).last("limit 2000"))
                 .stream().map(m -> new MealDTO(String.valueOf(m.getId()), m.getClientId(), m.getMealDate(), m.getSlot(), m.getText(), m.getProtein(), m.getKcal(), m.getSource())).toList();
     }

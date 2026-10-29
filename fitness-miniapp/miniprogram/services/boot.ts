@@ -3,7 +3,7 @@
 //   · 同意隐私后：登录、记录同意、拉启动配置（功能开关、边界值、免费次数）、拉取全部记录
 //   · 跨天检查、网络状态、休息计时提醒、云端偏好快照
 import { getState, setState, subscribe } from '../store/index';
-import { note } from '../store/actions';
+import { notify } from '../store/actions';
 import { records } from '../store/records';
 import { emptySets, RECORD_KEYS } from '../store/state';
 import type { AppState } from '../store/state';
@@ -75,7 +75,7 @@ function flushStreakNote() {
   const m = streakNote;
   if (!m) return;
   streakNote = null;
-  setTimeout(() => note(m[0], m[1]), 600);
+  setTimeout(() => notify(m[0], m[1]), 600);
 }
 
 /** 启动（app.onLaunch） */
@@ -234,7 +234,7 @@ function watchRestTimer() {
     const r = getState().wRest;
     if (!r || r.buzz || Date.now() < r.end) return;
     vibrate([200, 100, 200]);
-    note('休息结束', '开始下一组');
+    notify('休息结束', '开始下一组');
     setState({ wRest: { ...r, buzz: true } });
   }, 500);
 }

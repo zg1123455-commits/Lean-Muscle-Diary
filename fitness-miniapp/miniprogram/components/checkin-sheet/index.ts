@@ -1,5 +1,5 @@
 // 打卡面板：睡眠、精神、身体三项，记任意一项就能打卡（练完训练也会自动打卡）；已打卡后可以改状态
-import { note } from '../../store/actions';
+import { notify } from '../../store/actions';
 import { checkinNow } from '../../store/checkin';
 import { getState, subscribe } from '../../store/index';
 import { applyStatusOption, statusRows } from '../../store/status';
@@ -44,14 +44,14 @@ Component({
     },
     onCheckin() {
       const ck = getState().ck || { done: false }, { ok, full, aiFull } = this.data.v;
-      if (ck.done) { this.triggerEvent('close'); note('已保存', '状态已更新'); return; }
-      if (!ok) { note('还差一点', '睡眠、精神、身体任选一项就行'); return; }
+      if (ck.done) { this.triggerEvent('close'); notify('已保存', '状态已更新'); return; }
+      if (!ok) { notify('还差一点', '睡眠、精神、身体任选一项就行'); return; }
       this.triggerEvent('close');
       checkinNow(ok && !full ? '状态已记下，补齐另外几项，AI 调整得更准。' : aiFull);
     },
     onLater() {
       this.triggerEvent('close');
-      note('好的', '练完训练会自动打卡，状态随时补上就行');
+      notify('好的', '练完训练会自动打卡，状态随时补上就行');
     }
   }
 });

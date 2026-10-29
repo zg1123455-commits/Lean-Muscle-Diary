@@ -1,16 +1,16 @@
 // 我的：登录 / 头像昵称、公告栏、目标与身体数据（弹层修改）、训练计划 / 体检 / 提醒 / 功能开关 / 积分 / 数据与账号 / AI 服务入口
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
-import { note, setNumber } from '../../store/actions';
+import { notify, setNumber } from '../../store/actions';
 import type { AppState } from '../../store/state';
 import { aiLabel, aiReady } from '../../services/ai';
 import { listNotices, saveProfile } from '../../services/auth';
 import type { Notice } from '../../services/auth';
 import { signIn, signOut, loadRecords, shareCard } from '../../services/boot';
-import { C, accentA } from '../../utils/colors';
+import { C, accentAlpha } from '../../utils/colors';
 import { DEFAULT_FEATURES, FEATS, GOAL_EFFECT, GOALS, PROFILE_FIELDS, WD } from '../../utils/constants';
 import { persistImage } from '../../utils/device';
-import { f1, thousands } from '../../utils/format';
+import { oneDecimal, thousands } from '../../utils/format';
 import { dailyTargets } from '../../utils/nutrition';
 import { setSheet } from '../../utils/tab-bar';
 
@@ -43,14 +43,14 @@ function buildView(s: AppState, busy: boolean) {
     uSub: '已登录 · 记录已同步到云端', loginTxt: busy ? '登录中…' : '微信一键登录',
     loginD: u.out ? '已退出登录，记录只存在这台手机里' : '登录后记录同步到云端，换手机也不丢',
     goal: T.g[1], target: `蛋白质 ${T.p} g · 热量 ${thousands(T.kcal)} kcal`,
-    prof: `${p.sex} · ${f1(p.height)} cm · ${f1(p.weight)} kg · ${f1(p.age)} 岁`,
+    prof: `${p.sex} · ${oneDecimal(p.height)} cm · ${oneDecimal(p.weight)} kg · ${oneDecimal(p.age)} 岁`,
     rows: rows.map(([k, l, v, fg]) => ({ k, l, v, fg: fg || C.n500 })),
     // 目标弹层
-    goals: GOALS.map(([k, l, d]) => { const on = p.goal === k; return { k, l, d, eff: GOAL_EFFECT[k], bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.text, bg: on ? accentA(10) : 'transparent' }; }),
+    goals: GOALS.map(([k, l, d]) => { const on = p.goal === k; return { k, l, d, eff: GOAL_EFFECT[k], bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.text, bg: on ? accentAlpha(10) : 'transparent' }; }),
     sexes: ['男', '女'].map(x => ({ l: x, bd: p.sex === x ? C.accent : C.divider, fg: p.sex === x ? C.accent200 : C.text })),
-    fields: Object.entries(PROFILE_FIELDS).map(([k, [l, uu, d]]) => ({ k, l, u: uu, d, v: (p as any)[k] == null ? '—' : f1((p as any)[k]) })),
+    fields: Object.entries(PROFILE_FIELDS).map(([k, [l, uu, d]]) => ({ k, l, u: uu, d, v: (p as any)[k] == null ? '—' : oneDecimal((p as any)[k]) })),
     sheetTarget: `蛋白质 ${T.p} g · 热量 ${thousands(T.kcal)} kcal`,
-    targetWhy: `蛋白质 = 体重的斤数（${f1(p.weight * 2)} 斤）；热量按「${T.g[1]}」${T.g[3] > 0 ? '小幅盈余' : T.g[3] < 0 ? '适度缺口' : '持平'}`,
+    targetWhy: `蛋白质 = 体重的斤数（${oneDecimal(p.weight * 2)} 斤）；热量按「${T.g[1]}」${T.g[3] > 0 ? '小幅盈余' : T.g[3] < 0 ? '适度缺口' : '持平'}`,
     iconPerson: C.n400
   };
 }
@@ -94,10 +94,10 @@ Page(storePage({
     this.render();
     try {
       await signIn();
-      note('登录成功', getState().user.nick ? '记录正在同步' : '设置一下头像和昵称');
+      notify('登录成功', getState().user.nick ? '记录正在同步' : '设置一下头像和昵称');
       loadRecords();
     } catch (e) {
-      note('登录失败', (e as Error).message || '稍后再试');
+      notify('登录失败', (e as Error).message || '稍后再试');
     }
     this.ui.busy = false;
     this.render();
@@ -107,7 +107,7 @@ Page(storePage({
       title: '退出登录', content: '退出后记录只保存在这台手机里，不再同步到云端；云端数据不受影响，再次登录即可恢复同步。', confirmText: '退出',
       success: r => {
         if (!r.confirm) return;
-        signOut().then(() => note('已退出登录', '')).catch(() => note('已退出登录', ''));
+        signOut().then(() => notify('已退出登录', '')).catch(() => notify('已退出登录', ''));
       }
     });
   },
@@ -116,7 +116,7 @@ Page(storePage({
     if (!tmp) return;
     const path = persistImage(tmp);
     setState(s => ({ user: { ...s.user, avatar: path } }));
-    saveProfile({ avatarPath: path }).catch(() => note('头像没同步上', '联网后再换一次'));
+    saveProfile({ avatarPath: path }).catch(() => notify('头像没同步上', '联网后再换一次'));
   },
   onNick(e: WechatMiniprogram.Input) {
     const nick = String(e.detail.value || '').slice(0, 16);

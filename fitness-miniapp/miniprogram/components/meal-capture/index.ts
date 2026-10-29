@@ -41,10 +41,10 @@ Component({
         const up = Math.min(100, this.data.up + 8 + Math.random() * 14);
         this.setData({ up });
         this.render();
-        if (up >= 100) { clearInterval(self.upT); setTimeout(() => this.think(img), 250); }
+        if (up >= 100) { clearInterval(self.upT); setTimeout(() => this.recognize(img), 250); }
       }, 110);
     },
-    async think(img: string) {
+    async recognize(img: string) {
       const self = this as any;
       this.setData({ stage: 'think', step: 0 });
       this.render();

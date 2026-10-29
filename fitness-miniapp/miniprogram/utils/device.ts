@@ -15,7 +15,7 @@ export function vibrate(pattern: number | number[]): void {
 
 let audio: WechatMiniprogram.InnerAudioContext | null = null;
 /** 庆祝音效（火箭升空 + 和弦）+ 振动 */
-export function cheer(): void {
+export function playCheer(): void {
   vibrate([30, 40, 30, 40, 160]);
   if (!prefs.sound) return;
   try {
@@ -37,14 +37,14 @@ export function cheer(): void {
 export function pickImages(count = 1, opt: { title?: string; front?: boolean; save?: boolean } = {}): Promise<string[]> {
   return new Promise((resolve, reject) => {
     let settled = false;
-    const end = (paths: string[] | null) => {
+    const settle = (paths: string[] | null) => {
       if (settled) return;
       settled = true;
       if (paths && paths.length) resolve(paths); else reject(new Error('cancel'));
     };
     wx.navigateTo({
       url: `/pages/camera/index?count=${count}&title=${encodeURIComponent(opt.title || '')}${opt.front ? '&front=1' : ''}${opt.save ? '&save=1' : ''}`,
-      events: { done: (p: string[]) => end(p), cancel: () => end(null) },
+      events: { done: (p: string[]) => settle(p), cancel: () => settle(null) },
       fail: e => { wx.showToast({ title: '打不开相机', icon: 'none' }); settled = true; reject(new Error((e && e.errMsg) || 'navigate fail')); }
     });
   });

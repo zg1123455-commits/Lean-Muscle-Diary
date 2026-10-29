@@ -29,17 +29,17 @@ Component({
   },
   lifetimes: {
     attached() {
-      this.build();
+      this.buildTabs();
       // 当前页对应的标签：直接定位，不要过渡动画
       const pages = getCurrentPages(), route = pages.length ? '/' + pages[pages.length - 1].route : '';
       const i = this.data.tabs.findIndex(t => t.url === route);
       if (i >= 0) this.setData({ current: i, hot: i, pos: i / this.data.tabs.length, dragging: true });
-      (this as any).unsub = subscribe(() => this.build());
+      (this as any).unsub = subscribe(() => this.buildTabs());
     },
     detached() { (this as any).unsub && (this as any).unsub(); }
   },
   methods: {
-    build() {
+    buildTabs() {
       const f = getState().feat || {};
       const list = TABS.filter(([k]) => k !== 'diet' || f.diet !== false);
       if (list.length === this.data.tabs.length) return;
@@ -61,7 +61,7 @@ Component({
       this.setData({ current: i, hot: i, pos: i / this.data.tabs.length, dragging: true });
       setTimeout(() => this.setData({ dragging: false }), 50);
     },
-    go(i: number) {
+    goTab(i: number) {
       const t = this.data.tabs[i], n = this.data.tabs.length;
       if (!t || i === this.data.current) { this.setData({ pos: this.data.current / n, hot: this.data.current, dragging: false }); return; }
       if ((this as any).switching) return;
@@ -72,7 +72,7 @@ Component({
     },
     onTap(e: WechatMiniprogram.TouchEvent) {
       if (Date.now() - ((this as any).dragEnd || 0) < 400) return;
-      this.go(Number(e.currentTarget.dataset.i));
+      this.goTab(Number(e.currentTarget.dataset.i));
     },
     // ── 拖动：手指位置换算成高亮块位置，松手时切到最近的标签
     onTouchStart(e: WechatMiniprogram.TouchEvent) {
@@ -96,7 +96,7 @@ Component({
       if (!(this as any).moved) { (this as any).rect = null; return; }
       (this as any).rect = null;
       (this as any).dragEnd = Date.now();
-      this.go(this.data.hot);
+      this.goTab(this.data.hot);
     }
   }
 });

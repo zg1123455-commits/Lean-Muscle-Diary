@@ -3,20 +3,20 @@ import { records } from '../store/records';
 import { daysBetween, fromIso, toIso, today } from './date';
 import { getPhotos, persistImage, savePhoto, pickImages } from './device';
 
-const keyOf = (iso: string) => `photo-${iso}`;
+const photoKey = (iso: string) => `photo-${iso}`;
 /** 旧版本的键（没有年份） */
 const legacyKeyOf = (iso: string) => `posture-front-${iso.slice(5).replace('-', '')}`;
 
 /** 某天的照片路径，没有时为空 */
 export function photoOf(iso: string): string {
   const all = getPhotos();
-  return all[keyOf(iso)] || all[legacyKeyOf(iso)] || '';
+  return all[photoKey(iso)] || all[legacyKeyOf(iso)] || '';
 }
 
 /** 拍 / 选一张照片存到某天（默认今天）。压缩到长边约 1080 px */
 export function shootPhoto(iso = toIso(today())): Promise<string> {
   return pickImages(1, { title: '拍今天的体型' }).then(([src]) => new Promise<string>(resolve => {
-    const done = (p: string) => { const path = persistImage(p); savePhoto(keyOf(iso), path); resolve(path); };
+    const done = (p: string) => { const path = persistImage(p); savePhoto(photoKey(iso), path); resolve(path); };
     wx.compressImage({ src, quality: 70, compressedWidth: 1080, success: (c: { tempFilePath: string }) => done(c.tempFilePath), fail: () => done(src) } as any);
   }));
 }

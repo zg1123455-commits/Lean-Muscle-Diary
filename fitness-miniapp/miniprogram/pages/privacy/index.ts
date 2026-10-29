@@ -2,7 +2,7 @@
 // 没勾选点登录 → 弹窗请用户阅读并选择「同意并登录」；勾选或弹窗同意 → 同时完成微信隐私授权 → 微信登录 → 记录同意 → 进入。
 // 「不同意并退出」退出小程序。条款全文：隐私政策 / 用户协议在本页弹层展示（后台配置了网页地址时打开网页），隐私保护指引用微信官方页面。
 import { getState, setState } from '../../store/index';
-import { note } from '../../store/actions';
+import { notify } from '../../store/actions';
 import { cachedBoot } from '../../services/auth';
 import { afterConsent, openDoc } from '../../services/boot';
 import { PRIVACY_ITEMS, TERMS_ITEMS } from '../../utils/constants';
@@ -49,7 +49,7 @@ Page({
     } catch (e) {
       const msg = (e as Error).message || '网络不太好';
       this.setData({ busy: false, failed: msg });
-      note('登录失败', msg);
+      notify('登录失败', msg);
     }
   },
   /** 登录失败时：先不登录，记录只存在手机里，之后可在「我的」里登录 */
@@ -57,11 +57,11 @@ Page({
     setState(s => ({ privacy: true, user: { ...s.user, logged: false, out: true } }));
     enter();
   },
-  onRefuse() { wx.exitMiniProgram({ fail: () => note('请手动关闭小程序', '不同意的话无法使用') }); },
+  onRefuse() { wx.exitMiniProgram({ fail: () => notify('请手动关闭小程序', '不同意的话无法使用') }); },
 
   onDoc(e: WechatMiniprogram.TouchEvent) {
     const k = e.currentTarget.dataset.k as 'privacy' | 'terms' | 'contract';
-    if (k === 'contract') { wx.openPrivacyContract({ fail: () => note('暂时打不开', '稍后再试') }); return; }
+    if (k === 'contract') { wx.openPrivacyContract({ fail: () => notify('暂时打不开', '稍后再试') }); return; }
     if (hasWebDoc(k)) { openDoc(k); return; }
     const items = k === 'privacy' ? PRIVACY_ITEMS : TERMS_ITEMS;
     this.setData({ doc: k, docTitle: k === 'privacy' ? '隐私政策' : '用户协议', docItems: items.map(([t, d]) => ({ t, d })) });

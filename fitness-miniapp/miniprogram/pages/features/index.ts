@@ -1,7 +1,7 @@
 // 功能开关：可选功能逐项开关、一键精简 / 全部打开。后台远程关闭的功能显示「已停用」，不能打开
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
-import { note } from '../../store/actions';
+import { notify } from '../../store/actions';
 import { C } from '../../utils/colors';
 import { DEFAULT_FEATURES, FEATS } from '../../utils/constants';
 
@@ -29,7 +29,7 @@ Page(storePage({
   },
   onToggle(e: WechatMiniprogram.TouchEvent) {
     const k = e.currentTarget.dataset.k as string, s = getState();
-    if ((s.remoteFeat || {})[k] === false) { note('暂时不能打开', '这项功能在后台停用了'); return; }
+    if ((s.remoteFeat || {})[k] === false) { notify('暂时不能打开', '这项功能在后台停用了'); return; }
     const F = { ...DEFAULT_FEATURES, ...s.feat };
     setState({ feat: { ...F, [k]: !F[k] } });
   }

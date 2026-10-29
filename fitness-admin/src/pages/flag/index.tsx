@@ -15,7 +15,7 @@ export default function FlagPage() {
     load();
   }, []);
 
-  const patch = (code: string, p: Partial<FeatureFlag>) => setList(list.map(f => (f.code === code ? { ...f, ...p, dirty: true } : f)));
+  const patchFlag = (code: string, p: Partial<FeatureFlag>) => setList(list.map(f => (f.code === code ? { ...f, ...p, dirty: true } : f)));
   const onSave = ({ dirty, ...flag }: Row) =>
     saveFlag(flag).then(() => {
       message.success('已生效');
@@ -29,14 +29,14 @@ export default function FlagPage() {
       pagination={false}
       columns={[
         { title: '功能', render: (_, f) => <>{f.name} <span style={{ color: '#999' }}>{f.code}</span></> },
-        { title: '开关', render: (_, f) => <Switch checked={f.enabled} onChange={enabled => patch(f.code, { enabled })} /> },
-        { title: '灰度比例 %', render: (_, f) => <InputNumber min={0} max={100} value={f.rolloutPercent} onChange={v => patch(f.code, { rolloutPercent: v ?? 100 })} /> },
+        { title: '开关', render: (_, f) => <Switch checked={f.enabled} onChange={enabled => patchFlag(f.code, { enabled })} /> },
+        { title: '灰度比例 %', render: (_, f) => <InputNumber min={0} max={100} value={f.rolloutPercent} onChange={v => patchFlag(f.code, { rolloutPercent: v ?? 100 })} /> },
         {
           title: '白名单用户 ID（逗号分隔）',
           render: (_, f) => (
             <Input
               value={(f.whitelist || []).join(',')}
-              onChange={e => patch(f.code, { whitelist: e.target.value.split(',').map(s => s.trim()).filter(isUserId) })}
+              onChange={e => patchFlag(f.code, { whitelist: e.target.value.split(',').map(s => s.trim()).filter(isUserId) })}
             />
           )
         },

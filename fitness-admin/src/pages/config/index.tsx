@@ -4,7 +4,7 @@ import { Alert, Input, message, Modal, Table, Typography } from 'antd';
 import { listConfigs, updateConfig } from '../../api/config';
 import type { ConfigItem } from '../../types';
 
-const pretty = (v: string) => {
+const prettyJson = (v: string) => {
   try {
     return JSON.stringify(JSON.parse(v), null, 2);
   } catch {
@@ -47,7 +47,7 @@ export default function ConfigPage() {
           { title: '说明', dataIndex: 'remark' },
           { title: '值', dataIndex: 'value', ellipsis: true, render: (v: string) => <Typography.Text code>{v.length > 80 ? v.slice(0, 80) + '…' : v}</Typography.Text> },
           { title: '更新时间', dataIndex: 'updatedAt', width: 180 },
-          { title: '操作', width: 80, render: (_, r) => <a onClick={() => { setEditing(r); setValue(pretty(r.value)); }}>编辑</a> }
+          { title: '操作', width: 80, render: (_, r) => <a onClick={() => { setEditing(r); setValue(prettyJson(r.value)); }}>编辑</a> }
         ]}
       />
       <Modal open={!!editing} title={editing?.key} width={760} onOk={onSave} onCancel={() => setEditing(null)}>

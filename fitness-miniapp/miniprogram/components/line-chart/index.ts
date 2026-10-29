@@ -7,7 +7,7 @@ const TONES: Record<string, { line: string; tip: string; glow: string; width: nu
   body: { line: '#e4e7f5', tip: '#cfd3e5', glow: '', width: 2 }
 };
 
-const esc = (v: unknown) => (v == null ? '' : String(v)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escapeXml = (v: unknown) => (v == null ? '' : String(v)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function svgOf(c: ChartView, tone: string): string {
   const t = TONES[tone] || TONES.accent;
@@ -15,14 +15,14 @@ function svgOf(c: ChartView, tone: string): string {
   o += `<polyline points='${c.pts}' fill='none' stroke='${t.line}' stroke-width='${t.width}' stroke-linejoin='round' stroke-linecap='round' style='${t.glow}'></polyline>`;
   c.dots.forEach(d => {
     o += `<circle cx='${d.x}' cy='${d.y}' r='${d.r}' fill='#0d1013' stroke='${t.line}' stroke-width='2'></circle>`;
-    o += `<text x='${d.x}' y='156' text-anchor='middle' font-size='10' fill='#8e9398'>${esc(d.d)}</text>`;
+    o += `<text x='${d.x}' y='156' text-anchor='middle' font-size='10' fill='#8e9398'>${escapeXml(d.d)}</text>`;
   });
   if (c.tipOn) {
     const p = c.tip;
     o += `<line x1='${p.x}' x2='${p.x}' y1='0' y2='142' stroke='#75798c' stroke-dasharray='3 3'></line>`;
     o += `<rect x='${p.rx}' y='${p.ry}' width='108' height='44' rx='8' fill='#171b1f' stroke='${t.tip}'></rect>`;
-    o += `<text x='${p.tx}' y='${p.ty1}' font-size='14' font-weight='600' fill='#e9e9ed'>${esc(p.t1)}</text>`;
-    o += `<text x='${p.tx}' y='${p.ty2}' font-size='11' fill='#a6abb1'>${esc(p.t2)}</text>`;
+    o += `<text x='${p.tx}' y='${p.ty1}' font-size='14' font-weight='600' fill='#e9e9ed'>${escapeXml(p.t1)}</text>`;
+    o += `<text x='${p.tx}' y='${p.ty2}' font-size='11' fill='#a6abb1'>${escapeXml(p.t2)}</text>`;
   }
   o += '</svg>';
   return 'data:image/svg+xml,' + encodeURIComponent(o).replace(/'/g, '%27');

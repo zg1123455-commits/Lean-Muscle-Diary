@@ -1,7 +1,7 @@
 // 首页「今天」：打卡、今天的训练和三环、蛋白质、本周训练、连续周数、今天状态、每周测量
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
-import { note, setGame, setNumber } from '../../store/actions';
+import { notify, setGame, setNumber } from '../../store/actions';
 import { applyStatusOption, statusRows } from '../../store/status';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
@@ -14,7 +14,7 @@ import { C } from '../../utils/colors';
 import { checkinsThisWeek } from '../../utils/checkin';
 import { homeDate, todayWeekday } from '../../utils/date';
 import { photoEntries, shootPhoto } from '../../utils/photos';
-import { f1, thousands } from '../../utils/format';
+import { oneDecimal, thousands } from '../../utils/format';
 import { dailyTargets, mealTotals } from '../../utils/nutrition';
 import { nextCardIn, normalize } from '../../utils/streak';
 import { currentPlan, dayCalc } from '../../utils/training';
@@ -96,7 +96,7 @@ function buildView(s: AppState, ui: HomeUi) {
     rows,
     weeklyOn: !simple && missing.length > 0,
     weeklySub: '还差：' + missing.map(k => BODY_FIELDS[k][0]).join('、'),
-    weekly: WEEKLY_KEYS.map(k => { const [l, u] = BODY_FIELDS[k], v = (s.body as any)[k]; return { k, l, u: v == null ? '' : u, v: v == null ? '记录' : f1(v), fg: v == null ? C.n500 : C.text }; }),
+    weekly: WEEKLY_KEYS.map(k => { const [l, u] = BODY_FIELDS[k], v = (s.body as any)[k]; return { k, l, u: v == null ? '' : u, v: v == null ? '记录' : oneDecimal(v), fg: v == null ? C.n500 : C.text }; }),
     photo: (s.supp.photo ? '本周已拍' : '本周还没拍') + ` · 共 ${photos} 张`,
     photoBtn: s.supp.photo ? '再拍' : '拍照',
     chatColor: C.accent200, cameraColor: C.accent200
@@ -130,8 +130,8 @@ Page(storePage({
     if (e.currentTarget.dataset.l !== '步数') return;
     wx.showLoading({ title: '同步微信步数' });
     syncSteps('tap')
-      .then(n => { wx.hideLoading(); note('已同步微信运动', `今天 ${thousands(n || 0)} 步`); })
-      .catch(err => { wx.hideLoading(); note('没同步上', (err as Error).message || '稍后再试'); });
+      .then(n => { wx.hideLoading(); notify('已同步微信运动', `今天 ${thousands(n || 0)} 步`); })
+      .catch(err => { wx.hideLoading(); notify('没同步上', (err as Error).message || '稍后再试'); });
   },
   onShareAppMessage() { return shareCard(); },
 
@@ -182,7 +182,7 @@ Page(storePage({
   onPhotoShoot() {
     shootPhoto().then(() => {
       setState(st => ({ supp: { ...st.supp, photo: true } }));
-      note('已保存', '照片只存在这台手机里');
+      notify('已保存', '照片只存在这台手机里');
     }).catch(() => {});
   },
   onPhotoCompare() {

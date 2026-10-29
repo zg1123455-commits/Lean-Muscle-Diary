@@ -11,7 +11,7 @@ class UrlSafetyUtilsTest {
     void rejectsUnsafeTargets() {
         for (String u : new String[]{"http://api.deepseek.com", "https://127.0.0.1/v1", "https://10.0.0.5", "https://[::1]/x", "https://localhost/v1",
                 "https://metadata.google.internal", "https://user:pw@api.deepseek.com", "ftp://x.com", "not a url"}) {
-            assertThrows(BizException.class, () -> UrlSafetyUtils.check(u), u);
+            assertThrows(BizException.class, () -> UrlSafetyUtils.requireSafeUrl(u), u);
         }
     }
 }

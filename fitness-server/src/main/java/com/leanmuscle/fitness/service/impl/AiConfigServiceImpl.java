@@ -244,7 +244,7 @@ public class AiConfigServiceImpl implements AiConfigService {
         if (success != null) q.eq(AiCallLog::getSuccess, success);
         Page<AiCallLog> p = callLogMapper.selectPage(Page.of(page, Math.min(size, 100)), q);
         return PageResult.of(p, p.getRecords().stream().map(l -> new AiCallLogVO(l.getId(), l.getUserId(), l.getScene(), l.getProviderId(), l.getModel(),
-                nz(l.getPromptTokens()), nz(l.getCompletionTokens()), nz(l.getLatencyMs()), Boolean.TRUE.equals(l.getSuccess()), l.getError(), l.getCreatedAt())).toList());
+                zeroIfNull(l.getPromptTokens()), zeroIfNull(l.getCompletionTokens()), zeroIfNull(l.getLatencyMs()), Boolean.TRUE.equals(l.getSuccess()), l.getError(), l.getCreatedAt())).toList());
     }
 
     @Override
@@ -259,14 +259,14 @@ public class AiConfigServiceImpl implements AiConfigService {
     private AiProviderVO toVO(AiProvider p) {
         String key = p.getApiKeyEnc() == null ? "" : CryptoService.mask(crypto.decrypt(p.getApiKeyEnc()));
         return new AiProviderVO(p.getId(), p.getName(), p.getBaseUrl(), key, p.getDefaultModel(), Boolean.TRUE.equals(p.getEnabled()),
-                nz(p.getTimeoutMs()), nz(p.getPricePerMTokens()), p.getRemark());
+                zeroIfNull(p.getTimeoutMs()), zeroIfNull(p.getPricePerMTokens()), p.getRemark());
     }
 
     private static PromptVO toVO(PromptTemplate t) {
         return new PromptVO(t.getId(), t.getSceneCode(), t.getVersion(), t.getSystemPrompt(), t.getStatus(), t.getCreatedAt());
     }
 
-    private static int nz(Integer v) {
+    private static int zeroIfNull(Integer v) {
         return v == null ? 0 : v;
     }
 }

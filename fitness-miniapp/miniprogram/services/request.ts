@@ -45,7 +45,7 @@ async function refresh(): Promise<void> {
   const s = getSession();
   if (!s) throw new ApiError(401, '未登录');
   if (!refreshing) {
-    refreshing = raw<any>('POST', '/api/auth/refresh', { refreshToken: s.refreshToken }, false)
+    refreshing = requestOnce<any>('POST', '/api/auth/refresh', { refreshToken: s.refreshToken }, false)
       .then(ns => setSession({ token: ns.token, refreshToken: ns.refreshToken, signKey: ns.signKey, expiresAt: Date.now() + ns.expiresIn * 1000, uid: ns.uid }))
       .catch(async e => { setSession(null); if (onAuthLost) await onAuthLost(); else throw e; })
       .finally(() => { refreshing = null; });
@@ -69,7 +69,7 @@ function transport(method: string, path: string, body: string, header: Record<st
   });
 }
 
-async function raw<T>(method: string, path: string, data?: unknown, auth = true, timeout?: number): Promise<T> {
+async function requestOnce<T>(method: string, path: string, data?: unknown, auth = true, timeout?: number): Promise<T> {
   const body = data == null ? '' : JSON.stringify(data);
   const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(auth ? signHeaders(method, path, body) : { 'X-Trace-Id': nonce() }) };
   const tag = `${method} ${path.split('?')[0]}`;
@@ -89,14 +89,14 @@ export async function api<T = any>(method: string, path: string, data?: unknown,
   const s = getSession();
   if (s && s.expiresAt - Date.now() < 60_000) await refresh();
   try {
-    return await raw<T>(method, path, data, true, timeout);
+    return await requestOnce<T>(method, path, data, true, timeout);
   } catch (e) {
-    if (e instanceof ApiError && e.code === 401) { await refresh(); return raw<T>(method, path, data, true, timeout); }
+    if (e instanceof ApiError && e.code === 401) { await refresh(); return requestOnce<T>(method, path, data, true, timeout); }
     throw e;
   }
 }
 
-export const publicApi = <T = any>(method: string, path: string, data?: unknown) => raw<T>(method, path, data, false);
+export const publicApi = <T = any>(method: string, path: string, data?: unknown) => requestOnce<T>(method, path, data, false);
 
 // 文件上传（multipart，字段名 file）；签名时请求体按空串计算
 export async function upload(filePath: string, purpose: string): Promise<{ id: string; url: string }> {

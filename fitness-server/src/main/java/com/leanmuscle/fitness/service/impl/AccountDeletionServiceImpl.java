@@ -42,13 +42,13 @@ public class AccountDeletionServiceImpl implements AccountDeletionService {
             LocalDateTime cut = LocalDateTime.now().minusDays(coolingDays);
             List<AppUser> due = appUserMapper.selectList(new LambdaQueryWrapper<AppUser>()
                     .eq(AppUser::getStatus, UserStatus.DELETING).lt(AppUser::getDeletionRequestedAt, cut).last("limit 500"));
-            for (AppUser u : due) purge(u);
+            for (AppUser u : due) purgeAccount(u);
         } finally {
             kv.delete("lock:user-purge");
         }
     }
 
-    private void purge(AppUser u) {
+    private void purgeAccount(AppUser u) {
         long id = u.getId();
         workoutService.deleteByUser(id);
         mealService.deleteByUser(id);

@@ -13,7 +13,7 @@ import java.net.URI;
 public final class UrlSafetyUtils {
     private UrlSafetyUtils() {}
 
-    public static URI check(String url) {
+    public static URI requireSafeUrl(String url) {
         URI u;
         try {
             u = URI.create(url.strip());

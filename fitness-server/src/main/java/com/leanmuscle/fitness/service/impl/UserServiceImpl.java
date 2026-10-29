@@ -75,7 +75,7 @@ public class UserServiceImpl implements UserService {
         return appUserMapper.selectOne(new LambdaQueryWrapper<AppUser>().eq(AppUser::getOpenid, openid));
     }
 
-    private AppUser load(long id) {
+    private AppUser requireUser(long id) {
         AppUser u = appUserMapper.selectById(id);
         if (u == null) throw BizException.of(ErrorCode.NOT_FOUND);
         return u;
@@ -96,19 +96,19 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String getOpenid(long userId) {
-        return load(userId).getOpenid();
+        return requireUser(userId).getOpenid();
     }
 
     @Override
     public UserProfileVO getProfile(long userId) {
-        AppUser u = load(userId);
+        AppUser u = requireUser(userId);
         return new UserProfileVO(u.getNickname() == null ? "" : u.getNickname(),
                 u.getAvatarFileId() == null ? "" : fileService.getUrl(u.getAvatarFileId()));
     }
 
     @Override
     public void updateProfile(long userId, ProfileUpdateDTO dto) {
-        AppUser u = load(userId);
+        AppUser u = requireUser(userId);
         if (dto.getNickname() != null) {
             String n = dto.getNickname().strip();
             limitService.checkText("text.nickname", n);
@@ -124,7 +124,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public LocalDateTime requestDeletion(long userId) {
-        AppUser u = load(userId);
+        AppUser u = requireUser(userId);
         if (u.getStatus() != UserStatus.DELETING) {
             u.setStatus(UserStatus.DELETING);
             u.setDeletionRequestedAt(LocalDateTime.now());
@@ -150,7 +150,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void setStatus(long userId, int status) {
         if (status != UserStatus.NORMAL && status != UserStatus.BANNED) throw new BizException(ErrorCode.BAD_REQUEST, "只能封禁或解封");
-        AppUser u = load(userId);
+        AppUser u = requireUser(userId);
         u.setStatus(status);
         appUserMapper.updateById(u);
         evictStatus(userId);

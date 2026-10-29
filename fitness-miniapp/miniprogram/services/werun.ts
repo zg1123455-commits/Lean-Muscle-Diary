@@ -6,10 +6,10 @@ import { ensureLogin, syncWeRun } from './auth';
 
 const ASKED = 'fit-werun-asked';
 let lastSync = 0, running: Promise<number | null> | null = null;
-const call = <T>(fn: (o: any) => void): Promise<T> => new Promise((resolve, reject) => fn({ success: resolve, fail: reject }));
+const promisify = <T>(fn: (o: any) => void): Promise<T> => new Promise((resolve, reject) => fn({ success: resolve, fail: reject }));
 
 /** 失败原因 → 给用户看的说明 */
-function reason(m: string): string {
+function failReason(m: string): string {
   if (/privacy|not declared/i.test(m)) return '小程序还没在隐私保护指引里声明「微信运动步数」';
   if (/auth|deny/i.test(m)) return '没有授权微信运动';
   return '读取微信运动失败';
@@ -29,7 +29,7 @@ async function doSync(mode: 'tap' | 'auto'): Promise<number | null> {
   if (mode === 'auto' && Date.now() - lastSync < 5 * 60 * 1000) return null;
   if (!getState().user.logged) return null;
   if (mode === 'auto') {
-    const set = await call<WechatMiniprogram.GetSettingSuccessCallbackResult>(o => wx.getSetting(o)).catch(() => null);
+    const set = await promisify<WechatMiniprogram.GetSettingSuccessCallbackResult>(o => wx.getSetting(o)).catch(() => null);
     const auth = set ? set.authSetting['scope.werun'] : undefined;
     let asked = false;
     try { asked = !!wx.getStorageSync(ASKED); } catch (e) { /* 首次 */ }
@@ -38,10 +38,10 @@ async function doSync(mode: 'tap' | 'auto'): Promise<number | null> {
   }
   try { wx.setStorageSync(ASKED, 1); } catch (e) { /* 下次可能再问一次 */ }
   await ensureLogin();
-  const login = await call<WechatMiniprogram.LoginSuccessCallbackResult>(o => wx.login(o));
+  const login = await promisify<WechatMiniprogram.LoginSuccessCallbackResult>(o => wx.login(o));
   let run: WechatMiniprogram.GetWeRunDataSuccessCallbackResult;
   try {
-    run = await call(o => wx.getWeRunData(o));
+    run = await promisify(o => wx.getWeRunData(o));
   } catch (e: any) {
     const m = (e && e.errMsg) || '';
     console.warn('getWeRunData 失败', m);
@@ -51,7 +51,7 @@ async function doSync(mode: 'tap' | 'auto'): Promise<number | null> {
         success: x => { if (x.confirm) wx.openSetting({}); }
       });
     }
-    throw new Error(reason(m));
+    throw new Error(failReason(m));
   }
   const r = await syncWeRun(login.code, run.encryptedData, run.iv);
   lastSync = Date.now();

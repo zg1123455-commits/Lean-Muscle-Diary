@@ -23,8 +23,8 @@ test('日期：今天、周一、M/D 解析、补录日期', () => {
 
 test('数字格式', () => {
   const f = load('utils/format.js');
-  assert.equal(f.f1(65.20), '65.2');
-  assert.equal(f.f1(60), '60');
+  assert.equal(f.oneDecimal(65.20), '65.2');
+  assert.equal(f.oneDecimal(60), '60');
   assert.equal(f.signed(-0.34), '−0.3');
   assert.equal(f.signed(1.5), '+1.5');
   assert.equal(f.thousands(10196), '10,196');

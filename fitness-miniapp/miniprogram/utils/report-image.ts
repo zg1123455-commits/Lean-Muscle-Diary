@@ -13,11 +13,11 @@ const W = 375, PAD = 24, CW = W - PAD * 2;
 const FONT = '"PingFang SC", "Helvetica Neue", sans-serif';
 
 /** 按字宽折行（中文逐字、保留原有换行） */
-function wrap(ctx: any, text: string, maxW: number): string[] {
+function wrapLines(ctx: any, text: string, maxW: number): string[] {
   const out: string[] = [];
-  for (const para of String(text).split('\n')) {
+  for (const drawParagraph of String(text).split('\n')) {
     let line = '';
-    for (const ch of para) {
+    for (const ch of drawParagraph) {
       if (line && ctx.measureText(line + ch).width > maxW) { out.push(line); line = ch; } else line += ch;
     }
     out.push(line);
@@ -31,13 +31,13 @@ type Op = (ctx: any) => void;
 function layout(ctx: any, d: ReportShot): { ops: Op[]; h: number } {
   const ops: Op[] = [];
   let y = 36;
-  const text = (s: string, x: number, size: number, color: string, weight = 400) => {
+  const drawText = (s: string, x: number, size: number, color: string, weight = 400) => {
     const yy = y;
     ops.push(c => { c.font = `${weight} ${size}px ${FONT}`; c.fillStyle = color; c.fillText(s, x, yy); });
   };
   const para = (s: string, size: number, lh: number, color: string, weight = 400, x = PAD, w = CW) => {
     ctx.font = `${weight} ${size}px ${FONT}`;
-    for (const l of wrap(ctx, s, w)) { text(l, x, size, color, weight); y += lh; }
+    for (const l of wrapLines(ctx, s, w)) { drawText(l, x, size, color, weight); y += lh; }
   };
 
   para('薄肌日记 · AI 分析', 12, 20, C.accent200, 500);

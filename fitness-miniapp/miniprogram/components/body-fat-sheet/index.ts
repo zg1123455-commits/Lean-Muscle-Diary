@@ -1,9 +1,9 @@
 // 体脂率：软尺围度法（美国海军公式）或 BMI 估算；也可以直接填体脂秤的数值
-import { award, setNumber } from '../../store/actions';
+import { awardXp, setNumber } from '../../store/actions';
 import { getState, setState, subscribe } from '../../store/index';
 import { bmiBodyFat, bodyFatCategory, navyBodyFat } from '../../utils/body-fat';
 import { C } from '../../utils/colors';
-import { f1 } from '../../utils/format';
+import { oneDecimal } from '../../utils/format';
 
 type Field = { g: 'profile' | 'body'; k: string; l: string; u: string };
 
@@ -26,9 +26,9 @@ Component({
       this.setData({
         v: {
           modes: [['navy', '软尺围度法'], ['bmi', 'BMI 估算']].map(([k, l]) => ({ k, l, bd: this.data.mode === k ? C.accent : C.divider, fg: this.data.mode === k ? C.accent200 : C.n400 })),
-          fields: fields.map(f => { const val = (s as any)[f.g][f.k]; return { ...f, v: val == null ? '—' : f1(val), fg: val == null ? C.n500 : C.text }; }),
+          fields: fields.map(f => { const val = (s as any)[f.g][f.k]; return { ...f, v: val == null ? '—' : oneDecimal(val), fg: val == null ? C.n500 : C.text }; }),
           how: navy ? `美国海军公式，只要一根软尺。颈围量喉结下方，腰围量肚脐一圈${p.sex === '女' ? '，臀围量最宽处' : ''}。误差约 ±3%。` : 'Deurenberg 公式：按 BMI、年龄、性别推算，不用任何工具。肌肉量大的人会算高，误差约 ±5%。',
-          res: r == null ? '—' : f1(r),
+          res: r == null ? '—' : oneDecimal(r),
           cat: r == null ? (navy ? '填好颈围和腰围后自动算' : '') : `${p.sex}性 · ${bodyFatCategory(p.sex, r)}`,
           value: r
         }
@@ -58,7 +58,7 @@ Component({
       if (r == null) return;
       setState(s => ({ body: { ...s.body, bf: Math.round(r * 10) / 10 } }));
       this.triggerEvent('close');
-      award(5, '体脂率已记录');
+      awardXp(5, '体脂率已记录');
     },
     onClose() { this.triggerEvent('close'); }
   }

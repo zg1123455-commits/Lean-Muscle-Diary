@@ -15,7 +15,7 @@ function nextAt(wd: number, hhmm: string): number {
   return Math.floor(d.getTime() / 1000);
 }
 
-const add = (o: WechatMiniprogram.AddPhoneRepeatCalendarOption) => new Promise<void>((resolve, reject) => wx.addPhoneRepeatCalendar({ ...o, success: () => resolve(), fail: reject }));
+const addRepeatEvent = (o: WechatMiniprogram.AddPhoneRepeatCalendarOption) => new Promise<void>((resolve, reject) => wx.addPhoneRepeatCalendar({ ...o, success: () => resolve(), fail: reject }));
 
 /** 把每周训练日加到日历；返回加了几天。用户中途取消时只算已加的 */
 export async function addPlanToCalendar(): Promise<number> {
@@ -23,7 +23,7 @@ export async function addPlanToCalendar(): Promise<number> {
   let n = 0;
   for (const wd of days) {
     try {
-      await add({
+      await addRepeatEvent({
         title: '薄肌日记 · 训练', startTime: nextAt(wd, time), allDay: false, alarm: true, alarmOffset: 0, repeatInterval: 'week',
         description: `每${WD[wd]} ${time} 训练。打开「薄肌日记Lab」小程序查看今天练什么。`
       });

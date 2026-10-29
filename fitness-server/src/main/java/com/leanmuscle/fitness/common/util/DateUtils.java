@@ -16,14 +16,14 @@ public final class DateUtils {
         return LocalDate.now(ZONE);
     }
 
-    public static LocalDate check(LocalDate d) {
+    public static LocalDate requireRecent(LocalDate d) {
         LocalDate t = today();
         if (d == null || d.isBefore(t.minusDays(400)) || d.isAfter(t.plusDays(1))) throw new BizException(ErrorCode.OUT_OF_RANGE, "日期超出范围");
         return d;
     }
 
     /** 查询天数限制在 1–400 */
-    public static LocalDate since(int days) {
+    public static LocalDate startOfLastDays(int days) {
         return today().minusDays(Math.max(1, Math.min(400, days)) - 1L);
     }
 }

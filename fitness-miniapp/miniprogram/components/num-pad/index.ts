@@ -1,7 +1,7 @@
 // 数字键盘（底部弹层）：记体重、睡眠、重量、次数等。确认时触发 confirm 事件，detail.value 为数字或 null（清空）
 import { PAD_KEYS } from '../../utils/constants';
 import { C } from '../../utils/colors';
-import { f1 } from '../../utils/format';
+import { oneDecimal } from '../../utils/format';
 
 Component({
   options: { styleIsolation: 'apply-shared' },
@@ -19,7 +19,7 @@ Component({
     'show, value, decimal'(show: boolean, value: number | null, decimal: boolean) {
       if (!show) return;
       this.setData({
-        buf: value == null ? '' : f1(value), fresh: true,
+        buf: value == null ? '' : oneDecimal(value), fresh: true,
         keys: PAD_KEYS.map(k => ({ k, fg: k === '.' && !decimal ? C.n700 : C.text }))
       });
     }

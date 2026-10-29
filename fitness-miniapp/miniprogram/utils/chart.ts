@@ -1,6 +1,6 @@
 // 折线图（动作重量曲线、体重曲线）：把记录换算成 SVG 坐标，点哪个点显示那次的数值
 import { DAY_MS, daysBetween, monthDay, today } from './date';
-import { f1 } from './format';
+import { oneDecimal } from './format';
 import type { ChartRow } from '../store/records';
 
 export const CHART_W = 354;
@@ -43,7 +43,7 @@ export function buildChart(rows: ChartRow[], range: string, sel: number | null, 
   let tip: ChartView['tip'] = {};
   if (si != null) {
     const p = pts[si], r = use[si], rx = Math.min(CHART_W - 108, Math.max(0, p.x - 54)), ry = p.y > 64 ? p.y - 56 : p.y + 14;
-    const d = si > 0 ? (diff ? diff(r, use[si - 1]) : (r.v - use[si - 1].v >= 0 ? '+' : '') + f1(Math.round((r.v - use[si - 1].v) * 10) / 10) + ' kg') : '';
+    const d = si > 0 ? (diff ? diff(r, use[si - 1]) : (r.v - use[si - 1].v >= 0 ? '+' : '') + oneDecimal(Math.round((r.v - use[si - 1].v) * 10) / 10) + ' kg') : '';
     tip = { x: p.x, rx, ry, tx: rx + 10, ty1: ry + 19, ty2: ry + 35, t1: fmt(r), t2: `${r.lbl}${si > 0 ? ' · 较上次 ' + d : ''}` };
   }
   return {

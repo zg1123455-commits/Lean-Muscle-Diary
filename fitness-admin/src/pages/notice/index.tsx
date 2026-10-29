@@ -7,7 +7,7 @@ import type { Notice, PageResult } from '../../types';
 
 interface NoticeFormValues { title: string; content: string; pinned: boolean; enabled: boolean; range?: [Dayjs | null, Dayjs | null] }
 
-const fmt = (d?: Dayjs | null) => (d ? d.format('YYYY-MM-DD HH:mm:ss') : null);
+const toDateTimeText = (d?: Dayjs | null) => (d ? d.format('YYYY-MM-DD HH:mm:ss') : null);
 
 export default function NoticePage() {
   const [data, setData] = useState<PageResult<Notice>>({ total: 0, list: [] });
@@ -27,7 +27,7 @@ export default function NoticePage() {
   const onSave = async () => {
     const v = await form.validateFields();
     const [start, end] = v.range || [];
-    await saveNotice({ id: editing?.id, title: v.title, content: v.content, pinned: v.pinned, enabled: v.enabled, startAt: fmt(start), endAt: fmt(end) });
+    await saveNotice({ id: editing?.id, title: v.title, content: v.content, pinned: v.pinned, enabled: v.enabled, startAt: toDateTimeText(start), endAt: toDateTimeText(end) });
     setEditing(null);
     load();
   };

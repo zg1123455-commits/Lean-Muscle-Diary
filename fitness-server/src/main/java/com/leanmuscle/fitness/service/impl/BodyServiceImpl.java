@@ -25,7 +25,7 @@ public class BodyServiceImpl implements BodyService {
 
     @Override
     public void save(long userId, BodyDayDTO d) {
-        DateUtils.check(d.getDate());
+        DateUtils.requireRecent(d.getDate());
         checkNumber("body.weight", d.getWeight());
         checkNumber("body.bf", d.getBf());
         checkNumber("body.steps", d.getSteps());
@@ -72,7 +72,7 @@ public class BodyServiceImpl implements BodyService {
 
     @Override
     public List<BodyDayDTO> list(long userId, int days) {
-        return bodyDailyMapper.selectList(new LambdaQueryWrapper<BodyDaily>().eq(BodyDaily::getUserId, userId).ge(BodyDaily::getDay, DateUtils.since(days))
+        return bodyDailyMapper.selectList(new LambdaQueryWrapper<BodyDaily>().eq(BodyDaily::getUserId, userId).ge(BodyDaily::getDay, DateUtils.startOfLastDays(days))
                 .orderByAsc(BodyDaily::getDay)).stream().map(b -> new BodyDayDTO(
                 b.getDay(), b.getWeight(), b.getBf(), b.getSteps(), b.getSleep(), b.getCardio(), b.getWaist(), b.getChest(), b.getArm(), b.getNeck(), b.getHip(),
                 b.getWater(), b.getEnergy(),

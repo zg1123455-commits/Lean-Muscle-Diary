@@ -36,7 +36,7 @@ public final class TotpUtils {
         }
     }
 
-    public static String uri(String issuer, String account, String secret) {
+    public static String otpAuthUri(String issuer, String account, String secret) {
         return "otpauth://totp/" + issuer + ":" + account + "?secret=" + secret + "&issuer=" + issuer + "&digits=6&period=30";
     }
 

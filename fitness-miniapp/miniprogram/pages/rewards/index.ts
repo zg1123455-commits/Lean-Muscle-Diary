@@ -6,7 +6,7 @@ import { records } from '../../store/records';
 import { C } from '../../utils/colors';
 import { RULES } from '../../utils/constants';
 import { thisMonday } from '../../utils/date';
-import { f1, thousands } from '../../utils/format';
+import { oneDecimal, thousands } from '../../utils/format';
 import { normalize } from '../../utils/streak';
 
 Page(storePage({
@@ -21,7 +21,7 @@ Page(storePage({
       flameColor: s.wFin ? C.accent : C.accent600, flameLit: s.wFin,
       xp: `${into} / 500 积分`, xpPct: Math.round(into / 5),
       rulesOn: !!g.rules, rulesTxt: g.rules ? '收起规则' : '积分怎么算 ›',
-      mile: '下一个里程碑 · 深蹲 = 1× 体重', mileV: `${f1(sq)} / ${f1(bw)} kg`, milePct: Math.min(100, Math.round(sq / bw * 100))
+      mile: '下一个里程碑 · 深蹲 = 1× 体重', mileV: `${oneDecimal(sq)} / ${oneDecimal(bw)} kg`, milePct: Math.min(100, Math.round(sq / bw * 100))
     });
   },
   onRules() { setGame({ rules: !getState().game.rules }); }

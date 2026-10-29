@@ -30,10 +30,10 @@ public class WorkoutServiceImpl implements WorkoutService {
     @Override
     @Transactional
     public String save(long userId, WorkoutDTO dto) {
-        DateUtils.check(dto.getDate());
+        DateUtils.requireRecent(dto.getDate());
         Workout exist = findByClientId(userId, dto.getClientId());
         if (exist != null) { // 同一次训练再提交 = 整体更新（练完又加了组、删掉某个动作）
-            fill(exist, dto);
+            fillFromDto(exist, dto);
             workoutMapper.updateById(exist);
             workoutSetMapper.delete(new LambdaQueryWrapper<WorkoutSet>().eq(WorkoutSet::getWorkoutId, exist.getId()));
             insertSets(userId, exist.getId(), dto);
@@ -42,7 +42,7 @@ public class WorkoutServiceImpl implements WorkoutService {
         Workout w = new Workout();
         w.setUserId(userId);
         w.setClientId(dto.getClientId());
-        fill(w, dto);
+        fillFromDto(w, dto);
         try {
             workoutMapper.insert(w);
         } catch (DuplicateKeyException e) { // 并发重复提交
@@ -63,7 +63,7 @@ public class WorkoutServiceImpl implements WorkoutService {
 
     @Override
     public List<WorkoutDTO> list(long userId, int days) {
-        List<Workout> ws = workoutMapper.selectList(new LambdaQueryWrapper<Workout>().eq(Workout::getUserId, userId).ge(Workout::getWorkDate, DateUtils.since(days))
+        List<Workout> ws = workoutMapper.selectList(new LambdaQueryWrapper<Workout>().eq(Workout::getUserId, userId).ge(Workout::getWorkDate, DateUtils.startOfLastDays(days))
                 .orderByDesc(Workout::getWorkDate).orderByDesc(Workout::getId).last("limit 500"));
         if (ws.isEmpty()) return List.of();
         Map<Long, List<WorkoutSet>> setsByWorkout = new HashMap<>();
@@ -87,7 +87,7 @@ public class WorkoutServiceImpl implements WorkoutService {
     @Override
     public TrainingSummaryVO summary(long userId) {
         long all = workoutMapper.selectCount(new LambdaQueryWrapper<Workout>().eq(Workout::getUserId, userId));
-        long recent30 = workoutMapper.selectCount(new LambdaQueryWrapper<Workout>().eq(Workout::getUserId, userId).ge(Workout::getWorkDate, DateUtils.since(30)));
+        long recent30 = workoutMapper.selectCount(new LambdaQueryWrapper<Workout>().eq(Workout::getUserId, userId).ge(Workout::getWorkDate, DateUtils.startOfLastDays(30)));
         List<Workout> last = workoutMapper.selectList(new LambdaQueryWrapper<Workout>().eq(Workout::getUserId, userId).orderByDesc(Workout::getWorkDate).last("limit 5"));
         return new TrainingSummaryVO(all, recent30, last.isEmpty() ? null : last.get(0).getWorkDate(),
                 last.stream().map(w -> w.getWorkDate() + " " + w.getDayName() + "日 · " + w.getSetsCount() + " 组 · 容量 " + w.getVolume() + " kg").toList());
@@ -104,7 +104,7 @@ public class WorkoutServiceImpl implements WorkoutService {
     }
 
     /** 校验每组数值，计算总容量、总组数 */
-    private void fill(Workout w, WorkoutDTO d) {
+    private void fillFromDto(Workout w, WorkoutDTO d) {
         double volume = 0;
         int sets = 0;
         for (WorkoutDTO.Exercise e : d.getExercises()) {
@@ -132,15 +132,15 @@ public class WorkoutServiceImpl implements WorkoutService {
         for (WorkoutDTO.Exercise e : d.getExercises()) {
             seq++;
             if (e.getSets().isEmpty()) {
-                workoutSetMapper.insert(row(userId, workoutId, e, seq, 0, null));
+                workoutSetMapper.insert(toSetRow(userId, workoutId, e, seq, 0, null));
                 continue;
             }
             int no = 0;
-            for (WorkoutDTO.SetItem s : e.getSets()) workoutSetMapper.insert(row(userId, workoutId, e, seq, ++no, s));
+            for (WorkoutDTO.SetItem s : e.getSets()) workoutSetMapper.insert(toSetRow(userId, workoutId, e, seq, ++no, s));
         }
     }
 
-    private static WorkoutSet row(long userId, long workoutId, WorkoutDTO.Exercise e, int seq, int no, WorkoutDTO.SetItem s) {
+    private static WorkoutSet toSetRow(long userId, long workoutId, WorkoutDTO.Exercise e, int seq, int no, WorkoutDTO.SetItem s) {
         WorkoutSet r = new WorkoutSet();
         r.setWorkoutId(workoutId);
         r.setUserId(userId);

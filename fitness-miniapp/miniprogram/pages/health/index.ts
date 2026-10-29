@@ -2,7 +2,7 @@
 // 健康信息单独征得同意；照片读完服务端立即删除，读到的指标只存在手机里。
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
-import { note } from '../../store/actions';
+import { notify } from '../../store/actions';
 import type { AppState } from '../../store/state';
 import { aiReady, askAi, isBuiltin, parseJson } from '../../services/ai';
 import { agreePrivacy } from '../../services/auth';
@@ -42,7 +42,7 @@ function askConsent(): Promise<boolean> {
         wx.setStorageSync(CONSENT_KEY, 1);
         resolve(true);
       } catch (e) {
-        note('授权没提交成功', '联网后再试');
+        notify('授权没提交成功', '联网后再试');
         resolve(false);
       }
     },
@@ -58,11 +58,11 @@ Page(storePage({
   render() { update(this as any, buildView(getState(), this.ui.busy)); },
 
   async onUpload() {
-    if (!aiReady()) { note('AI 暂时不能用', isBuiltin() ? '今天的免费次数用完了' : '先在「AI 服务」里配置'); return; }
+    if (!aiReady()) { notify('AI 暂时不能用', isBuiltin() ? '今天的免费次数用完了' : '先在「AI 服务」里配置'); return; }
     if (!(await askConsent())) return;
-    pickImages(3, { title: '拍体检报告' }).then(paths => this.read(paths)).catch(() => { /* 取消或已提示原因 */ });
+    pickImages(3, { title: '拍体检报告' }).then(paths => this.readReport(paths)).catch(() => { /* 取消或已提示原因 */ });
   },
-  async read(paths: string[]) {
+  async readReport(paths: string[]) {
     this.ui.busy = true;
     this.render();
     try {
@@ -75,26 +75,26 @@ Page(storePage({
       const items = (j.items || []).slice(0, 20).map(x => [String(x.name), String(x.value), String(x.flag || '')] as [string, string, string]);
       if (!items.length) throw new Error('没读到指标');
       const tips = (j.adj || []).slice(0, 4).map(x => [String(x.t), String(x.why)] as [string, string]);
-      this.save({ name: `体检报告（${paths.length} 张照片）`, at: monthDay(today()), adj: {}, items, tips });
+      this.saveHealth({ name: `体检报告（${paths.length} 张照片）`, at: monthDay(today()), adj: {}, items, tips });
     } catch (e) {
-      note('没读出来', (e as Error).message === '没读到指标' ? '换一张更清楚的照片再试' : (e as Error).message || '稍后再试');
+      notify('没读出来', (e as Error).message === '没读到指标' ? '换一张更清楚的照片再试' : (e as Error).message || '稍后再试');
     }
     this.ui.busy = false;
     this.render();
   },
   onSample() {
-    this.save({ name: '示例体检报告', at: monthDay(today()), adj: {}, items: HEALTH_ITEMS.map(x => [...x] as [string, string, string]), tips: HEALTH_ADJ.map(x => [...x] as [string, string]) });
+    this.saveHealth({ name: '示例体检报告', at: monthDay(today()), adj: {}, items: HEALTH_ITEMS.map(x => [...x] as [string, string, string]), tips: HEALTH_ADJ.map(x => [...x] as [string, string]) });
   },
-  save(h: Health) { setState({ health: h }); },
-  onDelete() { setState({ health: null }); note('已删除', '读到的指标已从手机里删除'); },
-  setAdj(i: number, v: 'ok' | 'no' | null) {
+  saveHealth(h: Health) { setState({ health: h }); },
+  onDelete() { setState({ health: null }); notify('已删除', '读到的指标已从手机里删除'); },
+  setAdviceChoice(i: number, v: 'ok' | 'no' | null) {
     const h = getState().health;
     if (!h) return;
     const adj = { ...h.adj };
     if (v) adj[i] = v; else delete adj[i];
     setState({ health: { ...h, adj } });
   },
-  onOk(e: WechatMiniprogram.TouchEvent) { this.setAdj(Number(e.currentTarget.dataset.i), 'ok'); note('✓', '已采纳，之后的建议会按这条来'); },
-  onNo(e: WechatMiniprogram.TouchEvent) { this.setAdj(Number(e.currentTarget.dataset.i), 'no'); },
-  onUndo(e: WechatMiniprogram.TouchEvent) { this.setAdj(Number(e.currentTarget.dataset.i), null); }
+  onOk(e: WechatMiniprogram.TouchEvent) { this.setAdviceChoice(Number(e.currentTarget.dataset.i), 'ok'); notify('✓', '已采纳，之后的建议会按这条来'); },
+  onNo(e: WechatMiniprogram.TouchEvent) { this.setAdviceChoice(Number(e.currentTarget.dataset.i), 'no'); },
+  onUndo(e: WechatMiniprogram.TouchEvent) { this.setAdviceChoice(Number(e.currentTarget.dataset.i), null); }
 }));

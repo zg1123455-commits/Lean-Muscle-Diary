@@ -2,7 +2,7 @@
 // 全部是「状态 → 结果」的纯函数，页面和测试都直接调用。
 import { FEELS, PAIN, RANGES, SWAP, WD } from './constants';
 import type { PlanDay, PlanExercise } from './constants';
-import { f1 } from './format';
+import { oneDecimal } from './format';
 import { bigJump, equipOf, EQUIPS, nextWeight, prevWeight, snapWeight, stepFor } from './equipment';
 import { todayWeekday } from './date';
 import type { AppState, WorkSet } from '../store/state';
@@ -66,31 +66,31 @@ export function progOptions(s: AppState, e: PlanExercise, aiName: string): ProgP
   const [w, r] = e.last, B = s.body, q = s.qc || {}, minR = Math.min(...r), full = r.every(x => x >= e.hi);
   const tired = q.energy === 0 || (B.sleep != null && B.sleep < 6) || s.game.pain.length > 0;
   const eq = equipOf(e), E = EQUIPS[eq], st = stepFor(e, w), up = nextWeight(e, w), jump = bigJump(e, w), top = e.hi + 2;
-  const wt = (x: number) => (x ? `${f1(x)} kg` : '自重');
+  const weightLabel = (x: number) => (x ? `${oneDecimal(x)} kg` : '自重');
   const each = eq === 'dumbbell' ? '每只 ' : '';
   const O: ProgOption[] = [];
-  const add = (k: string, l: string, sub: string, w2: number, r2: number, n2?: number) => O.push({ k, l, sub, w: Math.max(0, Math.round(w2 * 100) / 100), r: r2, n: n2 });
+  const addOption = (k: string, l: string, sub: string, w2: number, r2: number, n2?: number) => O.push({ k, l, sub, w: Math.max(0, Math.round(w2 * 100) / 100), r: r2, n: n2 });
   let rec: string, why: string;
   if (full && w) {
     const reachedTop = r.every(x => x >= top);
-    if (tired) add('hold', `保持 ${wt(w)} × ${e.hi}`, '今天状态一般，先巩固', w, e.hi);
-    if (jump && !reachedTop) add('rep', `重量不变，每组冲 ${Math.min(top, minR + 1)} 下`, `做到 ${top} 下再换 ${each}${wt(up)}`, w, Math.min(top, minR + 1));
-    add('up', `${E.how} → ${each}${wt(up)} × ${e.lo}`, `+${f1(st)} kg${jump ? `，幅度 ${Math.round(st / w * 100)}%` : ''}`, up, e.lo);
-    add('set', `重量不变，加 1 组 → ${e.n + 1} 组`, '一个周期内最多用 1–2 次', w, e.hi, e.n + 1);
+    if (tired) addOption('hold', `保持 ${weightLabel(w)} × ${e.hi}`, '今天状态一般，先巩固', w, e.hi);
+    if (jump && !reachedTop) addOption('rep', `重量不变，每组冲 ${Math.min(top, minR + 1)} 下`, `做到 ${top} 下再换 ${each}${weightLabel(up)}`, w, Math.min(top, minR + 1));
+    addOption('up', `${E.how} → ${each}${weightLabel(up)} × ${e.lo}`, `+${oneDecimal(st)} kg${jump ? `，幅度 ${Math.round(st / w * 100)}%` : ''}`, up, e.lo);
+    addOption('set', `重量不变，加 1 组 → ${e.n + 1} 组`, '一个周期内最多用 1–2 次', w, e.hi, e.n + 1);
     rec = tired ? 'hold' : jump && !reachedTop ? 'rep' : 'up';
-    why = `${tired ? '睡得少或状态一般，今天先保持。' : ''}上次 ${r.length} 组都做满 ${e.hi} 下。${E.l}最小只能加 ${f1(st)} kg（${E.how}）`
-      + (jump && !reachedTop ? `，对 ${each}${wt(w)} 来说跳得大，先同重量把每组做到 ${top} 下，再换 ${wt(up)}、回到 ${e.lo} 下。` : `，加重后回到 ${e.lo} 下是正常的，之后再一下一下涨回 ${e.hi}。`);
+    why = `${tired ? '睡得少或状态一般，今天先保持。' : ''}上次 ${r.length} 组都做满 ${e.hi} 下。${E.l}最小只能加 ${oneDecimal(st)} kg（${E.how}）`
+      + (jump && !reachedTop ? `，对 ${each}${weightLabel(w)} 来说跳得大，先同重量把每组做到 ${top} 下，再换 ${weightLabel(up)}、回到 ${e.lo} 下。` : `，加重后回到 ${e.lo} 下是正常的，之后再一下一下涨回 ${e.hi}。`);
   } else if (full) {
-    add('rep', `每组 +1 下 → 自重 × ${e.hi + 1}`, '自重动作先加次数', 0, e.hi + 1);
-    add('set', `加 1 组 → ${e.n + 1} 组`, '一个周期内最多用 1–2 次', 0, e.hi, e.n + 1);
-    add('load', `负重 2.5 kg × ${e.lo}`, '腰挂杠铃片或夹一只哑铃', 2.5, e.lo);
+    addOption('rep', `每组 +1 下 → 自重 × ${e.hi + 1}`, '自重动作先加次数', 0, e.hi + 1);
+    addOption('set', `加 1 组 → ${e.n + 1} 组`, '一个周期内最多用 1–2 次', 0, e.hi, e.n + 1);
+    addOption('load', `负重 2.5 kg × ${e.lo}`, '腰挂杠铃片或夹一只哑铃', 2.5, e.lo);
     rec = 'rep';
     why = `上次 ${r.length} 组都做满 ${e.hi} 下。自重动作先加次数，稳定超过 ${e.hi + 2} 下再考虑负重。`;
   } else {
     const nr = Math.min(e.hi, minR + 1), down = prevWeight(e, w);
-    add('rep', `重量不变，每组争取 ${nr} 下`, `上次最少 ${minR} 下`, w, nr);
-    add('same', `按上次练 · ${wt(w)} × ${minR}`, '不调整', w, minR);
-    if (w && down < w) add('down', `减到 ${each}${wt(down)}，把 ${e.hi} 下做满`, '同重量卡住两次时再用', down, e.hi);
+    addOption('rep', `重量不变，每组争取 ${nr} 下`, `上次最少 ${minR} 下`, w, nr);
+    addOption('same', `按上次练 · ${weightLabel(w)} × ${minR}`, '不调整', w, minR);
+    if (w && down < w) addOption('down', `减到 ${each}${weightLabel(down)}，把 ${e.hi} 下做满`, '同重量卡住两次时再用', down, e.hi);
     rec = 'rep';
     why = `上次 ${r.join(' / ')} 下，还没全部做满 ${e.hi} 下。重量先不动，每组多做 1 下，做满再加重。`;
   }
@@ -105,8 +105,8 @@ export interface Target { w: number; r: number; n?: number; why: string; first?:
 export function targetOf(s: AppState, e: PlanExercise, aiName: string): Target {
   const [w, r] = e.last, adj = s.game.adj;
   if (s.coldN === 0) return { w: w || 0, r: e.hi, why: `第一次练，还没有你的记录。先用能标准做 ${e.hi} 下的轻重量试，做完自动记为起点，下次再按你的表现调整。`, first: true };
-  if ((s.rej || {})[e.name] && r.length) return { w, r: Math.min(...r), why: `按上次的 ${w ? f1(w) + ' kg' : '自重'} × ${Math.min(...r)} 练，不自动加重。想加时点「恢复建议」` };
-  if (adj < 1 && w) return { w: snapWeight(e, w * adj), r: e.lo, why: `${s.game.adjWhy}：上次 ${f1(w)} kg，这次用 ${Math.round(adj * 100)}%，动作做标准就好` };
+  if ((s.rej || {})[e.name] && r.length) return { w, r: Math.min(...r), why: `按上次的 ${w ? oneDecimal(w) + ' kg' : '自重'} × ${Math.min(...r)} 练，不自动加重。想加时点「恢复建议」` };
+  if (adj < 1 && w) return { w: snapWeight(e, w * adj), r: e.lo, why: `${s.game.adjWhy}：上次 ${oneDecimal(w)} kg，这次用 ${Math.round(adj * 100)}%，动作做标准就好` };
   if (!r.length) return { w, r: e.lo, why: '新加的动作，先用这个重量试，做完自动记为基准' };
   const P = progOptions(s, e, aiName), k = (s.prog || {})[e.name] ?? P.rec, o = P.opts.find(x => x.k === k) || P.opts[0];
   return { w: o.w, r: o.r, n: o.n, why: P.why, P, k: o.k };
@@ -127,14 +127,14 @@ export function nextTarget(e: PlanExercise, sets: WorkSet[]): string {
   const w = Math.max(...sets.map(x => x.w)), top = sets.filter(x => x.w === w), fs = top.map(x => x.f);
   const eq = equipOf(e), each = eq === 'dumbbell' ? '每只 ' : '', up = nextWeight(e, w), minR = Math.min(...top.map(x => x.r));
   if (top.length >= e.n && top.every(x => x.r >= e.hi)) {
-    if (fs.includes('力竭')) return `下次 ${w ? f1(w) + ' kg' : '自重'} 不加，有组做到力竭，先把 ${e.hi} 下做稳`;
+    if (fs.includes('力竭')) return `下次 ${w ? oneDecimal(w) + ' kg' : '自重'} 不加，有组做到力竭，先把 ${e.hi} 下做稳`;
     if (!w) return `下次自重每组 ${e.hi + 1} 下`;
-    if (bigJump(e, w) && minR < e.hi + 2) return `下次 ${each}${f1(w)} kg 每组冲 ${Math.min(e.hi + 2, minR + 1)} 下，做到 ${e.hi + 2} 下再换 ${f1(up)} kg（${EQUIPS[eq].l}最小一档就是 +${f1(up - w)} kg）`;
-    if (fs.length && fs.every(f => f === '轻松') && !bigJump(e, up)) return `下次 ${each}${f1(nextWeight(e, up))} kg × ${e.lo}（每组都轻松，多加一档）`;
-    return `下次 ${each}${f1(up)} kg × ${e.lo}（${EQUIPS[eq].how}）`;
+    if (bigJump(e, w) && minR < e.hi + 2) return `下次 ${each}${oneDecimal(w)} kg 每组冲 ${Math.min(e.hi + 2, minR + 1)} 下，做到 ${e.hi + 2} 下再换 ${oneDecimal(up)} kg（${EQUIPS[eq].l}最小一档就是 +${oneDecimal(up - w)} kg）`;
+    if (fs.length && fs.every(f => f === '轻松') && !bigJump(e, up)) return `下次 ${each}${oneDecimal(nextWeight(e, up))} kg × ${e.lo}（每组都轻松，多加一档）`;
+    return `下次 ${each}${oneDecimal(up)} kg × ${e.lo}（${EQUIPS[eq].how}）`;
   }
-  if (fs.filter(f => f === '力竭').length >= 2) return `下次 ${w ? f1(w) + ' kg' : '自重'}，多组力竭，下次还做不到就降到 ${f1(prevWeight(e, w))} kg`;
-  return `下次 ${w ? f1(w) + ' kg' : '自重'}，每组争取 ${Math.min(e.hi, Math.min(...top.map(x => x.r)) + 1)} 下`;
+  if (fs.filter(f => f === '力竭').length >= 2) return `下次 ${w ? oneDecimal(w) + ' kg' : '自重'}，多组力竭，下次还做不到就降到 ${oneDecimal(prevWeight(e, w))} kg`;
+  return `下次 ${w ? oneDecimal(w) + ' kg' : '自重'}，每组争取 ${Math.min(e.hi, Math.min(...top.map(x => x.r)) + 1)} 下`;
 }
 
 /** 热身组：[重量, 次数, 标签（空杆）]。大动作逐级加到目标的 85%，小动作一组 50% × 10 */

@@ -60,7 +60,7 @@ public class FileServiceImpl implements FileService {
         return new FileUploadVO(id, getUrl(id));
     }
 
-    private FileObject load(String id) {
+    private FileObject requireFile(String id) {
         if (id == null || !id.matches("\\d{1,19}")) throw BizException.of(ErrorCode.NOT_FOUND);
         FileObject f = fileObjectMapper.selectById(Long.parseLong(id));
         if (f == null) throw BizException.of(ErrorCode.NOT_FOUND);
@@ -69,13 +69,13 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public void requireOwned(String fileId, long userId, String purpose) {
-        FileObject f = load(fileId);
+        FileObject f = requireFile(fileId);
         if (f.getUserId() == null || f.getUserId() != userId || !f.getPurpose().equals(purpose)) throw BizException.of(ErrorCode.NOT_FOUND);
     }
 
     @Override
     public String getUrl(String fileId) {
-        FileObject f = load(fileId);
+        FileObject f = requireFile(fileId);
         try {
             return storage.signedUrl(f.getObjectKey());
         } catch (Exception e) {
@@ -85,7 +85,7 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public byte[] read(String fileId) {
-        FileObject f = load(fileId);
+        FileObject f = requireFile(fileId);
         try {
             return storage.get(f.getObjectKey());
         } catch (Exception e) {
@@ -95,7 +95,7 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public FileVO getMeta(String fileId) {
-        return toVO(load(fileId));
+        return toVO(requireFile(fileId));
     }
 
     @Override
@@ -109,7 +109,7 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public void delete(String fileId) {
-        remove(load(fileId));
+        remove(requireFile(fileId));
     }
 
     @Override

@@ -1,7 +1,7 @@
 // 饮食：今天的蛋白质和热量、拍照记餐、照搬昨天、手动输入（AI 估算）、按餐分组的记录、AI 推荐下一餐
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
-import { addMeal, mealCheer, note } from '../../store/actions';
+import { addMeal, mealCheer, notify } from '../../store/actions';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
 import { aiReady, askAi, parseJson } from '../../services/ai';
@@ -73,10 +73,10 @@ Page(storePage({
   },
   onCaptureOpen() { setSheet(this, { capturing: true }, SHEETS); },
   onCaptureClose() { setSheet(this, { capturing: false }, SHEETS); },
-  onCaptureError(e: WechatMiniprogram.CustomEvent) { note(e.detail.t, e.detail.l); },
+  onCaptureError(e: WechatMiniprogram.CustomEvent) { notify(e.detail.t, e.detail.l); },
   onSame() {
     const s = getState(), nx = nextSlot(s), fav = records.favorites[SLOT_INDEX[nx]];
-    if (!fav || !fav[1]) { note('还没有可以照搬的记录', '先拍照或手动记一次'); return; }
+    if (!fav || !fav[1]) { notify('还没有可以照搬的记录', '先拍照或手动记一次'); return; }
     setState({ mealSlot: nx });
     addMeal(fav[1], fav[2], fav[3], '照搬昨天' + nx + ' · 一键记', nx);
   },
@@ -119,7 +119,7 @@ Page(storePage({
     items.forEach(x => addMeal(x.name, x.p, x.kcal, by, x.slot));
     this.setData({ sayBusy: false });
     setSheet(this, { sayOpen: false }, SHEETS);
-    note('记好了', items.length > 1 ? `拆成 ${items.length} 条` : `${items[0].name} · ${items[0].p} g 蛋白质`);
+    notify('记好了', items.length > 1 ? `拆成 ${items.length} 条` : `${items[0].name} · ${items[0].p} g 蛋白质`);
   },
   onManual() {
     setState({ mealSlot: nextSlot(getState()), recs: null });
@@ -172,7 +172,7 @@ Page(storePage({
         setSheet(this, { mealSheet: false }, SHEETS);
         addMeal(j.name, Math.round(j.protein), Math.round(j.kcal), '拍照识别 · AI');
       } catch (e) {
-        note('没认出来', aiReady() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');
+        notify('没认出来', aiReady() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');
       }
       this.ui.photoBusy = false;
         this.render();

@@ -3,7 +3,7 @@
 import { RANGES } from '../utils/constants';
 import type { PlanExercise } from '../utils/constants';
 import { isRequired, requiredFirstOrder } from '../utils/training';
-import { note } from './actions';
+import { notify } from './actions';
 import { getState, setState } from './index';
 import type { WorkSet } from './state';
 
@@ -76,11 +76,11 @@ export function removeExercise(di: number, ei: number, today: boolean): boolean 
 export function moveExercise(di: number, ei: number, delta: number, today: boolean): number {
   const s = getState(), ex = s.plan[di].ex, j = ei + delta;
   if (j < 0 || j >= ex.length) return ei;
-  if (today && isRequired(ex[ei]) !== isRequired(ex[j])) { note('顺序', '必练固定在前，选练在后'); return ei; }
-  const swap = <T>(a: T[]): T[] => { const b = [...a]; [b[ei], b[j]] = [b[j], b[ei]]; return b; };
-  const patch: Record<string, unknown> = { plan: s.plan.map((d, i) => (i !== di ? d : { ...d, ex: swap(d.ex) })) };
+  if (today && isRequired(ex[ei]) !== isRequired(ex[j])) { notify('顺序', '必练固定在前，选练在后'); return ei; }
+  const swapWithNeighbor = <T>(a: T[]): T[] => { const b = [...a]; [b[ei], b[j]] = [b[j], b[ei]]; return b; };
+  const patch: Record<string, unknown> = { plan: s.plan.map((d, i) => (i !== di ? d : { ...d, ex: swapWithNeighbor(d.ex) })) };
   if (di === s.dayIdx) {
-    patch.wSets = swap<WorkSet[]>(s.wSets);
+    patch.wSets = swapWithNeighbor<WorkSet[]>(s.wSets);
     if (today) patch.wEx = j;
   }
   setState(patch as any);

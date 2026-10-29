@@ -1,10 +1,10 @@
 // 首次引导（3 步）：目标 → 基本信息（算每日蛋白质和热量）→ 训练计划和训练日
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
-import { note, setNumber, toggleTrainingDay, useRecommendedSchedule } from '../../store/actions';
+import { notify, setNumber, toggleTrainingDay, useRecommendedSchedule } from '../../store/actions';
 import { GOAL_EFFECT, GOALS, PROFILE_FIELDS } from '../../utils/constants';
-import { C, accentA } from '../../utils/colors';
-import { f1, thousands } from '../../utils/format';
+import { C, accentAlpha } from '../../utils/colors';
+import { oneDecimal, thousands } from '../../utils/format';
 import { dailyTargets } from '../../utils/nutrition';
 import { dayChips, planList } from '../../utils/view-helpers';
 import type { AppState } from '../../store/state';
@@ -15,18 +15,18 @@ function buildView(s: AppState, open: Record<number, boolean>) {
   const step = s.obStep, p = s.profile, T = dailyTargets(s), custom = s.sched.mode === 'custom';
   return {
     step,
-    bars: [0, 1, 2].map(i => ({ bg: i <= step ? C.accent : C.n800, sh: i <= step ? `0 0 8px ${accentA(50)}` : 'none' })),
+    bars: [0, 1, 2].map(i => ({ bg: i <= step ? C.accent : C.n800, sh: i <= step ? `0 0 8px ${accentAlpha(50)}` : 'none' })),
     kicker: `${step + 1} / 3`,
     // 第 1 步：目标
     goals: GOALS.map(([k, l, d]) => {
       const on = p.goal === k;
-      return { k, l, d, eff: GOAL_EFFECT[k], bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.text, bg: on ? accentA(10) : 'transparent' };
+      return { k, l, d, eff: GOAL_EFFECT[k], bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.text, bg: on ? accentAlpha(10) : 'transparent' };
     }),
     // 第 2 步：基本信息
     sexes: ['男', '女'].map(x => ({ l: x, bd: p.sex === x ? C.accent : C.divider, fg: p.sex === x ? C.accent200 : C.text })),
-    fields: Object.entries(PROFILE_FIELDS).map(([k, [l, u, d]]) => ({ k, l, u, d, v: (p as any)[k] == null ? '—' : f1((p as any)[k]) })),
+    fields: Object.entries(PROFILE_FIELDS).map(([k, [l, u, d]]) => ({ k, l, u, d, v: (p as any)[k] == null ? '—' : oneDecimal((p as any)[k]) })),
     target: `每天蛋白质 ${T.p} g · 热量约 ${thousands(T.kcal)} kcal`,
-    targetWhy: `蛋白质 = 体重的斤数（${f1(p.weight * 2)} 斤）；热量按「${T.g[1]}」${T.g[3] > 0 ? '小幅盈余' : T.g[3] < 0 ? '适度缺口' : '持平'}`,
+    targetWhy: `蛋白质 = 体重的斤数（${oneDecimal(p.weight * 2)} 斤）；热量按「${T.g[1]}」${T.g[3] > 0 ? '小幅盈余' : T.g[3] < 0 ? '适度缺口' : '持平'}`,
     // 第 3 步：训练计划
     modes: MODES.filter(([k]) => k === (custom ? 'custom' : 'rec')).map(([k, l, d]) => ({ k, l, d, tag: k === 'rec' ? '推荐' : '', bd: C.accent, fg: C.accent200 })),
     altText: custom ? '改回推荐安排' : '想自己选哪几天练？',
@@ -55,7 +55,7 @@ Page(storePage({
 
   onSkip() {
     setState({ onboarded: true });
-    note('已用默认设置', '身高体重之后在「我的」里补');
+    notify('已用默认设置', '身高体重之后在「我的」里补');
     wx.switchTab({ url: '/pages/home/index' });
   },
   onPickGoal(e: WechatMiniprogram.TouchEvent) {

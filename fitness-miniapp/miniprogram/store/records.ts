@@ -4,7 +4,7 @@
 import { STARTER } from '../utils/constants';
 import type { PlanDay, PlanExercise } from '../utils/constants';
 import { DAY_MS, daysBetween, fromIso, labelWithWeekday, mondayOf, monthDay, shortLabel, toIso, today } from '../utils/date';
-import { f1, signed, thousands } from '../utils/format';
+import { oneDecimal, signed, thousands } from '../utils/format';
 
 export interface SetRecord { w: number; r: number; f: string }
 export interface ExerciseRecord { name: string; lo: number; hi: number; big: boolean; sets: SetRecord[] }
@@ -165,11 +165,11 @@ class RecordStore {
       if (b.waist != null || b.chest != null || b.bf != null) ph.push([shortLabel(fromIso(b.date)), daysBetween(first, fromIso(b.date)) + 1, last.weight || 0, last.waist || 0, last.chest || 0, last.bf || 0]);
     });
     this.photoRows = ph;
-    const diff = (i: number, l: string, u: string): [string, string, string, string] => {
+    const photoChangeRow = (i: number, l: string, u: string): [string, string, string, string] => {
       const a = ph[0][i] as number, z = ph[ph.length - 1][i] as number, d = Math.round((z - a) * 10) / 10;
-      return [l, `${f1(a)} ${u}`, `${f1(z)} ${u}`, d ? `${signed(d)} ${u}` : '持平'];
+      return [l, `${oneDecimal(a)} ${u}`, `${oneDecimal(z)} ${u}`, d ? `${signed(d)} ${u}` : '持平'];
     };
-    this.photoDiff = ph.length ? [diff(2, '体重', 'kg'), diff(3, '腰围', 'cm'), diff(4, '胸围', 'cm'), diff(5, '体脂率', '%')] : [];
+    this.photoDiff = ph.length ? [photoChangeRow(2, '体重', 'kg'), photoChangeRow(3, '腰围', 'cm'), photoChangeRow(4, '胸围', 'cm'), photoChangeRow(5, '体脂率', '%')] : [];
 
     this.rebuildCycle();
     this.rebuildFavorites();
@@ -191,23 +191,23 @@ class RecordStore {
     const cs = new Date(start.getTime() + idx * 28 * DAY_MS), ce = new Date(cs.getTime() + 27 * DAY_MS);
     // 有上一个完整周期就总结上一个，否则总结本周期到目前为止
     const ri = idx > 0 ? idx - 1 : idx, rs = new Date(start.getTime() + ri * 28 * DAY_MS), re = new Date(rs.getTime() + 27 * DAY_MS);
-    const inR = W.filter(w => { const d = fromIso(w.date); return d >= rs && d <= re; }).reverse();
-    const vol = inR.reduce((a, w) => a + volumeOf(w), 0);
-    const weekVol = (k: number) => inR.filter(w => Math.floor(daysBetween(rs, fromIso(w.date)) / 7) === k).reduce((a, w) => a + volumeOf(w), 0);
+    const inRange = W.filter(w => { const d = fromIso(w.date); return d >= rs && d <= re; }).reverse();
+    const vol = inRange.reduce((a, w) => a + volumeOf(w), 0);
+    const weekVol = (k: number) => inRange.filter(w => Math.floor(daysBetween(rs, fromIso(w.date)) / 7) === k).reduce((a, w) => a + volumeOf(w), 0);
     const v1 = weekVol(0), v4 = weekVol(idx > 0 ? 3 : week - 1);
-    const bodyIn = (k: 'weight' | 'waist') => this.body.filter(b => b[k] != null && fromIso(b.date) >= rs && fromIso(b.date) <= re).map(b => Number(b[k]));
-    const delta = (k: 'weight' | 'waist', l: string, u: string): [string, string, string] => {
-      const v = bodyIn(k);
+    const bodyValuesInCycle = (k: 'weight' | 'waist') => this.body.filter(b => b[k] != null && fromIso(b.date) >= rs && fromIso(b.date) <= re).map(b => Number(b[k]));
+    const bodyDeltaRow = (k: 'weight' | 'waist', l: string, u: string): [string, string, string] => {
+      const v = bodyValuesInCycle(k);
       return [l, v.length > 1 ? signed(Math.round((v[v.length - 1] - v[0]) * 10) / 10) || '0' : '—', u];
     };
-    const change = (k: 'weight' | 'waist', u: string): [string, string] => {
-      const v = bodyIn(k);
+    const bodyChange = (k: 'weight' | 'waist', u: string): [string, string] => {
+      const v = bodyValuesInCycle(k);
       if (!v.length) return ['—', ''];
       const d = Math.round((v[v.length - 1] - v[0]) * 10) / 10;
-      return [`${f1(v[0])} → ${f1(v[v.length - 1])} ${u}`, d ? `${signed(d)} ${u}` : '持平'];
+      return [`${oneDecimal(v[0])} → ${oneDecimal(v[v.length - 1])} ${u}`, d ? `${signed(d)} ${u}` : '持平'];
     };
     const firstTop: Record<string, number> = {}, bestTop: Record<string, number> = {};
-    inR.forEach(w => w.exercises.forEach(e => {
+    inRange.forEach(w => w.exercises.forEach(e => {
       if (!e.big) return;
       const ws = e.sets.filter(s => s.w > 0);
       if (!ws.length) return;
@@ -215,21 +215,21 @@ class RecordStore {
       if (firstTop[e.name] == null) firstTop[e.name] = top;
       bestTop[e.name] = Math.max(bestTop[e.name] || 0, top);
     }));
-    const pr: [string, string][] = Object.keys(firstTop).slice(0, 4).map(n => [n, `${f1(firstTop[n])} → ${f1(bestTop[n])} kg`]);
+    const pr: [string, string][] = Object.keys(firstTop).slice(0, 4).map(n => [n, `${oneDecimal(firstTop[n])} → ${oneDecimal(bestTop[n])} kg`]);
     const up = pr.filter(([n]) => bestTop[n] > firstTop[n]).map(([n]) => n);
-    const done = inR.length;
+    const done = inRange.length;
     this.cycle = {
       cur: `第 ${idx + 1} 周期 · 第 ${week} 周`,
       curSub: `还剩 ${daysBetween(t, ce) + 1} 天 · 完成 +200`,
       k: `第 ${ri + 1} 周期 · ${monthDay(rs)} – ${monthDay(re)}`,
       h: idx > 0 ? `4 周练了 ${done} 次${done >= planned4 ? '，一次没落' : `，计划 ${planned4} 次`}` : `本周期已练 ${done} 次 · 第 ${week} / 4 周`,
       doneWeeks: week - 1, done, planned: planned4,
-      big: [delta('weight', '体重', 'kg'), delta('waist', '腰围', 'cm')],
+      big: [bodyDeltaRow('weight', '体重', 'kg'), bodyDeltaRow('waist', '腰围', 'cm')],
       stats: [
         ['训练', `${done} / ${planned4} 次`, `完成率 ${Math.round(done / planned4 * 100)}%`],
         ['总容量', `${thousands(vol)} kg`, v1 && v4 && v4 !== v1 ? `最近一周比第 1 周 ${v4 > v1 ? '+' : '−'}${Math.round(Math.abs(v4 - v1) / v1 * 100)}%` : '练完自动累计'],
-        ['体重', ...change('weight', 'kg')],
-        ['腰围', ...change('waist', 'cm')]
+        ['体重', ...bodyChange('weight', 'kg')],
+        ['腰围', ...bodyChange('waist', 'cm')]
       ],
       pr,
       ai: up.length ? `${up.join('、')}在涨，继续按计划一次比一次多一点。` : pr.length ? '重量还没有变化：先把每组次数做满，再加重。' : '完成大动作训练后，这里会显示每个动作的变化。'
@@ -243,19 +243,19 @@ class RecordStore {
     const mDays = new Set(M.map(m => m.date)).size, p = M.reduce((a, m) => a + (m.protein || 0), 0), kc = M.reduce((a, m) => a + (m.kcal || 0), 0);
     const avgP = mDays ? Math.round(p / mDays) : 0, avgK = mDays ? Math.round(kc / mDays) : 0;
     const ws = B.filter(b => b.weight != null).map(b => Number(b.weight)), sl = B.filter(b => b.sleep != null).map(b => Number(b.sleep));
-    const wTxt = !ws.length ? (days === 1 ? '未记录' : '—') : days === 1 ? `${f1(ws[ws.length - 1])} kg` : `${signed(Math.round((ws[ws.length - 1] - ws[0]) * 10) / 10) || '0'} kg`;
+    const wTxt = !ws.length ? (days === 1 ? '未记录' : '—') : days === 1 ? `${oneDecimal(ws[ws.length - 1])} kg` : `${signed(Math.round((ws[ws.length - 1] - ws[0]) * 10) / 10) || '0'} kg`;
     const sets = W.reduce((a, w) => a + w.exercises.reduce((b, e) => b + e.sets.length, 0), 0), vol = W.reduce((a, w) => a + volumeOf(w), 0);
     return [[`${W.length} 次`, `${avgP} g`, wTxt], [
       ['训练', W.length ? `${days} 天里练了 ${W.length} 次，共 ${sets} 组，总容量 ${thousands(vol)} kg。` : '这段时间还没有训练记录。'],
       ['饮食', mDays ? `记录了 ${mDays} 天饮食，蛋白质日均 ${avgP} g，热量日均 ${thousands(avgK)} kcal。` : '这段时间还没有饮食记录。'],
-      ['身体', ws.length ? `体重 ${f1(ws[0])} → ${f1(ws[ws.length - 1])} kg${sl.length ? `，睡眠平均 ${f1(sl.reduce((a, x) => a + x, 0) / sl.length)} 小时` : ''}。` : '这段时间还没称体重。']
+      ['身体', ws.length ? `体重 ${oneDecimal(ws[0])} → ${oneDecimal(ws[ws.length - 1])} kg${sl.length ? `，睡眠平均 ${oneDecimal(sl.reduce((a, x) => a + x, 0) / sl.length)} 小时` : ''}。` : '这段时间还没称体重。']
     ]];
   }
 
   /** 「照搬昨天 / 常吃」：昨天同一餐优先，其次这一餐最常吃的，再次所有餐里最常吃的 */
   private rebuildFavorites() {
     const y = toIso(new Date(today().getTime() - DAY_MS)), M = this.meals;
-    const most = (list: MealRecord[]) => {
+    const mostEaten = (list: MealRecord[]) => {
       const c: Record<string, { n: number; m: MealRecord }> = {};
       list.forEach(m => { c[m.text] = c[m.text] || { n: 0, m }; c[m.text].n++; });
       return Object.values(c).sort((a, b) => b.n - a.n)[0];
@@ -263,7 +263,7 @@ class RecordStore {
     this.favorites = ['早餐', '午餐', '晚餐', '加餐'].map(slot => {
       const yd = M.filter(m => m.date === y && m.slot === slot).pop();
       if (yd) return [`昨天${slot}`, yd.text, yd.protein || 0, yd.kcal || 0] as [string, string, number, number];
-      const f = most(M.filter(m => m.slot === slot)) || most(M);
+      const f = mostEaten(M.filter(m => m.slot === slot)) || mostEaten(M);
       return f ? [`常吃 · ${f.n} 次`, f.m.text, f.m.protein || 0, f.m.kcal || 0] as [string, string, number, number] : ['', '', 0, 0] as [string, string, number, number];
     });
   }

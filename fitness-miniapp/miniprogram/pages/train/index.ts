@@ -2,16 +2,16 @@
 // 练完显示「下次这样练」，可以让 AI 点评。
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
-import { award, note } from '../../store/actions';
+import { awardXp, notify } from '../../store/actions';
 import { records } from '../../store/records';
 import { swapExercise } from '../../store/plan';
 import type { AppState, WorkSet } from '../../store/state';
 import { aiName, aiReady, askAi, parseJson } from '../../services/ai';
 import { DEFAULT_FEATURES, FEELS, TIPS, TIPS_DEF } from '../../utils/constants';
-import { C, accentA, textA } from '../../utils/colors';
+import { C, accentAlpha, textAlpha } from '../../utils/colors';
 import { thisMonday } from '../../utils/date';
-import { cheer } from '../../utils/device';
-import { f1, thousands, weightText } from '../../utils/format';
+import { playCheer } from '../../utils/device';
+import { oneDecimal, thousands, weightText } from '../../utils/format';
 import { PROG_SYS, SWAP_SYS, SYS } from '../../utils/prompts';
 import { setSheet } from '../../utils/tab-bar';
 import { currentInput, currentPlan, e1rm, healthNote, isRequired, kcalOf, nextTarget, painOf, restSec, setsOf, swapAlternatives, warmupSets } from '../../utils/training';
@@ -80,12 +80,12 @@ function buildView(s: AppState, ui: TrainUi) {
       const d = sets[j], act = cur && j === sets.length && !xp;
       rows.push({
         no: j + 1, prev: x.last[1][j] != null ? weightText(x.last[0]) + '×' + x.last[1][j] : '—', v: d ? weightText(d.w) + ' × ' + d.r : act ? weightText(c.w) + ' × ' + c.r : '',
-        mark: d ? '✓' : '', fg: d ? C.text : C.accent200, bg: act ? accentA(12) : 'transparent', mbd: d ? C.accent : C.n600, mbg: d ? C.accent : 'transparent'
+        mark: d ? '✓' : '', fg: d ? C.text : C.accent200, bg: act ? accentAlpha(12) : 'transparent', mbd: d ? C.accent : C.n600, mbg: d ? C.accent : 'transparent'
       });
     }
     return {
       i, name: x.name, sub: xp ? '今天暂停' : n + ' 组 · 每组 ' + x.lo + '–' + x.hi + ' 下', req: rq ? '必练' : '选练',
-      reqBd: rq ? C.accent : C.n600, reqBg: rq ? accentA(14) : 'transparent', reqFg: rq ? C.accent200 : C.n300,
+      reqBd: rq ? C.accent : C.n600, reqBg: rq ? accentAlpha(14) : 'transparent', reqFg: rq ? C.accent200 : C.n300,
       cnt: Math.min(sets.length, n) + ' / ' + n, bd: cur ? C.accent : 'transparent', rows, open: cur,
       nameFg: sets.length >= n || xp ? C.n500 : C.text, mark: sets.length >= n ? '✓' : xp ? '–' : String(i + 1), markFg: sets.length >= n ? C.accent300 : C.n500,
       brief: xp ? '今天暂停' : sets.length >= n ? sets.map(d => d.r).join(' / ') + ' 下 · ' + weightText(sets[0].w) : sets.length ? '做了 ' + sets.length + ' / ' + n + ' 组' : n + ' 组 · ' + (x.last[0] ? '上次 ' + weightText(x.last[0]) : x.lo + '–' + x.hi + ' 下')
@@ -114,7 +114,7 @@ function buildView(s: AppState, ui: TrainUi) {
     pos: `第 ${s.wEx + 1} / ${ex.length} 个动作`, posChev: ui.listOpen ? 'rotate(180deg)' : 'none', progPct: Math.round(ex.reduce((a, x, i) => a + Math.min((s.wSets[i] || []).length, setsOf(s, x, name)), 0) / tot * 100),
     listOpen: ui.listOpen, tabs, switchText: ui.view === 'list' ? '回到单个动作' : '查看全部动作和组',
     fin: s.wFin, focus: ui.view === 'focus', list,
-    name: e.name, menuOpen: ui.menuOpen, menuBg: ui.menuOpen ? textA(8) : 'transparent',
+    name: e.name, menuOpen: ui.menuOpen, menuBg: ui.menuOpen ? textAlpha(8) : 'transparent',
     menu: [
       ...(!s.wFin && !all && !req && !pz ? [{ k: 'skip', l: '跳过这个动作', sub: '选练' }] : []),
       { k: 'tip', l: '动作要点和示意图', sub: '' }, { k: 'swap', l: '换一个动作', sub: '器械被占时' }, { k: 'edit', l: '调整组数和次数', sub: `${e.lo}–${e.hi} 下 × ${e.n} 组` },
@@ -124,19 +124,19 @@ function buildView(s: AppState, ui: TrainUi) {
     tipOpen: ui.tipOpen, tipImage: (tipImages() as Record<string, string>)[e.name] || '', tips: (TIPS[e.name] || TIPS_DEF).map((t, i) => ({ n: i + 1, t })),
     // 热身
     wuPending, wuHead: wuNext ? `热身 ${Math.min(wuDone.length + 1, wuList.length)} / ${wuList.length}${wuNext[2] ? ' · 空杆' : ''} · 不计入成绩` : '',
-    wuNow: wuNext ? `${wuNext[2] ? '20 kg' : f1(wuNext[0]) + ' kg'} × ${wuNext[1]}` : '',
+    wuNow: wuNext ? `${wuNext[2] ? '20 kg' : oneDecimal(wuNext[0]) + ' kg'} × ${wuNext[1]}` : '',
     wuBars: wuList.map((_, i) => ({ i, bar: i < wuDone.length ? C.accent : i === wuDone.length ? C.accent700 : C.n800 })),
     // 重量和次数
     notPaused: !pz && !wuPending, paused: !!pz,
     pauseText: pz && s.game.painLvl === 2 ? '你标记了剧痛或麻木，今天的训练全部暂停。请先就医，确认没有问题后再练。' : pz ? `你标记了${pz}不适，这个动作今天暂停。可以在首页取消标记。疼痛持续或加重请就医。` : '',
-    w: f1(c.w), r: c.r, range: e.lo + '–' + e.hi,
-    upOn: Math.abs(up) > 0.01 && Math.abs(c.w - c.t.w) < 0.01, up: (up > 0 ? '↑ ' : '↓ ') + f1(Math.abs(up)),
+    w: oneDecimal(c.w), r: c.r, range: e.lo + '–' + e.hi,
+    upOn: Math.abs(up) > 0.01 && Math.abs(c.w - c.t.w) < 0.01, up: (up > 0 ? '↑ ' : '↓ ') + oneDecimal(Math.abs(up)),
     hint: hasLast ? '上次 ' + weightText(lw) + (lw ? ' kg' : '') + ' × ' + (lr.every(r => r === lr[0]) ? lr[0] : lr.join('/')) : '第一次做，先用轻重量',
     whyText: ui.whyOpen ? '收起' : '为什么 ›',
     progOn: ui.whyOpen && !!P && !pz && !rejected,
     progOff: ui.whyOpen && (!P || (!!P && !pz && rejected)),
     progBy: ui.progBusy ? 'AI 正在判断…' : P ? P.by : '', progAskText: ui.progBusy ? '判断中…' : 'AI 重新判断', progWhy: P ? P.why : '',
-    progOpts: P ? P.opts.map(o => { const on = o.k === c.t.k; return { k: o.k, l: o.l, sub: o.sub, tag: o.k === P.rec ? '推荐' : '', bd: on ? C.accent : C.divider, bg: on ? accentA(10) : 'transparent', dot: on ? C.accent : 'transparent', fg: on ? C.accent100 : C.text }; }) : [],
+    progOpts: P ? P.opts.map(o => { const on = o.k === c.t.k; return { k: o.k, l: o.l, sub: o.sub, tag: o.k === P.rec ? '推荐' : '', bd: on ? C.accent : C.divider, bg: on ? accentAlpha(10) : 'transparent', dot: on ? C.accent : 'transparent', fg: on ? C.accent100 : C.text }; }) : [],
     whyKicker: c.t.first ? '第一次 · 起始重量怎么定' : rejected ? '已按上次练 · 没采纳建议' : '为什么这样定', why: c.t.why,
     rejOn: !c.t.first && (rejected || (lr.length > 0 && (c.t.w !== lw || c.t.r !== Math.min(...lr)))), rejText: rejected ? '恢复建议' : '不采纳，按上次',
     failOn: !!lastSet && lastSet.f === FEELS[2] && !feelAsk && !pz && !wuPending,
@@ -148,7 +148,7 @@ function buildView(s: AppState, ui: TrainUi) {
     extra: all, primary, primaryAction,
     // 练完
     sum: `${cnt} 组 · 容量 ${thousands(Math.round(vol))} kg`, kcal: String(K.kcal), finKcal: ui.finKcal, finKcalText: ui.finKcal ? '收起' : '怎么算 ›',
-    kcalHow: `力量训练按 MET 5 估算：5 × 体重 ${f1(K.bw)} kg × 约 ${K.min} 分钟（${K.n} 组 + 组间休息 + 热身）。误差约 ±20%，戴手环更准。`,
+    kcalHow: `力量训练按 MET 5 估算：5 × 体重 ${oneDecimal(K.bw)} kg × 约 ${K.min} 分钟（${K.n} 组 + 组间休息 + 热身）。误差约 ±20%，戴手环更准。`,
     fAi: ({ ...DEFAULT_FEATURES, ...s.feat, ...s.remoteFeat } as Record<string, boolean>).ai !== false,
     next, ai: s.wAI, askText: ui.aiBusy ? 'AI 分析中…' : s.wAI ? '重新点评' : 'AI 点评这次训练',
     iconText: C.text, iconAccent: C.accent
@@ -282,7 +282,7 @@ Page(storePage({
       this.resetInput({ progBusy: false });
     } catch (err) {
       this.setUi({ progBusy: false });
-      note('AI 暂时不可用', '先按本地规则');
+      notify('AI 暂时不可用', '先按本地规则');
     }
   },
   onRirOk() { setState({ rirSeen: true }); },
@@ -291,18 +291,18 @@ Page(storePage({
   onPrimary() {
     const a = this.data.primaryAction;
     if (a === 'warmup') this.doWarmup();
-    else if (a === 'set') this.doSet();
+    else if (a === 'set') this.logSet();
     else if (a === 'next') this.goNext();
     else this.finish();
   },
-  onExtraSet() { this.doSet(); },
+  onExtraSet() { this.logSet(); },
   doWarmup() {
     const s = getState(), key = `${s.dayIdx}-${s.wEx}`, done = s.wu[key] || [], total = warmupSets(currentPlan(s).ex[s.wEx], currentInput(s, this.ui.wW, this.ui.wR, aiName()).t.w || 0).length;
     setState({ wu: { ...s.wu, [key]: [...done, done.length] }, wRest: { end: Date.now() + 60000, total: 60 } });
-    note('热身 ✓', done.length + 1 >= total ? '热身完成，下一组是正式组' : `还有 ${total - done.length - 1} 组热身`);
+    notify('热身 ✓', done.length + 1 >= total ? '热身完成，下一组是正式组' : `还有 ${total - done.length - 1} 组热身`);
   },
   /** 记一组：休息计时、可撤销；破纪录 +30 积分，否则 +10；记完问「刚才这组？」 */
-  doSet() {
+  logSet() {
     const s = getState(), c = currentInput(s, this.ui.wW, this.ui.wR, aiName()), sec = restSec(c.e), i = c.sets.length, [lw, lr] = c.e.last;
     this.armUndo(`已记录第 ${i + 1} 组 · ${weightText(c.w)}${c.w ? ' kg' : ''} × ${c.r}`, true);
     const pr = lr.length && (c.w > lw || (c.w === lw && lr[i] != null && c.r > lr[i]));
@@ -311,8 +311,8 @@ Page(storePage({
     this.resetInput({ feelAsk: true });
     if (pr) {
       const prev = e1rm(lw, Math.max(...lr)), now = e1rm(c.w, c.r);
-      award(30, `纪录 · ${c.e.name} ${f1(c.w)}×${c.r} · 估算1RM ${f1(now)} kg${now > prev ? ` ↑${f1(now - prev)}` : ''}`);
-    } else award(10, `第 ${i + 1} 组 ✓`);
+      awardXp(30, `纪录 · ${c.e.name} ${oneDecimal(c.w)}×${c.r} · 估算1RM ${oneDecimal(now)} kg${now > prev ? ` ↑${oneDecimal(now - prev)}` : ''}`);
+    } else awardXp(10, `第 ${i + 1} 组 ✓`);
   },
   onFeel(e: WechatMiniprogram.TouchEvent) {
     const f = FEELS[Number(e.currentTarget.dataset.i)];
@@ -333,14 +333,14 @@ Page(storePage({
     if (miss >= 0) {
       setState({ wEx: miss });
       this.resetInput();
-      note('还有必练', `${ex[miss].name} 还差 ${setsOf(s, ex[miss], name) - (s.wSets[miss] || []).length} 组`);
+      notify('还有必练', `${ex[miss].name} 还差 ${setsOf(s, ex[miss], name) - (s.wSets[miss] || []).length} 组`);
       return;
     }
     const cnt = s.wSets.reduce((t, r) => t + r.length, 0), vol = Math.round(s.wSets.reduce((t, r) => t + r.reduce((u, x) => u + x.w * x.r, 0), 0));
     const weekNo = records.weekCount(thisMonday()) + (records.workedOn(0) ? 0 : 1), K = kcalOf(s);
     setState({ wFin: true, wRest: null, wAI: '' });
-    cheer();
-    award(50, '', { title: '训练完成！', num: `${K.kcal}`, unit: 'kcal 已燃烧', sub: `${cnt} 组 · 容量 ${thousands(vol)} kg · 本周第 ${weekNo} / ${s.sched.days.length} 练` });
+    playCheer();
+    awardXp(50, '', { title: '训练完成！', num: `${K.kcal}`, unit: 'kcal 已燃烧', sub: `${cnt} 组 · 容量 ${thousands(vol)} kg · 本周第 ${weekNo} / ${s.sched.days.length} 练` });
   },
 
   // ── 组间休息、撤销
@@ -418,10 +418,10 @@ Page(storePage({
     this.setData({
       sw: {
         busy,
-        sub: `${e.name} 上次 ${e.last[0] ? f1(e.last[0]) + ' kg' : '自重'}${lr.length ? ' × ' + lr.join('·') : ''}。下面是同样练到${e.big ? '这个部位的大动作' : '这个部位'}、你现在能用的替代。`,
+        sub: `${e.name} 上次 ${e.last[0] ? oneDecimal(e.last[0]) + ' kg' : '自重'}${lr.length ? ' × ' + lr.join('·') : ''}。下面是同样练到${e.big ? '这个部位的大动作' : '这个部位'}、你现在能用的替代。`,
         by: busy ? 'AI 正在按你的动作和记录找替代、算重量…' : A && A.list ? `AI 推荐 · ${aiName(s)} · 重量按你上次的表现换算` : A && A.err ? `AI 没连上（${A.err}），先按本地规则估算` : '本地规则估算',
         canAsk: !busy && aiReady(s) && !s.offline,
-        list: list.map((x: { n: string; w: number; r: number; nt: string; why: string }) => ({ n: x.n, w: x.w, label: x.w ? `${f1(x.w)} kg × ${x.r}${x.nt ? ' · ' + x.nt : ''}` : `${x.nt || '自重'} × ${x.r}`, why: x.why }))
+        list: list.map((x: { n: string; w: number; r: number; nt: string; why: string }) => ({ n: x.n, w: x.w, label: x.w ? `${oneDecimal(x.w)} kg × ${x.r}${x.nt ? ' · ' + x.nt : ''}` : `${x.nt || '自重'} × ${x.r}`, why: x.why }))
       }
     });
   },
@@ -430,6 +430,6 @@ Page(storePage({
     swapExercise(n, Number(w));
     setSheet(this, { swap: false }, SHEETS);
     this.resetInput();
-    note('已换成', n);
+    notify('已换成', n);
   }
 }));

@@ -2,7 +2,7 @@
 import { getState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
 import { setGame } from '../../store/actions';
-import { C, chip } from '../../utils/colors';
+import { C, chipColors } from '../../utils/colors';
 import { WD } from '../../utils/constants';
 import { DAY_MS, monthDay, today } from '../../utils/date';
 import { currentPlan } from '../../utils/training';
@@ -30,12 +30,12 @@ Page(storePage({
       ms: onOff(g.mealSave !== false),
       rm: onOff(g.remind), remindOn: !!g.remind,
       remindSub: g.remind ? `每${WD[rd]} ${rt} 检查，还没练够 ${s.sched.days.length} 次就提醒一次` : '已关闭',
-      remDays: WD.map((l, k) => ({ k, l: l.slice(1), ...chip(k === rd) })),
-      remTimes: CHECK_TIMES.map(t => ({ l: t, ...chip(t === rt) })),
+      remDays: WD.map((l, k) => ({ k, l: l.slice(1), ...chipColors(k === rd) })),
+      remTimes: CHECK_TIMES.map(t => ({ l: t, ...chipColors(t === rt) })),
       ps: onOff(g.paused),
       pausedSub: g.paused ? `休息中，到 ${endT} 结束 · 不影响连续周数，不发提醒` : `出差、生病、太累时用 · 休息 ${plL}，回来${pdp ? `重量先降 ${pdp}%` : '按原重量练'}`,
-      pLens: PAUSE_LENS.map(n => ({ n, l: n % 7 ? `${n} 天` : `${n / 7} 周`, ...chip(n === pl) })),
-      pDrops: PAUSE_DROPS.map(n => ({ n, l: n ? `重量降 ${n}%` : '不降', ...chip(n === pdp) }))
+      pLens: PAUSE_LENS.map(n => ({ n, l: n % 7 ? `${n} 天` : `${n / 7} 周`, ...chipColors(n === pl) })),
+      pDrops: PAUSE_DROPS.map(n => ({ n, l: n ? `重量降 ${n}%` : '不降', ...chipColors(n === pdp) }))
     });
   },
 

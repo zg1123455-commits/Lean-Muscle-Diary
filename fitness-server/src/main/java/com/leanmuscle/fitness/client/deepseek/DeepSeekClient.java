@@ -34,7 +34,7 @@ public class DeepSeekClient {
 
     /** 后台保存服务商 / 场景时校验：地址必须是 DeepSeek 官方、模型必须是官方模型 */
     public static void checkTarget(String baseUrl, String model) {
-        URI u = UrlSafetyUtils.check(baseUrl);
+        URI u = UrlSafetyUtils.requireSafeUrl(baseUrl);
         if (!HOST.equalsIgnoreCase(u.getHost())) throw new BizException(ErrorCode.BAD_REQUEST, "只支持 DeepSeek（https://api.deepseek.com）");
         if (model != null && !model.isBlank() && !MODELS.contains(model)) throw new BizException(ErrorCode.BAD_REQUEST, "模型只能是 " + String.join(" / ", MODELS));
     }

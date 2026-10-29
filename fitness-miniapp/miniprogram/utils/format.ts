@@ -1,10 +1,10 @@
 // 数字、日期的显示格式
 
 /** 保留 1 位小数，去掉多余的 0：65.20 → "65.2"，60 → "60" */
-export const f1 = (v: number): string => String(Math.round(v * 10) / 10);
+export const oneDecimal = (v: number): string => String(Math.round(v * 10) / 10);
 
 /** 带正负号的 1 位小数（负号用全角减号）：+1.5 / −0.3 / 0 */
-export const signed = (v: number): string => (v > 0 ? '+' : v < 0 ? '−' : '') + f1(Math.abs(v));
+export const signed = (v: number): string => (v > 0 ? '+' : v < 0 ? '−' : '') + oneDecimal(Math.abs(v));
 
 /** 千分位：6420 → "6,420"（部分机型的 toLocaleString 不加千分位，这里自己算） */
 export const thousands = (v: number): string => {
@@ -13,7 +13,7 @@ export const thousands = (v: number): string => {
 };
 
 /** 重量显示：0 = 自重 */
-export const weightText = (w: number): string => (w ? f1(w) : '自重');
+export const weightText = (w: number): string => (w ? oneDecimal(w) : '自重');
 
 /** 去掉 AI 回复里的 Markdown 标记（界面只显示纯文本） */
 export const stripMarkdown = (t: string): string =>

@@ -25,14 +25,14 @@ export const C = {
   n900: '#292b31'
 };
 
-/** 主色叠加透明度：accentA(14) = 14% 的荧光绿 */
-export const accentA = (pct: number) => `rgba(174,245,18,${pct / 100})`;
+/** 主色叠加透明度：accentAlpha(14) = 14% 的荧光绿 */
+export const accentAlpha = (pct: number) => `rgba(174,245,18,${pct / 100})`;
 /** 文字色叠加透明度 */
-export const textA = (pct: number) => `rgba(233,233,237,${pct / 100})`;
+export const textAlpha = (pct: number) => `rgba(233,233,237,${pct / 100})`;
 
 /** 选中 / 未选中的芯片配色（边框、文字、背景） */
-export const chip = (on: boolean, offFg: string = C.n300) => ({
+export const chipColors = (on: boolean, offFg: string = C.n300) => ({
   bd: on ? C.accent : C.divider,
   fg: on ? C.accent200 : offFg,
-  bg: on ? accentA(14) : 'transparent'
+  bg: on ? accentAlpha(14) : 'transparent'
 });

@@ -14,7 +14,7 @@ export default function FilePage() {
     load();
   }, [q]);
 
-  const view = (id: string) => getFileUrl(id).then(url => window.open(url, '_blank', 'noopener'));
+  const openFile = (id: string) => getFileUrl(id).then(url => window.open(url, '_blank', 'noopener'));
 
   return (
     <>
@@ -38,7 +38,7 @@ export default function FilePage() {
             title: '操作',
             render: (_, f) => (
               <Space>
-                <a onClick={() => view(f.id)}>查看</a>
+                <a onClick={() => openFile(f.id)}>查看</a>
                 <Popconfirm title="删除后不可恢复，确定？" onConfirm={() => deleteFile(f.id).then(load)}><a>删除</a></Popconfirm>
               </Space>
             )

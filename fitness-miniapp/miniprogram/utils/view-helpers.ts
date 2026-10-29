@@ -1,6 +1,6 @@
 // 多个页面共用的视图数据（芯片、计划列表）
 import { WD } from './constants';
-import { C, accentA } from './colors';
+import { C, accentAlpha } from './colors';
 import { isRequired, scheduleRows } from './training';
 import type { AppState } from '../store/state';
 
@@ -9,7 +9,7 @@ export function dayChips(s: AppState) {
   const d = s.sched.days;
   return WD.map((l, k) => {
     const on = d.includes(k);
-    return { k, l: l.slice(1), bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.n500, bg: on ? accentA(14) : 'transparent' };
+    return { k, l: l.slice(1), bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.n500, bg: on ? accentAlpha(14) : 'transparent' };
   });
 }
 

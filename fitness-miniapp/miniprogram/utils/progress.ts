@@ -33,9 +33,9 @@ export function sessionWeeks(s: AppState): SessionWeek[] {
     });
   });
   groups.forEach(g => {
-    const diff = Math.round((thisMon - g.k) / (7 * DAY_MS)), vol = s.sess.filter(x => mondayOf(parseMonthDay(x.d)).getTime() === g.k).reduce((a, x) => a + (x.vol || 0), 0);
+    const diff = Math.round((thisMon - g.k) / (7 * DAY_MS)), sumVolume = s.sess.filter(x => mondayOf(parseMonthDay(x.d)).getTime() === g.k).reduce((a, x) => a + (x.vol || 0), 0);
     g.h = diff === 0 ? '本周' : diff === 1 ? '上周' : `${monthDay(new Date(g.k))} 那周`;
-    g.sub = `${g.items.length} 次${vol ? ` · 容量 ${thousands(vol)} kg` : ''}`;
+    g.sub = `${g.items.length} 次${sumVolume ? ` · 容量 ${thousands(sumVolume)} kg` : ''}`;
   });
   return groups;
 }
@@ -91,15 +91,15 @@ export function prSummary(s: AppState): string {
 /** 新手阶段（练了不到 3 次）：进度和还差什么 */
 export function coldStart(s: AppState) {
   const cn = s.coldN || 0, cd = records.daysUsed();
-  const step = (ok: boolean, t: string, d: string, left: string, i: number) => ({
+  const coldStep = (ok: boolean, t: string, d: string, left: string, i: number) => ({
     t, d, st: ok ? '已完成' : left, mark: ok ? '✓' : String(i + 1), bd: ok ? C.accent : C.n600, fg: ok ? C.accent200 : C.n400
   });
   return {
     k: `开始使用第 ${cd} 天 · 已练 ${cn} 次`,
     steps: [
-      step(cn >= 1, '完成第 1 次训练', '记下每个动作的起始重量，训练记录从这里开始', '还差 1 次', 0),
-      step(cn >= 3, '完成第 3 次训练', '进步曲线出现，能看到重量和次数的变化', `还差 ${3 - cn} 次`, 1),
-      step(cn >= 3 && cd >= 7, '记录满 7 天', '生成第一份 AI 周报，附带下周调整建议', cd >= 7 ? `还差 ${3 - cn} 次训练` : `还差 ${7 - cd} 天`, 2)
+      coldStep(cn >= 1, '完成第 1 次训练', '记下每个动作的起始重量，训练记录从这里开始', '还差 1 次', 0),
+      coldStep(cn >= 3, '完成第 3 次训练', '进步曲线出现，能看到重量和次数的变化', `还差 ${3 - cn} 次`, 1),
+      coldStep(cn >= 3 && cd >= 7, '记录满 7 天', '生成第一份 AI 周报，附带下周调整建议', cd >= 7 ? `还差 ${3 - cn} 次训练` : `还差 ${7 - cd} 天`, 2)
     ],
     bars: ([['训练', cn, 3, '次'], ['记录天数', cd, 7, '天']] as [string, number, number, string][]).map(([l, n, m, u]) => ({ l, v: `${Math.min(n, m)} / ${m} ${u}`, pct: Math.round(Math.min(n, m) / m * 100) })),
     will: ['训练：每个动作是在稳步进步，还是卡住了', '饮食：哪几天蛋白质和热量没达标，缺在哪一餐', '下周建议：每条都写明依据，直接参考'],

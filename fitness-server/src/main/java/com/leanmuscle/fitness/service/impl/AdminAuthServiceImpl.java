@@ -143,7 +143,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         AdminUser u = adminUserMapper.selectById(adminId);
         String secret = TotpUtils.newSecret();
         kv.set("adm:totp:" + adminId, secret, Duration.ofMinutes(10));
-        return TotpUtils.uri("FitAdmin", u.getUsername(), secret);
+        return TotpUtils.otpAuthUri("FitAdmin", u.getUsername(), secret);
     }
 
     @Override

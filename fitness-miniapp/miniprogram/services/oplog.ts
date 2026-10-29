@@ -1,5 +1,7 @@
 // 本机操作日志：只在手机里留最近 100 条，用户在「意见反馈」里勾选后才随反馈上传，用于排查问题。
 // 只记时间、打开的页面、接口路径与结果、报错信息；不记训练、饮食内容和 AI 对话（接口只记路径，不记参数和返回）。
+import { twoDigits } from '../utils/date';
+
 const KEY = 'fit-oplog', MAX = 100;
 let buf: string[] | null = null;
 let timer: number | null = null;
@@ -9,10 +11,9 @@ function load(): string[] {
   return buf!;
 }
 
-const pad = (n: number) => (n < 10 ? '0' : '') + n;
 function stamp(): string {
   const d = new Date();
-  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  return `${twoDigits(d.getMonth() + 1)}-${twoDigits(d.getDate())} ${twoDigits(d.getHours())}:${twoDigits(d.getMinutes())}:${twoDigits(d.getSeconds())}`;
 }
 
 /** 记一条：kind 为 页面 / 接口 / 报错 */

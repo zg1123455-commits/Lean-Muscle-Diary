@@ -2,14 +2,14 @@
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
 import type { AppState } from '../../store/state';
-import { C } from '../../utils/colors';
+import { C, chipColors } from '../../utils/colors';
 import { recentDays } from '../../utils/date';
 import { sessionWeeks } from '../../utils/progress';
 
 interface LogUi { edit: boolean; all: boolean; open: Record<string, boolean>; sheet: { d: string; t: number } | null }
 
 function buildView(s: AppState, ui: LogUi) {
-  const weeks = sessionWeeks(s), sel = (on: boolean) => ({ bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.n400 }), ss = ui.sheet;
+  const weeks = sessionWeeks(s), ss = ui.sheet;
   return {
     cnt: `${s.sess.length} 次`, edit: ui.edit, editTxt: ui.edit ? '完成' : '管理',
     weeks: weeks.slice(0, ui.all || ui.edit ? 99 : 2).map(w => ({
@@ -17,8 +17,8 @@ function buildView(s: AppState, ui: LogUi) {
     })),
     moreOn: !ui.edit && weeks.length > 2, moreTxt: ui.all ? '收起' : `展开全部 ${s.sess.length} 次`,
     sheet: !!ss,
-    days: ss ? recentDays(5).map(d => ({ l: d, ...sel(ss.d === d) })) : [],
-    types: ss ? s.plan.map((d, i) => ({ i, l: d.day, ...sel(ss.t === i) })) : [],
+    days: ss ? recentDays(5).map(d => ({ l: d, ...chipColors(ss.d === d, C.n400) })) : [],
+    types: ss ? s.plan.map((d, i) => ({ i, l: d.day, ...chipColors(ss.t === i, C.n400) })) : [],
     prev: ss ? s.plan[ss.t].ex.map(e => e.name).join('、') : '',
     chevColor: C.n500
   };

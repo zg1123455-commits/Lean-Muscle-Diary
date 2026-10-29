@@ -1,5 +1,5 @@
 // 多个页面共用的操作：提示、积分与庆祝、喝水、记一餐、身体数据、不适标记
-import { cheer } from '../utils/device';
+import { playCheer } from '../utils/device';
 import { dailyTargets } from '../utils/nutrition';
 import { dayCalc } from '../utils/training';
 import { getState, setState } from './index';
@@ -9,7 +9,7 @@ import type { AppState, Celebrate, Game, Meal } from './state';
 let toastTimer: number | null = null;
 
 /** 顶部提示：标题 + 说明，2.2 秒后消失 */
-export function note(t: string, l = ''): void {
+export function notify(t: string, l = ''): void {
   setState({ toast: { id: Date.now(), t, l } });
   if (toastTimer != null) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toastTimer = null; setState({ toast: null }); }, 2200) as unknown as number;
@@ -23,10 +23,10 @@ export function setGame(patch: Partial<Game>): void {
 /**
  * 加积分。big = 庆祝动画内容（练完、打卡、记餐）；label 以「纪录」开头时弹「新纪录」提示
  */
-export function award(xp: number, label: string, big?: Omit<Celebrate, 'id'>): void {
+export function awardXp(xp: number, label: string, big?: Omit<Celebrate, 'id'>): void {
   setState(s => ({ game: { ...s.game, xp: s.game.xp + xp } }));
   if (big) setState({ celebrate: { gain: 0, ...big, id: Date.now() } });
-  else if (/^纪录/.test(label)) note('新纪录', label.replace(/^纪录 · /, ''));
+  else if (/^纪录/.test(label)) notify('新纪录', label.replace(/^纪录 · /, ''));
 }
 
 export function closeCelebrate(): void {
@@ -37,7 +37,7 @@ export function closeCelebrate(): void {
 export function addWater(delta: number, goal: number): void {
   const v = getState().body.water || 0, n = Math.max(0, v + delta);
   setState(s => ({ body: { ...s.body, water: n } }));
-  if (v < goal && n >= goal) award(5, '喝水达标');
+  if (v < goal && n >= goal) awardXp(5, '喝水达标');
 }
 
 /** 记一餐（已有估算结果），然后放庆祝动画 */
@@ -52,8 +52,8 @@ export function addMeal(text: string, p: number, kcal: number, by: string, slot 
 export function mealCheer(slot: string, p: number, total: number): void {
   const T = dailyTargets(getState()), hit = total >= T.p && !getState().game.prot;
   if (hit) setGame({ prot: true });
-  cheer();
-  setTimeout(() => award(hit ? 20 : 5, '', {
+  playCheer();
+  setTimeout(() => awardXp(hit ? 20 : 5, '', {
     rocket: true, title: hit ? '蛋白质达标！' : `${slot}记好了`, meal: { a: total - p, b: total, t: T.p }, num: `+${p}`, unit: 'g 蛋白质',
     sub: hit ? `今天 ${total} g，目标 ${T.p} g 完成` : `今天 ${total} / ${T.p} g · 还差 ${T.p - total} g`
   }), 0);
@@ -72,8 +72,8 @@ export function setNumber(key: string, label: string, value: number | null, quie
   setState(patch as any);
   if (group === 'body' && value != null && !quiet) {
     const rest = dayCalc(s.sched.days, s.plan.length).rest;
-    if (field === 'sleep' && rest) award(10, '休息日恢复 · 睡眠已记录');
-    else award(5, `${label}已记录`);
+    if (field === 'sleep' && rest) awardXp(10, '休息日恢复 · 睡眠已记录');
+    else awardXp(5, `${label}已记录`);
   }
 }
 
@@ -81,7 +81,7 @@ export function setNumber(key: string, label: string, value: number | null, quie
 export function markStatus(k: 'weight' | 'sleep' | 'energy' | 'body', v: boolean | number): void {
   const was = getState().qc[k] != null;
   setState(s => ({ qc: { ...s.qc, [k]: v } }));
-  if (!was) award(5, '已记录 · AI 会参考');
+  if (!was) awardXp(5, '已记录 · AI 会参考');
 }
 
 /** 标记 / 取消不舒服的部位；全部取消时程度归零 */
