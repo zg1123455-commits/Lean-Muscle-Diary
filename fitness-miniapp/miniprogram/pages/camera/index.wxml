@@ -6,11 +6,12 @@
     <view class="off-btn" bindtap="onRetry">重新打开</view>
   </view>
 
+  <!-- 顶栏和微信胶囊按钮同高；右侧留给胶囊，按钮都放左边 -->
   <view class="top" style="padding-top:{{statusBar}}px">
-    <view class="top-bar">
+    <view class="top-bar" style="height:{{navHeight}}px">
       <view class="ic" bindtap="onClose" hover-class="press-scale" hover-stay-time="100"><text class="ic-t">✕</text></view>
-      <text class="title">{{title}}{{count > 1 ? ' · 最多 ' + count + ' 张' : ''}}</text>
       <view class="ic" bindtap="onFlash" hover-class="press-scale" hover-stay-time="100"><text class="ic-t {{flash === 'torch' ? 'on' : ''}}">⚡</text></view>
+      <text class="title" style="padding:0 {{capsuleSpace}}px">{{title}}</text>
     </view>
   </view>
 
@@ -21,6 +22,7 @@
         <view class="thumb-del" data-i="{{index}}" catchtap="onDel"><text>✕</text></view>
       </view>
     </scroll-view>
+    <text wx:if="{{count > 1}}" class="hint">最多 {{count}} 张{{shots.length ? ' · 已拍 ' + shots.length + ' 张' : ''}}</text>
     <view class="ctrl">
       <view class="side" bindtap="onAlbum" hover-class="press-scale" hover-stay-time="100"><text class="side-t">相册</text></view>
       <view class="shutter {{busy || denied ? 'dim' : ''}}" bindtap="onShoot" hover-class="press-scale" hover-stay-time="100"><view class="shutter-in"></view></view>

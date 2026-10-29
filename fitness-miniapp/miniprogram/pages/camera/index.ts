@@ -7,14 +7,20 @@ import { saveToAlbum } from '../../utils/device';
 let cam: WechatMiniprogram.CameraContext | null = null;
 
 Page({
-  data: { save: false, count: 1, title: '拍照', shots: [] as string[], front: false, flash: 'off' as 'off' | 'torch', denied: false, busy: false, statusBar: 20 },
+  data: { save: false, count: 1, title: '拍照', shots: [] as string[], front: false, flash: 'off' as 'off' | 'torch', denied: false, busy: false, statusBar: 20, navHeight: 44, capsuleSpace: 96 },
   done: false,
 
   onLoad(q: Record<string, string | undefined>) {
     const count = Math.max(1, Math.min(9, Number(q.count) || 1));
-    let statusBar = 20;
-    try { statusBar = wx.getWindowInfo().statusBarHeight || 20; } catch (e) { /* 用默认值 */ }
-    this.setData({ count, title: decodeURIComponent(q.title || '') || '拍照', front: q.front === '1', save: q.save === '1', statusBar });
+    // 顶栏按微信胶囊按钮的位置排（和 components/nav-bar 同一算法），避免按钮被胶囊盖住
+    let statusBar = 20, navHeight = 44, capsuleSpace = 96;
+    try {
+      const win = wx.getWindowInfo(), menu = wx.getMenuButtonBoundingClientRect();
+      statusBar = win.statusBarHeight || 20;
+      if (menu && menu.top) navHeight = (menu.top - statusBar) * 2 + menu.height;
+      if (menu && menu.left) capsuleSpace = win.windowWidth - menu.left + 8;
+    } catch (e) { /* 用默认值 */ }
+    this.setData({ count, title: decodeURIComponent(q.title || '') || '拍照', front: q.front === '1', save: q.save === '1', statusBar, navHeight, capsuleSpace });
   },
   onReady() { cam = wx.createCameraContext(); },
   onUnload() {
