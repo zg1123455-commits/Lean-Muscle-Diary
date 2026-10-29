@@ -1,5 +1,6 @@
 // 拍照记餐：选照片 / 拍照 → 上传 → AI 认出每样食物、估算份量和蛋白质 → 可以删掉认错的 → 记入这一餐
 import { addMeal } from '../../store/actions';
+import { getState } from '../../store/index';
 import { aiName, aiReady, askAi, parseJson } from '../../services/ai';
 import { C } from '../../utils/colors';
 import { persistImage, pickImages } from '../../utils/device';
@@ -23,7 +24,7 @@ Component({
     /** 打开相机 / 相册（页面调用） */
     open() {
       this.stop();
-      pickImages(1, { title: '拍这一餐' }).then(([p]) => this.upload(persistImage(p))).catch(() => { /* 取消或已提示原因 */ });
+      pickImages(1, { title: '拍这一餐', save: getState().game.mealSave !== false }).then(([p]) => this.upload(persistImage(p))).catch(() => { /* 取消或已提示原因 */ });
     },
     stop() {
       const self = this as any;

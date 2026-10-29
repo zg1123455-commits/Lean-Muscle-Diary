@@ -8,6 +8,7 @@ import type { AppState } from '../../store/state';
 import { shareCard } from '../../services/boot';
 import { BODY_FIELDS, DEFAULT_FEATURES, isSimple, RING_COLORS, RING_TRACKS, WD } from '../../utils/constants';
 import { checkinNow } from '../../store/checkin';
+import { askCalendarOnce } from '../../services/calendar';
 import { syncSteps } from '../../services/werun';
 import { C } from '../../utils/colors';
 import { checkinsThisWeek } from '../../utils/checkin';
@@ -123,6 +124,10 @@ Page({
     if (bar) bar.select('/pages/home/index');
     setVisible(this as any, true);
     syncSteps('auto').catch(e => console.warn('步数同步失败', e));
+    // 第一次问过微信运动之后的下一次进首页，再问要不要把计划加到日历（不和微信运动授权框撞在一起）
+    let werunAsked = false;
+    try { werunAsked = !!wx.getStorageSync('fit-werun-asked'); } catch (e) { /* 首次 */ }
+    if (werunAsked && !(this as any).calTried) { (this as any).calTried = true; setTimeout(askCalendarOnce, 1200); }
   },
   /** 点三环里的「步数」：同步微信运动（首次会弹微信授权） */
   onRing(e: WechatMiniprogram.TouchEvent) {

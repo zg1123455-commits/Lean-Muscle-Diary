@@ -1,4 +1,5 @@
 // 身体照片：选两天对比（并排 / 滑动），配上两天的体重、腰围、胸围、体脂变化；按时间段浏览历史照片。照片只存在手机里
+import { saveToAlbum } from '../../utils/device';
 import { getState, setState } from '../../store/index';
 import { connect, disconnect, setVisible, update } from '../../store/connect';
 import { note } from '../../store/actions';
@@ -95,6 +96,18 @@ Page({
     this.set(this.ui.pick === 'A' ? { a: i, pick: null } : { b: i, pick: null });
   },
   onClose() { this.set({ pick: null, view: null }); },
+  /** 下载照片：长按某张，或点「下载照片」 */
+  onSaveOne(e: WechatMiniprogram.TouchEvent) {
+    const p = e.currentTarget.dataset.p as string;
+    if (p) saveToAlbum(p).then(ok => { if (ok) wx.showToast({ title: '已保存到相册', icon: 'success' }); });
+  },
+  /** 对比的两张一起存 */
+  async onSavePair() {
+    const d = (this as any).data, list = [d.aPhoto, d.bPhoto].filter((x: string, i: number, a: string[]) => x && a.indexOf(x) === i);
+    let n = 0;
+    for (const p of list) { if (await saveToAlbum(p)) n++; else break; }
+    if (n) wx.showToast({ title: `已保存 ${n} 张到相册`, icon: 'success' });
+  },
   onSetA() {
     const n = photoEntries().length, v = this.ui.view!, a = this.ui.a ?? 0, b = this.ui.b ?? n - 1;
     this.set({ a: v, b: v === b ? a : b, view: null });

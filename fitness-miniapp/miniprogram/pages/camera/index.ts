@@ -1,17 +1,20 @@
 // 小程序内拍照：页面里直接取景（<camera>），点快门就拍，不跳系统相机；也可以从相册选。
 // 由 utils/device.ts 的 pickImages 打开：拍好 / 选好后通过 eventChannel 发 done(路径数组)，没拍就返回发 cancel。
 // count > 1 时可以连拍几张（如体检报告多页），点「完成」一起返回。
+// save=1 时拍下的照片同时存到手机相册（只存拍的，不存从相册选的）。
+import { saveToAlbum } from '../../utils/device';
+
 let cam: WechatMiniprogram.CameraContext | null = null;
 
 Page({
-  data: { count: 1, title: '拍照', shots: [] as string[], front: false, flash: 'off' as 'off' | 'torch', denied: false, busy: false, statusBar: 20 },
+  data: { save: false, count: 1, title: '拍照', shots: [] as string[], front: false, flash: 'off' as 'off' | 'torch', denied: false, busy: false, statusBar: 20 },
   done: false,
 
   onLoad(q: Record<string, string | undefined>) {
     const count = Math.max(1, Math.min(9, Number(q.count) || 1));
     let statusBar = 20;
     try { statusBar = wx.getWindowInfo().statusBarHeight || 20; } catch (e) { /* 用默认值 */ }
-    this.setData({ count, title: decodeURIComponent(q.title || '') || '拍照', front: q.front === '1', statusBar });
+    this.setData({ count, title: decodeURIComponent(q.title || '') || '拍照', front: q.front === '1', save: q.save === '1', statusBar });
   },
   onReady() { cam = wx.createCameraContext(); },
   onUnload() {
@@ -33,6 +36,7 @@ Page({
     cam.takePhoto({
       quality: 'high',
       success: r => {
+        if (this.data.save) saveToAlbum(r.tempImagePath, true);
         const shots = [...this.data.shots, r.tempImagePath];
         if (this.data.count === 1 || shots.length >= this.data.count) { this.finish(shots); return; }
         this.setData({ shots, busy: false });

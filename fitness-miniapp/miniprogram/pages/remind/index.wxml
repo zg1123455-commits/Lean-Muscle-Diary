@@ -1,11 +1,19 @@
 <view class="page">
-  <nav-bar title="提醒与休息" back="{{true}}"/>
+  <nav-bar title="提醒与日历" back="{{true}}"/>
   <view class="page-body body">
     <text class="h">提醒与暂停</text>
     <view class="row divider-fade">
       <view class="row-txt" bindtap="onTrainToggle"><text class="row-t">训练提醒 · 微信服务通知</text><text class="row-d">{{trSub}}</text></view>
       <view class="time" bindtap="onTrainTime">{{tTime}}</view>
       <view class="sw" style="color:{{tr.fg}}" bindtap="onTrainToggle">{{tr.t}}</view>
+    </view>
+    <view class="row divider-fade">
+      <view class="row-txt" bindtap="onCalendar"><text class="row-t">训练计划加到手机日历</text><text class="row-d">{{calSub}}</text></view>
+      <view class="time" bindtap="onCalendar">{{calBtn}}</view>
+    </view>
+    <view class="row divider-fade" bindtap="onMealSaveToggle">
+      <view class="row-txt"><text class="row-t">拍的饭菜存到相册</text><text class="row-d">在饮食页拍照记餐时，照片同时存一份到手机相册</text></view>
+      <view class="sw" style="color:{{ms.fg}}">{{ms.t}}</view>
     </view>
     <view class="block divider-fade">
       <view class="row-btn" bindtap="onRemindToggle">

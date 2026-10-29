@@ -175,7 +175,7 @@ Page({
   },
   /** 拍照：直接识别成一条记录 */
   onSheetPhoto() {
-    pickImages(1).then(async ([tmp]) => {
+    pickImages(1, { title: '拍这一餐', save: getState().game.mealSave !== false }).then(async ([tmp]) => {
       const path = persistImage(tmp);
       this.ui.photoBusy = true;
       this.render();

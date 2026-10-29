@@ -31,7 +31,7 @@ function buildView(s: AppState, busy: boolean) {
   const rows: [string, string, string, string?][] = [
     ['plan', '训练计划', s.plan.map(d => d.day).join(' / ') + ' · ' + [...s.sched.days].sort((a, b) => a - b).map(d => WD[d].slice(1)).join('、')],
     ['health', '体检报告', s.health ? '已上传 · 计划已调整' : '选填 · 让计划更贴合', s.health ? C.accent300 : undefined],
-    ['remind', '提醒与休息', g.paused ? '休息中' : g.tRem ? g.tTime + ' · 开' : '提醒已关'],
+    ['remind', '提醒与日历', g.paused ? '休息中' : (g.tRem ? g.tTime + ' · 开' : '提醒已关') + (g.calAt ? ' · 已加日历' : '')],
     ['features', '功能开关', `可选功能开了 ${FEATS.filter(([k]) => F[k]).length} / ${FEATS.length}`],
     ...(F.game ? [['rewards', '积分与奖励', `Lv.${Math.floor(g.xp / 500) + 1} · 测试中`] as [string, string, string]] : []),
     ['account', '数据与账号', '导出 · 隐私 · 注销'],

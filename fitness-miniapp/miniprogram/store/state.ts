@@ -20,6 +20,10 @@ export interface Game {
   xp: number; weeks: number; best: number; cards?: number; settled?: string; restWks?: string[];
   sim: number; adj: number; adjWhy: string; paused: boolean; remind: boolean; tRem: boolean; tTime: string;
   pain: string[]; painLvl: number; prot: boolean; rules: boolean; rDay?: number; rTime?: string; pLen?: number; pDrop?: number;
+  /** 日历：首页问过没有、最近一次加到日历的日期和当时的训练日 / 时间 */
+  calAsked?: boolean; calAt?: string; calKey?: string;
+  /** 拍的饭菜照片自动存到相册（默认开） */
+  mealSave?: boolean;
 }
 /** AI 服务：内置（走后端）或自带 DeepSeek Key */
 export interface ApiConfig { mode: 'builtin' | 'own'; url: string; key: string; model: string }

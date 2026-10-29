@@ -23,22 +23,22 @@
       </view>
       <view wx:if="{{side}}" class="pair">
         <view class="frame"><view class="slot" data-iso="{{aIso}}" bindtap="onSlot">
-          <image wx:if="{{aPhoto}}" class="slot-img" src="{{aPhoto}}" mode="aspectFill"/>
+          <image wx:if="{{aPhoto}}" class="slot-img" src="{{aPhoto}}" mode="aspectFill" data-p="{{aPhoto}}" catchlongpress="onSaveOne"/>
           <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/><text class="slot-cap">点击添加照片</text></view>
         </view></view>
         <view class="frame"><view class="slot" data-iso="{{bIso}}" bindtap="onSlot">
-          <image wx:if="{{bPhoto}}" class="slot-img" src="{{bPhoto}}" mode="aspectFill"/>
+          <image wx:if="{{bPhoto}}" class="slot-img" src="{{bPhoto}}" mode="aspectFill" data-p="{{bPhoto}}" catchlongpress="onSaveOne"/>
           <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/><text class="slot-cap">点击添加照片</text></view>
         </view></view>
       </view>
       <block wx:if="{{slide}}">
         <view class="slide">
           <view class="fill"><view class="slot" data-iso="{{bIso}}" bindtap="onSlot">
-            <image wx:if="{{bPhoto}}" class="slot-img" src="{{bPhoto}}" mode="aspectFill"/>
+            <image wx:if="{{bPhoto}}" class="slot-img" src="{{bPhoto}}" mode="aspectFill" data-p="{{bPhoto}}" catchlongpress="onSaveOne"/>
             <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/><text class="slot-cap">右图 · 点击添加照片</text></view>
           </view></view>
           <view class="fill" style="clip-path:{{clip}};-webkit-clip-path:{{clip}}"><view class="slot" data-iso="{{aIso}}" bindtap="onSlot">
-            <image wx:if="{{aPhoto}}" class="slot-img" src="{{aPhoto}}" mode="aspectFill"/>
+            <image wx:if="{{aPhoto}}" class="slot-img" src="{{aPhoto}}" mode="aspectFill" data-p="{{aPhoto}}" catchlongpress="onSaveOne"/>
             <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/><text class="slot-cap">左图 · 点击添加照片</text></view>
           </view></view>
           <view class="split-line" style="left:{{line}}"></view>
@@ -47,6 +47,7 @@
         </view>
         <slider class="rng" min="0" max="100" value="{{split}}" activeColor="#aef512" backgroundColor="#595d6c" block-size="22" block-color="#aef512" bindchanging="onSplit" bindchange="onSplit"/>
       </block>
+      <view wx:if="{{aPhoto || bPhoto}}" class="dl" bindtap="onSavePair" hover-class="press-light" hover-stay-time="100">下载照片 · 也可以长按照片保存</view>
       <view class="pres">
         <view wx:for="{{pres}}" wx:key="i" class="pre" style="border-color:{{item.bd}};color:{{item.fg}}" data-i="{{item.i}}" bindtap="onPreset">{{item.l}}</view>
       </view>
@@ -70,7 +71,7 @@
         <view class="grid">
           <view wx:for="{{grid}}" wx:key="i" class="cell" data-i="{{item.i}}" bindtap="onGrid">
             <view class="cell-img"><view class="slot">
-              <image wx:if="{{item.photo}}" class="slot-img" src="{{item.photo}}" mode="aspectFill"/>
+              <image wx:if="{{item.photo}}" class="slot-img" src="{{item.photo}}" mode="aspectFill" data-p="{{item.photo}}" catchlongpress="onSaveOne"/>
               <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/></view>
             </view></view>
             <view class="cell-meta"><text class="cell-d">{{item.d}}</text><text class="cell-tag">{{item.tag}}</text></view>
@@ -78,7 +79,7 @@
         </view>
         <view wx:if="{{gridMore}}" class="more" bindtap="onGridMore">{{gridMoreT}}</view>
       </block>
-      <text class="note">拍照后自动压缩（长边约 1080 px），只保存在这台手机里，不上传。同一时间、同一位置、同样光线拍，对比才准。</text>
+      <text class="note">拍照后自动压缩（长边约 1080 px），只保存在这台手机里，不上传；想留到相册可以点「下载照片」或长按照片。同一时间、同一位置、同样光线拍，对比才准。</text>
     </view>
   </view>
 
@@ -105,13 +106,14 @@
     <view class="sheet">
       <view class="view-head"><text class="sheet-title">{{viewT}}</text><text class="view-sub">{{viewSub}}</text></view>
       <view class="view-img"><view class="slot" data-iso="{{viewIso}}" bindtap="onSlot">
-        <image wx:if="{{viewPhoto}}" class="slot-img" src="{{viewPhoto}}" mode="aspectFill"/>
+        <image wx:if="{{viewPhoto}}" class="slot-img" src="{{viewPhoto}}" mode="aspectFill" data-p="{{viewPhoto}}" catchlongpress="onSaveOne"/>
         <view wx:else class="slot-empty"><image class="slot-ic" src="/assets/slot.svg"/><text class="slot-cap">点击添加照片</text></view>
       </view></view>
       <view class="view-btns">
         <view class="btn-outline" bindtap="onSetA">设为左图</view>
         <view class="btn-outline" bindtap="onSetB">设为右图</view>
       </view>
+      <view wx:if="{{viewPhoto}}" class="btn-outline" data-p="{{viewPhoto}}" bindtap="onSaveOne">下载照片</view>
     </view>
   </view>
   <toast/>

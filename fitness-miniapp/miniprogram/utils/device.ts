@@ -32,9 +32,9 @@ export function cheer(): void {
 /**
  * 拍照或从相册选图，返回临时路径：打开小程序内的相机页（pages/camera，页面里直接取景拍照，也能从相册选）。
  * 用户没拍就返回时 reject('cancel')（调用方忽略即可）；相机 / 相册打不开的原因在相机页里当场说明。
- * title：相机页顶部的提示，如「拍这一餐」；front：默认用前置摄像头（身体照片）
+ * title：相机页顶部的提示，如「拍这一餐」；front：默认用前置摄像头（身体照片）；save：拍下的照片同时存到手机相册（饭菜照片）
  */
-export function pickImages(count = 1, opt: { title?: string; front?: boolean } = {}): Promise<string[]> {
+export function pickImages(count = 1, opt: { title?: string; front?: boolean; save?: boolean } = {}): Promise<string[]> {
   return new Promise((resolve, reject) => {
     let settled = false;
     const end = (paths: string[] | null) => {
@@ -43,7 +43,7 @@ export function pickImages(count = 1, opt: { title?: string; front?: boolean } =
       if (paths && paths.length) resolve(paths); else reject(new Error('cancel'));
     };
     wx.navigateTo({
-      url: `/pages/camera/index?count=${count}&title=${encodeURIComponent(opt.title || '')}${opt.front ? '&front=1' : ''}`,
+      url: `/pages/camera/index?count=${count}&title=${encodeURIComponent(opt.title || '')}${opt.front ? '&front=1' : ''}${opt.save ? '&save=1' : ''}`,
       events: { done: (p: string[]) => end(p), cancel: () => end(null) },
       fail: e => { wx.showToast({ title: '打不开相机', icon: 'none' }); settled = true; reject(new Error((e && e.errMsg) || 'navigate fail')); }
     });
@@ -77,4 +77,25 @@ export function savePhoto(id: string, path: string): void {
   const all = getPhotos();
   all[id] = path;
   try { wx.setStorageSync(PHOTO_KEY, all); } catch (e) { /* 存不下时这张照片只在本次可见 */ }
+}
+
+/**
+ * 保存图片到手机相册（只写入，不读取相册）。返回是否保存成功。
+ * quiet：自动保存时用，失败不弹窗（拒绝过授权就不再打扰）；手动下载时会说明原因、引导去设置
+ */
+export function saveToAlbum(path: string, quiet = false): Promise<boolean> {
+  return new Promise(resolve => wx.saveImageToPhotosAlbum({
+    filePath: path,
+    success: () => resolve(true),
+    fail: e => {
+      const m = (e && e.errMsg) || '';
+      console.warn('保存到相册失败', m);
+      if (!quiet && !/cancel/i.test(m)) {
+        if (/not declared/i.test(m)) wx.showModal({ title: '暂时不能保存', content: '小程序的隐私保护指引还没声明「相册（仅写入）」，开发者补上后即可使用。', showCancel: false });
+        else if (/auth|deny/i.test(m)) wx.showModal({ title: '需要相册权限', content: '保存照片要用到「添加到相册」权限，去设置里打开后再试。', confirmText: '去设置', success: x => { if (x.confirm) wx.openSetting({}); } });
+        else wx.showToast({ title: '没保存成功', icon: 'none' });
+      }
+      resolve(false);
+    }
+  }));
 }
