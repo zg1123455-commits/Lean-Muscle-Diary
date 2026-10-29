@@ -1,6 +1,6 @@
 // 首页「今天」：打卡、今天的训练和三环、蛋白质、本周训练、连续周数、今天状态、每周测量
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { note, setGame, setNumber } from '../../store/actions';
 import { applyStatusOption, statusRows } from '../../store/status';
 import { records } from '../../store/records';
@@ -103,7 +103,7 @@ function buildView(s: AppState, ui: HomeUi) {
   };
 }
 
-Page({
+Page(storePage({
   data: {
     pad: { show: false, key: '', label: '', unit: '', value: null as number | null, decimal: true },
     checkin: false, pain: false, weeklySheet: false, bodyFat: false, rings: [], rows: [], week: []
@@ -117,12 +117,8 @@ Page({
     // 还没同意隐私 / 没做完引导：先去对应页面
     if (!s.privacy) { wx.reLaunch({ url: '/pages/privacy/index' }); return; }
     if (!s.onboarded) { wx.reLaunch({ url: '/pages/onboard/index' }); return; }
-    connect(this as any);
   },
   onShow() {
-    const bar = (this as any).getTabBar && (this as any).getTabBar();
-    if (bar) bar.select('/pages/home/index');
-    setVisible(this as any, true);
     syncSteps('auto').catch(e => console.warn('步数同步失败', e));
     // 第一次问过微信运动之后的下一次进首页，再问要不要把计划加到日历（不和微信运动授权框撞在一起）
     let werunAsked = false;
@@ -137,8 +133,6 @@ Page({
       .then(n => { wx.hideLoading(); note('已同步微信运动', `今天 ${thousands(n || 0)} 步`); })
       .catch(err => { wx.hideLoading(); note('没同步上', (err as Error).message || '稍后再试'); });
   },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
   onShareAppMessage() { return shareCard(); },
 
   render() {
@@ -205,4 +199,4 @@ Page({
     setSheet(this, { 'pad.show': false }, SHEETS);
   },
   onPadClose() { setSheet(this, { 'pad.show': false }, SHEETS); }
-});
+}));

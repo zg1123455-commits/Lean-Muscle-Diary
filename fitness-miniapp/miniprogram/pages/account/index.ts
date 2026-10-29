@@ -1,19 +1,15 @@
 // 数据与账号：导出表格、备份 / 恢复、隐私政策、用户协议、撤回授权、退出登录、注销账号
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { note } from '../../store/actions';
 import { requestDeletion, revokePrivacy } from '../../services/auth';
 import { clearOplog } from '../../services/oplog';
 import { exportBackup, exportCsv, importBackup } from '../../services/backup';
 import { openDoc, signOut } from '../../services/boot';
 
-Page({
+Page(storePage({
   data: { rows: [], msg: '' } as Record<string, any>,
 
-  onLoad() { connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
   render() {
     const logged = !!getState().user.logged;
     update(this as any, {
@@ -73,4 +69,4 @@ Page({
       });
     }
   }
-});
+}));

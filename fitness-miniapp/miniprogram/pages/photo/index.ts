@@ -1,7 +1,7 @@
 // 身体照片：选两天对比（并排 / 滑动），配上两天的体重、腰围、胸围、体脂变化；按时间段浏览历史照片。照片只存在手机里
 import { saveToAlbum } from '../../utils/device';
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { note } from '../../store/actions';
 import { C, accentA, textA } from '../../utils/colors';
 import { fromIso, toIso, today } from '../../utils/date';
@@ -52,14 +52,11 @@ function buildView(ui: PhotoUi, shotThisWeek: boolean) {
   };
 }
 
-Page({
+Page(storePage({
   data: { modes: [], pres: [], cards: [], rgs: [], grid: [], pickList: [], split: 50, caretColor: C.n400 } as Record<string, any>,
   ui: null as unknown as PhotoUi,
 
-  onLoad() { this.ui = { a: null, b: null, mode: 'side', split: 50, rg: null, gridN: 4, pick: null, pickN: 6, view: null }; connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
+  onLoad() { this.ui = { a: null, b: null, mode: 'side', split: 50, rg: null, gridN: 4, pick: null, pickN: 6, view: null }; },
   render() { update(this as any, buildView(this.ui, !!getState().supp.photo)); },
   set(patch: Partial<PhotoUi>) { Object.assign(this.ui, patch); this.render(); },
 
@@ -116,4 +113,4 @@ Page({
     const n = photoEntries().length, v = this.ui.view!, a = this.ui.a ?? 0, b = this.ui.b ?? n - 1;
     this.set({ b: v, a: v === a ? b : a, view: null });
   }
-});
+}));

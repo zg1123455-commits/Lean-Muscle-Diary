@@ -251,7 +251,7 @@ function watchCloudSnapshot() {
 
 // 体检指标（health）和 AI 对话（chat）按隐私指引只存手机，不进云端快照
 const PREF_KEYS = (['onboarded', 'obStep', 'privacy', 'user', 'profile', 'api', 'quota', 'feat', 'plan', 'sched', 'dayIdx', 'prog', 'progAI', 'rej',
-  'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'adv', 'rRange', 'rFrom', 'rTo', 'game', 'chatAgreed', 'mealSlot', 'recs', 'recBy'] as (keyof AppState)[])
+  'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'rRange', 'rFrom', 'rTo', 'game', 'chatAgreed', 'mealSlot', 'recs', 'recBy'] as (keyof AppState)[])
   .filter(k => !RECORD_KEYS.includes(k));
 
 export async function pushCloud(): Promise<void> {

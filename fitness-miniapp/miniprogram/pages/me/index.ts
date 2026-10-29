@@ -1,6 +1,6 @@
 // 我的：登录 / 头像昵称、公告栏、目标与身体数据（弹层修改）、训练计划 / 体检 / 提醒 / 功能开关 / 积分 / 数据与账号 / AI 服务入口
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { note, setNumber } from '../../store/actions';
 import type { AppState } from '../../store/state';
 import { aiLabel, aiReady } from '../../services/ai';
@@ -55,19 +55,14 @@ function buildView(s: AppState, busy: boolean) {
   };
 }
 
-Page({
+Page(storePage({
   data: { goalSheet: false, noticeSheet: false, notices: [], noticeTop: null, noticeUnread: 0, pad: { show: false, key: '', label: '', unit: '', value: null, decimal: true }, rows: [], goals: [], sexes: [], fields: [], iconPerson: C.n400 } as Record<string, any>,
   ui: null as unknown as { busy: boolean },
 
-  onLoad() { this.ui = { busy: false }; connect(this as any); },
+  onLoad() { this.ui = { busy: false }; },
   onShow() {
-    const bar = (this as any).getTabBar && (this as any).getTabBar();
-    if (bar) bar.select('/pages/me/index');
-    setVisible(this as any, true);
     this.loadNotices();
   },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
   render() { update(this as any, buildView(getState(), this.ui.busy)); },
 
   // ── 公告：先显示上次缓存的，再从服务器刷新（断网时用缓存）
@@ -153,4 +148,4 @@ Page({
     setState({ onboarded: false, obStep: 0 });
     wx.reLaunch({ url: '/pages/onboard/index' });
   }
-});
+}));

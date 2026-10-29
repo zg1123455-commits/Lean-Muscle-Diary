@@ -49,13 +49,6 @@ export function setState(patch: Patch | ((s: AppState) => Patch | null)): void {
   scheduleSave();
 }
 
-/** 用初始值重置（「我的 → 数据与账号 → 清空」） */
-export function resetState(): void {
-  state = initialState();
-  scheduleNotify();
-  scheduleSave();
-}
-
 export function subscribe(fn: Listener): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);

@@ -1,6 +1,6 @@
 // 积分与奖励（测试中）：等级和积分、本周训练和连续周数、积分规则、下一个里程碑
 import { getState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { setGame } from '../../store/actions';
 import { records } from '../../store/records';
 import { C } from '../../utils/colors';
@@ -9,13 +9,9 @@ import { thisMonday } from '../../utils/date';
 import { f1, thousands } from '../../utils/format';
 import { normalize } from '../../utils/streak';
 
-Page({
+Page(storePage({
   data: { rules: RULES.map(([l, v]) => ({ l, v })), flameColor: C.accent600 } as Record<string, any>,
 
-  onLoad() { connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
   render() {
     const s = getState(), g = s.game, st = normalize(g), into = g.xp % 500, sq = records.bestOf('深蹲'), bw = s.profile.weight || 65;
     update(this as any, {
@@ -29,4 +25,4 @@ Page({
     });
   },
   onRules() { setGame({ rules: !getState().game.rules }); }
-});
+}));

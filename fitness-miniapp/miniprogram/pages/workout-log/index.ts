@@ -1,6 +1,6 @@
 // 训练记录：按周分组，展开看每个动作；编辑模式下可补录一次训练、删除整次或其中的动作（改动由 record-sync 同步到服务端）
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import type { AppState } from '../../store/state';
 import { C } from '../../utils/colors';
 import { recentDays } from '../../utils/date';
@@ -24,14 +24,11 @@ function buildView(s: AppState, ui: LogUi) {
   };
 }
 
-Page({
+Page(storePage({
   data: { weeks: [], days: [], types: [], chevColor: C.n500 } as Record<string, any>,
   ui: null as unknown as LogUi,
 
-  onLoad() { this.ui = { edit: false, all: false, open: {}, sheet: null }; connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
+  onLoad() { this.ui = { edit: false, all: false, open: {}, sheet: null }; },
   render() { update(this as any, buildView(getState(), this.ui)); },
 
   onToggleEdit() { this.ui.edit = !this.ui.edit; this.render(); },
@@ -63,4 +60,4 @@ Page({
     this.ui.sheet = null;
     setState(s => ({ sess: [item, ...s.sess] }));
   }
-});
+}));

@@ -1,6 +1,6 @@
 // 个人纪录：主要动作的最好成绩（按估算 1RM）、区间内的提升、里程碑进度；其他动作显示最近一次。点卡片去看曲线
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { records } from '../../store/records';
 import { C, chip } from '../../utils/colors';
 import { MILESTONES } from '../../utils/constants';
@@ -11,13 +11,9 @@ import { e1rm } from '../../utils/training';
 
 const RGS: [string, string][] = [['m1', '近 30 天'], ['m3', '近 90 天'], ['all', '全部']];
 
-Page({
+Page(storePage({
   data: { rgs: [], main: [], other: [] } as Record<string, any>,
 
-  onLoad() { connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
   render() {
     const s = getState(), rg = s.prRg || 'all', days = ({ m1: 30, m3: 90 } as Record<string, number>)[rg] || 0, end = today();
     const from = days ? new Date(end.getTime() - (days - 1) * DAY_MS) : null, start = fromIso(records.reportStart()), bw = s.profile.weight || 65;
@@ -47,4 +43,4 @@ Page({
     setState(s => ({ hEx: n, hxTracked: s.hxTracked.includes(n) ? s.hxTracked : [...s.hxTracked, n] }));
     wx.switchTab({ url: '/pages/progress/index' });
   }
-});
+}));

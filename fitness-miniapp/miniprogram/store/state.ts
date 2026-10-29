@@ -18,7 +18,7 @@ export interface Profile { sex: '男' | '女'; height: number; weight: number; a
 /** 积分、连续周、提醒、休息周、不适标记 */
 export interface Game {
   xp: number; weeks: number; best: number; cards?: number; settled?: string; restWks?: string[];
-  sim: number; adj: number; adjWhy: string; paused: boolean; remind: boolean; tRem: boolean; tTime: string;
+  adj: number; adjWhy: string; paused: boolean; remind: boolean; tRem: boolean; tTime: string;
   pain: string[]; painLvl: number; prot: boolean; rules: boolean; rDay?: number; rTime?: string; pLen?: number; pDrop?: number;
   /** 日历：首页问过没有、最近一次加到日历的日期和当时的训练日 / 时间 */
   calAsked?: boolean; calAt?: string; calKey?: string;
@@ -102,7 +102,6 @@ export interface AppState {
   /** 新用户阶段：练了几次（< 3 次时显示新手版进步页），null = 已过新手期 */
   coldN: number | null;
   report: [string, string][] | null;
-  adv: Record<number, 'ok' | 'no'>;
   rRange: string;
   rFrom: string;
   rTo: string;
@@ -128,7 +127,7 @@ export const PERSIST_KEYS: (keyof AppState)[] = [
   'privacy', 'onboarded', 'obStep', 'user', 'profile', 'api', 'quota', 'feat',
   'day', 'body', 'bodyBase', 'supp', 'qc', 'meals', 'mealId', 'mealSlot', 'recs', 'recBy', 'ck', 'ckDays',
   'plan', 'sched', 'dayIdx', 'wEx', 'wSets', 'wFin', 'wAI', 'wu', 'wuSkip', 'nxDec', 'prog', 'progAI', 'rej', 'rirSeen',
-  'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'report', 'adv', 'rRange', 'rFrom', 'rTo',
+  'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'report', 'rRange', 'rFrom', 'rTo',
   'game', 'health', 'chat', 'chatAgreed'
 ];
 
@@ -163,10 +162,10 @@ export function initialState(): AppState {
     sess: records.sessionList(), hxTracked: tracked, hEx: tracked[0] || '平板卧推',
     hxRg: 'm3', bwRg: 'm1', prRg: 'all',
     coldN: records.workouts.length < 3 ? records.workouts.length : null,
-    report: null, adv: {}, rRange: 'w', rFrom: quick[1][1], rTo: quick[1][2],
+    report: null, rRange: 'w', rFrom: quick[1][1], rTo: quick[1][2],
 
     game: {
-      xp: 0, weeks: streak.weeks, best: streak.best, sim: 0, adj: 1, adjWhy: '', paused: false, remind: true, tRem: true, tTime: '19:00',
+      xp: 0, weeks: streak.weeks, best: streak.best, adj: 1, adjWhy: '', paused: false, remind: true, tRem: true, tTime: '19:00',
       pain: [], painLvl: 0, prot: false, rules: false
     },
     health: null,

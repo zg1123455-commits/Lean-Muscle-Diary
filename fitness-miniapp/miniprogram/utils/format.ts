@@ -23,5 +23,3 @@ export const stripMarkdown = (t: string): string =>
 /** 限制整数范围 */
 export const clampInt = (v: unknown, min: number, max: number): number => Math.max(min, Math.min(max, Math.round(Number(v) || 0)));
 
-/** 2.5 kg 取整 */
-export const round25 = (w: number): number => Math.round(w / 2.5) * 2.5;

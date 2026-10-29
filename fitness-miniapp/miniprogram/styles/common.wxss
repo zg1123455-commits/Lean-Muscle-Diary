@@ -12,20 +12,15 @@
 .t-kicker { font-size: 12px; color: var(--color-neutral-500); }
 .t-muted { color: var(--color-neutral-400); }
 .t-dim { color: var(--color-neutral-500); }
-.t-accent { color: var(--color-accent-200); }
 .t-title { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
-.t-h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
 .t-h3 { font-size: 17px; font-weight: 500; }
-.t-num { font-variant-numeric: tabular-nums; }
 
 /* ── 卡片 */
 .card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-divider); }
-.card-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 
 /* ── 按钮 */
 .btn-primary { line-height: normal; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); background: var(--color-accent); color: var(--color-on-accent); font-size: 17px; font-weight: 600; }
 .btn-outline { line-height: normal; height: 48px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-divider); border-radius: var(--radius-md); color: var(--color-text); font-size: 15px; }
-.btn-text { display: flex; align-items: center; justify-content: center; color: var(--color-neutral-400); font-size: 13px; }
 .press { filter: brightness(1.12); }
 .press-scale { transform: scale(.97); }
 .press-light { background: rgba(233,233,237,0.07) !important; }
@@ -49,5 +44,3 @@
 .sheet-sub { font-size: 12px; color: var(--color-neutral-500); }
 
 /* ── 动画进入 */
-.rise { animation: dcRise .35s both; }
-.fade { animation: dcFade .25s both; }

@@ -1,17 +1,13 @@
 // 功能开关：可选功能逐项开关、一键精简 / 全部打开。后台远程关闭的功能显示「已停用」，不能打开
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { note } from '../../store/actions';
 import { C } from '../../utils/colors';
 import { DEFAULT_FEATURES, FEATS } from '../../utils/constants';
 
-Page({
+Page(storePage({
   data: { presets: [], list: [] } as Record<string, any>,
 
-  onLoad() { connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
   render() {
     const s = getState(), F = { ...DEFAULT_FEATURES, ...s.feat }, off = s.remoteFeat || {};
     update(this as any, {
@@ -37,4 +33,4 @@ Page({
     const F = { ...DEFAULT_FEATURES, ...s.feat };
     setState({ feat: { ...F, [k]: !F[k] } });
   }
-});
+}));

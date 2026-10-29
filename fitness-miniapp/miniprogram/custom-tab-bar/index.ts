@@ -1,5 +1,5 @@
 // 自定义底部导航（微信 tabBar.custom）：悬浮胶囊 + 毛玻璃，选中项有高亮块；可以按住左右拖动切换。
-// 关掉「饮食记录」功能时隐藏饮食标签。各标签页在 onShow 里调用 getTabBar().select(路径)。
+// 关掉「饮食记录」功能时隐藏饮食标签。标签页显示时由 store/connect.ts 的 storePage 调用 select(路径)。
 // 每个标签页有自己的一份导航实例：创建时直接停在当前页（不从第一个滑过来）；点击时先在当前实例里把高亮块滑到目标，
 // 滑到位再 switchTab，新页面的实例已经停在同一位置，看起来是一次连续的过渡。
 import { getState, subscribe } from '../store/index';

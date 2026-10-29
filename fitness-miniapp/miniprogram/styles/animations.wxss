@@ -13,8 +13,5 @@
 @keyframes dcRollIn{from{transform:translateY(72px);opacity:0}to{transform:none;opacity:1}}
 @keyframes dcGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes dcSpin{to{transform:rotate(360deg)}}
-@keyframes dcFlash{from{opacity:.9}to{opacity:0}}
 @keyframes dcScan{from{transform:translateY(-100%)}to{transform:translateY(250%)}}
-@keyframes dcRing{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.9);opacity:0}}
-@keyframes dcBlink{50%{opacity:0}}
 @keyframes dcCount{from{transform:translateY(24px) scale(.5);opacity:0}to{transform:none;opacity:1}}

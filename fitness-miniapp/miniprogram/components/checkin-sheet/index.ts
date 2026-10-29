@@ -1,7 +1,7 @@
 // 打卡面板：睡眠、精神、身体三项，记任意一项就能打卡（练完训练也会自动打卡）；已打卡后可以改状态
 import { note } from '../../store/actions';
 import { checkinNow } from '../../store/checkin';
-import { getState, setState, subscribe } from '../../store/index';
+import { getState, subscribe } from '../../store/index';
 import { applyStatusOption, statusRows } from '../../store/status';
 import { checkinsThisWeek } from '../../utils/checkin';
 import { C } from '../../utils/colors';

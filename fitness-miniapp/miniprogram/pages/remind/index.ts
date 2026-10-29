@@ -1,6 +1,6 @@
 // 提醒与休息：训练提醒、每周目标提醒（哪天几点检查）、训练计划加到手机日历、拍的饭菜存到相册、休息一段时间（多久、回来后重量降多少）
 import { getState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { setGame } from '../../store/actions';
 import { C, chip } from '../../utils/colors';
 import { WD } from '../../utils/constants';
@@ -14,13 +14,9 @@ const PAUSE_LENS = [3, 5, 7, 14, 21];
 const PAUSE_DROPS = [0, 10, 20, 30];
 const onOff = (on: boolean) => ({ t: on ? '开' : '关', fg: on ? C.accent300 : C.n500 });
 
-Page({
+Page(storePage({
   data: { remDays: [], remTimes: [], pLens: [], pDrops: [] } as Record<string, any>,
 
-  onLoad() { connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
   render() {
     const s = getState(), g = s.game, rd = g.rDay ?? WD.indexOf('周五'), rt = g.rTime || '20:00', pl = g.pLen ?? 7, pdp = g.pDrop ?? 20;
     const plL = pl % 7 ? `${pl} 天` : `${pl / 7} 周`, endT = monthDay(new Date(today().getTime() + (pl - 1) * DAY_MS));
@@ -57,4 +53,4 @@ Page({
   },
   onPauseLen(e: WechatMiniprogram.TouchEvent) { setGame({ pLen: Number(e.currentTarget.dataset.n) }); },
   onPauseDrop(e: WechatMiniprogram.TouchEvent) { setGame({ pDrop: Number(e.currentTarget.dataset.n) }); }
-});
+}));

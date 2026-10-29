@@ -25,8 +25,6 @@ function enqueue(op: Op) {
   flush();
 }
 
-export const pending = () => queue.length;
-
 export const saveWorkout = (w: WorkoutDto) => enqueue({ k: 'workout', key: 'w:' + w.clientId, body: w });
 export const deleteWorkout = (cid: string) => enqueue({ k: 'workoutDel', key: 'w:' + cid, cid });
 export const saveMeal = (m: MealDto) => enqueue({ k: 'meal', key: 'm:' + m.clientId, body: m });

@@ -90,11 +90,6 @@ export function togglePain(k: string): void {
   setGame({ pain: np, ...(np.length ? {} : { painLvl: 0 }) });
 }
 
-/** 减量 / 回归：建议重量按比例降 */
-export function applyAdjust(adj: number, why: string): void {
-  setGame({ adj, adjWhy: why, sim: 0 });
-}
-
 // ── 训练排期（引导页、训练计划页共用）
 
 /** 改排期；如果今天要练的计划日变了，今天的训练进度清空 */

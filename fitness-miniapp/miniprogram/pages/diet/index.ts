@@ -1,6 +1,6 @@
 // 饮食：今天的蛋白质和热量、拍照记餐、照搬昨天、手动输入（AI 估算）、按餐分组的记录、AI 推荐下一餐
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { addMeal, mealCheer, note } from '../../store/actions';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
@@ -56,21 +56,13 @@ function buildView(s: AppState, ui: DietUi) {
   };
 }
 
-Page({
+Page(storePage({
   data: { mealSheet: false, capturing: false, sayOpen: false, sayText: '', sayBusy: false, listening: false, sayHint: '', text: '', groups: [], slots: [], favs: [], recs: [], iconOnAccent: C.onAccent, iconAccent: C.accent, iconDim: C.n700, iconMuted: C.n300, iconAccent200: C.accent200 } as Record<string, any>,
   ui: null as any,
 
   onLoad() {
     this.ui = { text: '', busy: false, recBusy: false, photoBusy: false, recSlot: '' } as DietUi;
-    connect(this as any);
   },
-  onShow() {
-    const bar = (this as any).getTabBar && (this as any).getTabBar();
-    if (bar) bar.select('/pages/diet/index');
-    setVisible(this as any, true);
-  },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
 
   render() { update(this as any, buildView(getState(), this.ui)); },
 
@@ -143,11 +135,6 @@ Page({
   onSheetClose() { setSheet(this, { mealSheet: false }, SHEETS); },
   onSlot(e: WechatMiniprogram.TouchEvent) { setState({ mealSlot: e.currentTarget.dataset.l }); },
   onText(e: WechatMiniprogram.Input) { this.ui.text = e.detail.value; this.setData({ text: e.detail.value }); },
-  onQuick(e: WechatMiniprogram.TouchEvent) {
-    const t = e.currentTarget.dataset.t, text = (this.ui.text ? this.ui.text + ' ' : '') + t;
-    this.ui.text = text;
-    this.setData({ text });
-  },
   /** 写的内容交给 AI 估算；没有 AI 时用本地食物表 */
   async onAdd() {
     const text = this.ui.text.trim();
@@ -230,4 +217,4 @@ Page({
     setState(s => ({ recs: (s.recs || []).filter(x => x !== r) }));
     addMeal(r[0], r[1], r[2], '按推荐', this.ui.recSlot || nextSlot(getState()));
   }
-});
+}));

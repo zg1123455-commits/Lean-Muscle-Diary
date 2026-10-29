@@ -1,19 +1,16 @@
 // AI 服务：内置 AI（走我们的后端，每天有免费次数）或自带 DeepSeek Key（手机直接请求 DeepSeek，Key 只存在手机里）
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { DEEPSEEK_MODELS, askAiRaw, getDailyFree, isBuiltin, modelName, quotaUsed } from '../../services/ai';
 import { C } from '../../utils/colors';
 
 interface ApiUi { busy: boolean; msg: string; showKey: boolean }
 
-Page({
+Page(storePage({
   data: { modes: [], models: [] } as Record<string, any>,
   ui: null as unknown as ApiUi,
 
-  onLoad() { this.ui = { busy: false, msg: '', showKey: false }; connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
+  onLoad() { this.ui = { busy: false, msg: '', showKey: false }; },
   render() {
     const s = getState(), a = s.api, built = isBuiltin(s), free = getDailyFree(), used = quotaUsed(s), ok = this.ui.msg === 'ok';
     update(this as any, {
@@ -55,4 +52,4 @@ Page({
     this.ui.busy = false;
     this.render();
   }
-});
+}));

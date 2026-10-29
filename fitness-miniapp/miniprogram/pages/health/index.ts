@@ -1,7 +1,7 @@
 // 体检报告（选填）：拍照上传 → AI 读出和训练有关的指标 → 给出计划调整建议（逐条采纳 / 不采纳）。
 // 健康信息单独征得同意；照片读完服务端立即删除，读到的指标只存在手机里。
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { note } from '../../store/actions';
 import type { AppState } from '../../store/state';
 import { aiReady, askAi, isBuiltin, parseJson } from '../../services/ai';
@@ -50,14 +50,11 @@ function askConsent(): Promise<boolean> {
   }));
 }
 
-Page({
+Page(storePage({
   data: { items: [], tips: [], iconColor: C.accent } as Record<string, any>,
   ui: null as unknown as { busy: boolean },
 
-  onLoad() { this.ui = { busy: false }; connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
+  onLoad() { this.ui = { busy: false }; },
   render() { update(this as any, buildView(getState(), this.ui.busy)); },
 
   async onUpload() {
@@ -100,4 +97,4 @@ Page({
   onOk(e: WechatMiniprogram.TouchEvent) { this.setAdj(Number(e.currentTarget.dataset.i), 'ok'); note('✓', '已采纳，之后的建议会按这条来'); },
   onNo(e: WechatMiniprogram.TouchEvent) { this.setAdj(Number(e.currentTarget.dataset.i), 'no'); },
   onUndo(e: WechatMiniprogram.TouchEvent) { this.setAdj(Number(e.currentTarget.dataset.i), null); }
-});
+}));

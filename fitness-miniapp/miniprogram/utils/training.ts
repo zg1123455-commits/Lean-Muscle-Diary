@@ -2,7 +2,7 @@
 // 全部是「状态 → 结果」的纯函数，页面和测试都直接调用。
 import { FEELS, PAIN, RANGES, SWAP, WD } from './constants';
 import type { PlanDay, PlanExercise } from './constants';
-import { f1, weightText } from './format';
+import { f1 } from './format';
 import { bigJump, equipOf, EQUIPS, nextWeight, prevWeight, snapWeight, stepFor } from './equipment';
 import { todayWeekday } from './date';
 import type { AppState, WorkSet } from '../store/state';
@@ -36,9 +36,6 @@ export const isRequired = (e: PlanExercise): boolean => e.req ?? !!e.big;
 
 /** 估算 1RM（Epley） */
 export const e1rm = (w: number, r: number): number => w * (1 + r / 30);
-
-/** 每次加减重量的步长：按器械和当前重量（20 kg 哑铃一档是 2.5 kg，不是 1 kg） */
-export const stepOf = (e: PlanExercise, w: number = e.last[0]): number => stepFor(e, w);
 
 /** 组间休息秒数（0 = 不计时） */
 export function restSec(e: PlanExercise): number {
@@ -197,8 +194,5 @@ export function requiredFirstOrder(ex: PlanExercise[]): number[] {
 
 /** 次数区间在 RANGES 里的位置 */
 export const rangeIndexOf = (e: PlanExercise): number => Math.max(0, RANGES.findIndex(r => r[1] === e.lo));
-
-/** 一组的显示：'60 kg × 8' / '自重 × 8' */
-export const setText = (x: WorkSet): string => `${weightText(x.w)}${x.w ? ' kg' : ''} × ${x.r}`;
 
 export { FEELS };

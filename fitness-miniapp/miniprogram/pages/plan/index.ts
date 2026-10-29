@@ -1,18 +1,15 @@
 // 训练计划：选训练日、每天的动作（展开后可改、可加）
 import { getState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { toggleTrainingDay, useRecommendedSchedule } from '../../store/actions';
 import { C } from '../../utils/colors';
 import { dayChips, planList } from '../../utils/view-helpers';
 
-Page({
+Page(storePage({
   data: { days: [], plan: [], exSheet: { show: false, di: 0, ei: -1 }, chevColor: C.n500 } as Record<string, any>,
   ui: null as unknown as { open: Record<number, boolean> },
 
-  onLoad() { this.ui = { open: {} }; connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
+  onLoad() { this.ui = { open: {} }; },
   render() {
     const s = getState();
     update(this as any, {
@@ -33,4 +30,4 @@ Page({
   onEdit(e: WechatMiniprogram.TouchEvent) { const { di, ei } = e.currentTarget.dataset; this.setData({ exSheet: { show: true, di, ei } }); },
   onAdd(e: WechatMiniprogram.TouchEvent) { this.setData({ exSheet: { show: true, di: e.currentTarget.dataset.di, ei: -1 } }); },
   onSheetClose() { this.setData({ 'exSheet.show': false }); }
-});
+}));

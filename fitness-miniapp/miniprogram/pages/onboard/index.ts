@@ -1,6 +1,6 @@
 // 首次引导（3 步）：目标 → 基本信息（算每日蛋白质和热量）→ 训练计划和训练日
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { note, setNumber, toggleTrainingDay, useRecommendedSchedule } from '../../store/actions';
 import { GOAL_EFFECT, GOALS, PROFILE_FIELDS } from '../../utils/constants';
 import { C, accentA } from '../../utils/colors';
@@ -39,7 +39,7 @@ function buildView(s: AppState, open: Record<number, boolean>) {
   };
 }
 
-Page({
+Page(storePage({
   data: { pad: { show: false, key: '', label: '', unit: '', value: null as number | null, decimal: true }, glossary: false } as Record<string, any>,
   /** 页面内状态：展开的训练日、数字键盘、常见说法 */
   /** 页面内状态（在 onLoad 里初始化） */
@@ -47,11 +47,7 @@ Page({
 
   onLoad() {
     this.ui = { open: {} };
-    connect(this as any);
   },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
 
   render() {
     update(this as any, buildView(getState(), this.ui.open));
@@ -101,4 +97,4 @@ Page({
     setState({ onboarded: true });
     wx.switchTab({ url: '/pages/home/index' });
   }
-});
+}));

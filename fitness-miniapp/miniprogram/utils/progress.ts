@@ -3,7 +3,7 @@ import { records } from '../store/records';
 import type { SessionItem } from '../store/records';
 import type { AppState } from '../store/state';
 import { C } from './colors';
-import { DAY_MS, daysBetween, mondayOf, monthDay, parseMonthDay, today } from './date';
+import { DAY_MS, mondayOf, monthDay, parseMonthDay, today } from './date';
 import { thousands } from './format';
 import { currentPlan, e1rm } from './training';
 
@@ -107,5 +107,3 @@ export function coldStart(s: AppState) {
   };
 }
 
-/** 两个日期之间的天数（含首尾） */
-export const spanDays = (a: Date, b: Date): number => daysBetween(a, b) + 1;

@@ -1,6 +1,6 @@
 // 问 AI 教练：首次使用先看须知；回答结合目标、今天的计划和最近训练；涉及身体不适时额外提示就医
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import type { AppState } from '../../store/state';
 import { aiLabel, askAi } from '../../services/ai';
 import { C } from '../../utils/colors';
@@ -15,14 +15,11 @@ function contextOf(s: AppState): string {
   return `用户资料：${p.sex}，${p.age}岁，${p.height}cm，${p.weight}kg，目标${g ? g[1] : ''}。每日目标蛋白质${T.p}g、热量${T.kcal}kcal。今天计划：${P.day}日，${P.ex.map(e => e.name + (e.last[1].length ? ` 上次${e.last[0]}kg×${e.last[1].join('/')}` : '')).join('；')}。${healthNote(s).replace(/^；/, '')}`;
 }
 
-Page({
+Page(storePage({
   data: { msgs: [], sugs: CHAT_SUGGESTIONS, terms: CHAT_TERMS.map((t, i) => ({ n: String(i + 1), t })), text: '', sendIcon: C.onAccent, scrollTo: '' } as Record<string, any>,
   ui: null as unknown as { text: string; busy: boolean; end: string },
 
-  onLoad() { this.ui = { text: '', busy: false, end: '' }; connect(this as any); },
-  onShow() { setVisible(this as any, true); },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
+  onLoad() { this.ui = { text: '', busy: false, end: '' }; },
   render() {
     const s = getState(), chat = s.chat || [];
     update(this as any, {
@@ -60,4 +57,4 @@ Page({
     this.ui.busy = false;
     setState(st => ({ chat: [...(st.chat || []), { id: id + 1, role: 'ai' as const, t, warn: warn && !err, err }].slice(-40) }));
   }
-});
+}));

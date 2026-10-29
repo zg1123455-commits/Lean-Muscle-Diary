@@ -3,7 +3,7 @@
 //   AI 分析：选时间段 → 汇总 → 让 AI 写报告
 // 练了不到 3 次时两个分段都显示新手版（还差什么）
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
 import { aiName, aiReady, askAi, isBuiltin } from '../../services/ai';
@@ -147,21 +147,13 @@ function parseLbl(lbl: string): Date {
   return x.getTime() > t.getTime() + DAY_MS ? new Date(t.getFullYear() - 1, m - 1, d) : x;
 }
 
-Page({
+Page(storePage({
   data: { rSheet: false, cySheet: false, seg: [], chips: [], recent: [], links: [], rRanges: [], rStats: [], rSecs: [], coldSteps: [], coldBars: [], coldWill: [], rcfg: C.n400, rSaving: false } as Record<string, any>,
   ui: null as unknown as ProgressUi,
 
   onLoad(q: Record<string, string>) {
     this.ui = { seg: q.seg === 'report' ? 'report' : 'history', edit: false, sel: null, busy: false, err: '', sheet: null };
-    connect(this as any);
   },
-  onShow() {
-    const bar = (this as any).getTabBar && (this as any).getTabBar();
-    if (bar) bar.select('/pages/progress/index');
-    setVisible(this as any, true);
-  },
-  onHide() { setVisible(this as any, false); },
-  onUnload() { disconnect(this as any); },
   render() { update(this as any, buildView(getState(), this.ui)); },
 
   onSeg(e: WechatMiniprogram.TouchEvent) { this.ui.seg = e.currentTarget.dataset.k; this.render(); },
@@ -255,4 +247,4 @@ Page({
       this.render();
     }
   }
-});
+}));

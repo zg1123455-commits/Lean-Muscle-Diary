@@ -1,7 +1,7 @@
 // 训练：一次只看一个动作（也可以切到列表看全部），记重量和次数、热身组、组间休息、加重建议、撤销；
 // 练完显示「下次这样练」，可以让 AI 点评。
 import { getState, setState } from '../../store/index';
-import { connect, disconnect, setVisible, update } from '../../store/connect';
+import { storePage, update } from '../../store/connect';
 import { award, note } from '../../store/actions';
 import { records } from '../../store/records';
 import { swapExercise } from '../../store/plan';
@@ -151,7 +151,7 @@ function buildView(s: AppState, ui: TrainUi) {
     kcalHow: `力量训练按 MET 5 估算：5 × 体重 ${f1(K.bw)} kg × 约 ${K.min} 分钟（${K.n} 组 + 组间休息 + 热身）。误差约 ±20%，戴手环更准。`,
     fAi: ({ ...DEFAULT_FEATURES, ...s.feat, ...s.remoteFeat } as Record<string, boolean>).ai !== false,
     next, ai: s.wAI, askText: ui.aiBusy ? 'AI 分析中…' : s.wAI ? '重新点评' : 'AI 点评这次训练',
-    iconText: C.text, iconMuted: C.n200, iconAccent: C.accent, iconAccent200: C.accent200
+    iconText: C.text, iconAccent: C.accent
   };
 }
 
@@ -160,7 +160,7 @@ function tipImages(): Record<string, string> {
   try { return (wx.getStorageSync('fit-boot') || {}).tipImages || {}; } catch (e) { return {}; }
 }
 
-Page({
+Page(storePage({
   data: {
     pad: { show: false, key: '', label: '', unit: '', value: null as number | null, decimal: true },
     navTitle: '', exSheet: { show: false, di: 0, ei: -1 }, swap: false, glossary: false, sw: {} as Record<string, any>,
@@ -172,17 +172,13 @@ Page({
 
   onLoad() {
     this.ui = { wW: null, wR: null, view: 'focus', listOpen: false, menuOpen: false, tipOpen: false, whyOpen: false, feelAsk: false, finKcal: false, progBusy: false, aiBusy: false, swapAi: null };
-    connect(this as any);
   },
   onShow() {
-    const bar = (this as any).getTabBar && (this as any).getTabBar();
-    if (bar) bar.select('/pages/train/index');
-    setVisible(this as any, true);
     // 组间休息倒计时：页面可见时每 0.5 秒刷新
     this.timer = setInterval(() => { if (getState().wRest) this.render(); }, 500) as unknown as number;
   },
-  onHide() { setVisible(this as any, false); clearInterval(this.timer); },
-  onUnload() { disconnect(this as any); clearInterval(this.timer); },
+  onHide() { clearInterval(this.timer); },
+  onUnload() { clearInterval(this.timer); },
 
   render() {
     update(this as any, buildView(getState(), this.ui));
@@ -436,5 +432,4 @@ Page({
     this.resetInput();
     note('已换成', n);
   }
-});
-
+}));
