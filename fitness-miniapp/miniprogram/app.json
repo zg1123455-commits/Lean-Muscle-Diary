@@ -60,12 +60,6 @@
     "backgroundColorTop": "#0d1013",
     "backgroundColorBottom": "#0d1013"
   },
-  "plugins": {
-    "WechatSI": {
-      "version": "0.3.4",
-      "provider": "wx069ba97219f66d99"
-    }
-  },
   "__usePrivacyCheck__": true,
   "lazyCodeLoading": "requiredComponents",
   "style": "v2",
