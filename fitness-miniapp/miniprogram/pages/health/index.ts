@@ -63,7 +63,7 @@ Page({
   async onUpload() {
     if (!aiReady()) { note('AI 暂时不能用', isBuiltin() ? '今天的免费次数用完了' : '先在「AI 服务」里配置'); return; }
     if (!(await askConsent())) return;
-    pickImages(3).then(paths => this.read(paths)).catch(() => { /* 取消或已提示原因 */ });
+    pickImages(3, { title: '拍体检报告' }).then(paths => this.read(paths)).catch(() => { /* 取消或已提示原因 */ });
   },
   async read(paths: string[]) {
     this.ui.busy = true;

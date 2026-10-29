@@ -30,33 +30,24 @@ export function cheer(): void {
 }
 
 /**
- * 拍照或从相册选图，返回临时路径。用户取消时 reject('cancel')（调用方忽略即可）；
- * 其他失败当场说明原因：没给相机 / 相册权限 → 引导去设置打开；没同意隐私保护指引 → 提示先同意；其他 → 显示微信给的原因
+ * 拍照或从相册选图，返回临时路径：打开小程序内的相机页（pages/camera，页面里直接取景拍照，也能从相册选）。
+ * 用户没拍就返回时 reject('cancel')（调用方忽略即可）；相机 / 相册打不开的原因在相机页里当场说明。
+ * title：相机页顶部的提示，如「拍这一餐」；front：默认用前置摄像头（身体照片）
  */
-export function pickImages(count = 1): Promise<string[]> {
-  return new Promise((resolve, reject) => wx.chooseMedia({
-    count, mediaType: ['image'], sourceType: ['camera', 'album'], sizeType: ['compressed'], camera: 'back',
-    success: r => resolve(r.tempFiles.map(f => f.tempFilePath)),
-    fail: e => {
-      const m = (e && e.errMsg) || '';
-      if (/cancel/i.test(m)) { reject(new Error('cancel')); return; }
-      console.warn('chooseMedia 失败', m);
-      if (/auth|deny|permission|authorize/i.test(m) && !/privacy/i.test(m)) {
-        wx.showModal({
-          title: '需要相机和相册权限', content: '拍饭菜、体检报告和身体照片要用到相机和相册。去设置里打开后再试。', confirmText: '去设置',
-          success: x => { if (x.confirm) wx.openSetting({}); }
-        });
-      } else if (/not declared/i.test(m)) {
-        // 开发者的问题：小程序后台的隐私保护指引里没声明「选中的照片或视频信息」（或还没生效）
-        wx.showModal({ title: '拍照功能暂时不可用', content: '小程序的隐私保护指引还没声明「选中的照片或视频信息」，开发者补上后即可使用。', showCancel: false });
-      } else if (/privacy/i.test(m)) {
-        wx.showModal({ title: '还没同意隐私保护指引', content: '同意《小程序隐私保护指引》后才能拍照和选图。', showCancel: false });
-      } else {
-        wx.showModal({ title: '打不开相机', content: m.replace(/^chooseMedia:fail\s*/, '') || '请稍后再试', showCancel: false });
-      }
-      reject(new Error(m));
-    }
-  }));
+export function pickImages(count = 1, opt: { title?: string; front?: boolean } = {}): Promise<string[]> {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const end = (paths: string[] | null) => {
+      if (settled) return;
+      settled = true;
+      if (paths && paths.length) resolve(paths); else reject(new Error('cancel'));
+    };
+    wx.navigateTo({
+      url: `/pages/camera/index?count=${count}&title=${encodeURIComponent(opt.title || '')}${opt.front ? '&front=1' : ''}`,
+      events: { done: (p: string[]) => end(p), cancel: () => end(null) },
+      fail: e => { wx.showToast({ title: '打不开相机', icon: 'none' }); settled = true; reject(new Error((e && e.errMsg) || 'navigate fail')); }
+    });
+  });
 }
 
 /** 选择的图片是临时路径，会被系统清理；拷到用户目录长期保存 */

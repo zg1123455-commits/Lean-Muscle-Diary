@@ -1,0 +1,31 @@
+<view class="cam-page">
+  <camera wx:if="{{!denied}}" class="cam" mode="normal" resolution="high" device-position="{{front ? 'front' : 'back'}}" flash="{{flash}}" binderror="onCamError"></camera>
+  <view wx:else class="cam cam-off">
+    <text class="off-t">相机没有打开</text>
+    <text class="off-d">去小程序设置里打开「摄像头」，或从相册选</text>
+    <view class="off-btn" bindtap="onRetry">重新打开</view>
+  </view>
+
+  <view class="top" style="padding-top:{{statusBar}}px">
+    <view class="top-bar">
+      <view class="ic" bindtap="onClose" hover-class="press-scale" hover-stay-time="100"><text class="ic-t">✕</text></view>
+      <text class="title">{{title}}{{count > 1 ? ' · 最多 ' + count + ' 张' : ''}}</text>
+      <view class="ic" bindtap="onFlash" hover-class="press-scale" hover-stay-time="100"><text class="ic-t {{flash === 'torch' ? 'on' : ''}}">⚡</text></view>
+    </view>
+  </view>
+
+  <view class="bottom">
+    <scroll-view wx:if="{{shots.length}}" class="thumbs" scroll-x enable-flex>
+      <view wx:for="{{shots}}" wx:key="*this" class="thumb">
+        <image class="thumb-img" src="{{item}}" mode="aspectFill"/>
+        <view class="thumb-del" data-i="{{index}}" catchtap="onDel"><text>✕</text></view>
+      </view>
+    </scroll-view>
+    <view class="ctrl">
+      <view class="side" bindtap="onAlbum" hover-class="press-scale" hover-stay-time="100"><text class="side-t">相册</text></view>
+      <view class="shutter {{busy || denied ? 'dim' : ''}}" bindtap="onShoot" hover-class="press-scale" hover-stay-time="100"><view class="shutter-in"></view></view>
+      <view wx:if="{{shots.length}}" class="side done" bindtap="onDone" hover-class="press-scale" hover-stay-time="100"><text class="side-t">完成 {{shots.length}}</text></view>
+      <view wx:else class="side" bindtap="onFlip" hover-class="press-scale" hover-stay-time="100"><text class="side-t">翻转</text></view>
+    </view>
+  </view>
+</view>

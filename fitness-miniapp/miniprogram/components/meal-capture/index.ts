@@ -23,7 +23,7 @@ Component({
     /** 打开相机 / 相册（页面调用） */
     open() {
       this.stop();
-      pickImages(1).then(([p]) => this.upload(persistImage(p))).catch(() => { /* 取消或已提示原因 */ });
+      pickImages(1, { title: '拍这一餐' }).then(([p]) => this.upload(persistImage(p))).catch(() => { /* 取消或已提示原因 */ });
     },
     stop() {
       const self = this as any;

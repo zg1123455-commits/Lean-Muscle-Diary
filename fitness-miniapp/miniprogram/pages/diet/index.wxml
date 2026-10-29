@@ -20,8 +20,8 @@
         <view class="q-txt"><text class="q-t">{{sameTitle}}</text><text class="q-d">{{sameSub}}</text></view>
       </view>
       <view class="q-btn" bindtap="onSay" hover-class="press-scale" hover-stay-time="100">
-        <svg-icon name="keyboard" color="{{iconAccent}}" size="22"/>
-        <view class="q-txt"><text class="q-t">记一句</text><text class="q-d">如：牛肉面加个蛋</text></view>
+        <svg-icon name="mic" color="{{iconAccent}}" size="22"/>
+        <view class="q-txt"><text class="q-t">说一句</text><text class="q-d">按住说，或打字</text></view>
       </view>
     </view>
 
@@ -83,10 +83,15 @@
   <view wx:if="{{sayOpen}}" class="sheet-wrap">
     <view class="sheet-mask" bindtap="onSayClose"></view>
     <view class="sheet say">
-      <text class="sheet-title">记一句</text>
-      <textarea class="say-in" value="{{sayText}}" bindinput="onSayInput" focus auto-height maxlength="120" placeholder="吃了什么就写什么，可以一次写几样，比如：早上两个鸡蛋一杯牛奶，中午牛肉面加个蛋" placeholder-class="ph" cursor-spacing="120" show-confirm-bar="{{false}}"/>
-      <text class="in-hint">AI 会拆成一条条记录、估算蛋白质和热量；没说哪一餐就记到当前这餐</text>
-      <view class="btn-primary" bindtap="onSaySave" hover-class="press" hover-stay-time="100" style="opacity:{{sayText ? 1 : 0.45}}">{{sayBusy ? '记录中…' : '记下'}}</view>
+      <text class="sheet-title">说一句</text>
+      <textarea class="say-in" value="{{sayText}}" bindinput="onSayInput" auto-height maxlength="120" placeholder="按住下面的按钮说，或在这里打字，比如：早上两个鸡蛋一杯牛奶，中午牛肉面加个蛋" placeholder-class="ph" cursor-spacing="120" show-confirm-bar="{{false}}"/>
+      <text class="in-hint">{{sayHint || 'AI 会拆成一条条记录、估算蛋白质和热量；没说哪一餐就记到当前这餐'}}</text>
+      <view class="say-row">
+        <view class="say-mic {{listening ? 'on' : ''}}" bindtouchstart="onVoiceStart" bindtouchend="onVoiceEnd" bindtouchcancel="onVoiceEnd">
+          <text>{{listening ? '松开 记下' : (sayBusy ? '记录中…' : '按住 说话')}}</text>
+        </view>
+        <view wx:if="{{sayText && !listening}}" class="btn-primary say-save" bindtap="onSaySave" hover-class="press" hover-stay-time="100">{{sayBusy ? '记录中…' : '记下'}}</view>
+      </view>
     </view>
   </view>
 

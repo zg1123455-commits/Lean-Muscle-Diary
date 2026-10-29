@@ -15,7 +15,7 @@ export function photoOf(iso: string): string {
 
 /** 拍 / 选一张照片存到某天（默认今天）。压缩到长边约 1080 px */
 export function shootPhoto(iso = toIso(today())): Promise<string> {
-  return pickImages(1).then(([src]) => new Promise<string>(resolve => {
+  return pickImages(1, { title: '拍今天的体型' }).then(([src]) => new Promise<string>(resolve => {
     const done = (p: string) => { const path = persistImage(p); savePhoto(keyOf(iso), path); resolve(path); };
     wx.compressImage({ src, quality: 70, compressedWidth: 1080, success: (c: { tempFilePath: string }) => done(c.tempFilePath), fail: () => done(src) } as any);
   }));

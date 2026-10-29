@@ -19,7 +19,8 @@
     "pages/account/index",
     "pages/health/index",
     "pages/ai-service/index",
-    "pages/doc/index"
+    "pages/doc/index",
+    "pages/camera/index"
   ],
   "tabBar": {
     "custom": true,
@@ -58,6 +59,12 @@
     "backgroundColorContent": "#0d1013FF",
     "backgroundColorTop": "#0d1013",
     "backgroundColorBottom": "#0d1013"
+  },
+  "plugins": {
+    "WechatSI": {
+      "version": "0.3.4",
+      "provider": "wx069ba97219f66d99"
+    }
   },
   "__usePrivacyCheck__": true,
   "lazyCodeLoading": "requiredComponents",

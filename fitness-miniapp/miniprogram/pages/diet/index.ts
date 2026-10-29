@@ -7,7 +7,8 @@ import type { AppState } from '../../store/state';
 import { aiReady, askAi, parseJson } from '../../services/ai';
 import { DEFAULT_FEATURES, MEAL_SLOTS, REC_LOCAL } from '../../utils/constants';
 import { C } from '../../utils/colors';
-import { persistImage, pickImages } from '../../utils/device';
+import { persistImage, pickImages, vibrate } from '../../utils/device';
+import { startVoice, stopVoice } from '../../services/voice';
 import { thousands } from '../../utils/format';
 import { dailyTargets, localEstimate, mealTotals, nextSlot } from '../../utils/nutrition';
 import { MEAL_REC_SYS, MEAL_TEXT_SYS } from '../../utils/prompts';
@@ -56,7 +57,7 @@ function buildView(s: AppState, ui: DietUi) {
 }
 
 Page({
-  data: { mealSheet: false, capturing: false, sayOpen: false, sayText: '', sayBusy: false, text: '', groups: [], slots: [], favs: [], recs: [], iconOnAccent: C.onAccent, iconAccent: C.accent, iconDim: C.n700, iconMuted: C.n300, iconAccent200: C.accent200 } as Record<string, any>,
+  data: { mealSheet: false, capturing: false, sayOpen: false, sayText: '', sayBusy: false, listening: false, sayHint: '', text: '', groups: [], slots: [], favs: [], recs: [], iconOnAccent: C.onAccent, iconAccent: C.accent, iconDim: C.n700, iconMuted: C.n300, iconAccent200: C.accent200 } as Record<string, any>,
   ui: null as any,
 
   onLoad() {
@@ -87,9 +88,25 @@ Page({
     setState({ mealSlot: nx });
     addMeal(fav[1], fav[2], fav[3], '照搬昨天' + nx + ' · 一键记', nx);
   },
-  // ── 记一句：打一句话（可以一次写几样、几餐），AI 拆成一条条记录；暂不用麦克风
-  onSay() { setSheet(this, { sayOpen: true, sayText: '' }, SHEETS); },
-  onSayClose() { if (!this.data.sayBusy) setSheet(this, { sayOpen: false }, SHEETS); },
+  // ── 说一句：按住说话（同声传译插件转文字）或打字，可以一次说几样、几餐，AI 拆成一条条记录
+  onSay() { setSheet(this, { sayOpen: true, sayText: '', sayHint: '' }, SHEETS); },
+  onSayClose() { if (!this.data.sayBusy && !this.data.listening) setSheet(this, { sayOpen: false }, SHEETS); },
+  onVoiceStart() {
+    if (this.data.sayBusy || this.data.listening) return;
+    const before = String(this.data.sayText || '');
+    vibrate(15);
+    this.setData({ listening: true, sayHint: '正在听…说完松开' });
+    startVoice({
+      onText: t => this.setData({ sayText: (before + t).slice(0, 120) }),
+      onEnd: t => {
+        const text = (before + t).slice(0, 120).trim();
+        this.setData({ listening: false, sayText: text, sayHint: '' });
+        if (t.trim()) this.onSaySave(); // 说完直接记
+      },
+      onFail: msg => this.setData({ listening: false, sayHint: msg })
+    });
+  },
+  onVoiceEnd() { if (this.data.listening) stopVoice(); },
   onSayInput(e: WechatMiniprogram.Input) { this.setData({ sayText: e.detail.value }); },
   async onSaySave() {
     const text = String(this.data.sayText || '').trim(), slot = nextSlot(getState());
