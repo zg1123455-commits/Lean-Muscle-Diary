@@ -1,0 +1,1 @@
+window.__resources = {"proto": "proto/", "https://unpkg.com/react@18.3.1/umd/react.production.min.js": "r/86f92447-cb26-4e2c-8f5f-0be24b82e662.js", "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "r/187291b4-4547-4671-831f-18e1d894d2de.js"};

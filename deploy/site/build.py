@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""官网静态页生成：index.html（首页）、privacy.html（隐私政策）、terms.html（用户协议）。
+"""生成 privacy.html（隐私政策）、terms.html（用户协议）。首页 index.html 由 unbundle.py 从设计导出文件生成。
 隐私政策正文来自 docs/隐私保护指引-补充文档.txt（和小程序后台上传的补充文档同一份），改了那份文档后重新执行：
     python3 deploy/site/build.py
 备案号、联系邮箱在下面改。"""
@@ -90,18 +90,7 @@ def terms_body():
            f'<div class="note">使用「{NAME}」小程序前，请阅读本协议和《<a href="/privacy.html">隐私政策</a>》。登录即表示你同意。</div>\n{items}\n' \
            '<h3>联系我们</h3><p>对本协议有疑问，请通过 {{CONTACT}} 联系我们。</p>'
 
-INDEX = f"""<section class="hero"><img src="/logo.png" alt="{NAME}"><h1>练得明白，吃得清楚</h1>
-<p>记训练、拍饭菜、看进步。AI 只根据你自己的记录，给出下一次练多重、今天还差多少蛋白质。</p>
-<span class="cta">微信搜索「{NAME}」</span></section>
-<div class="grid">
-<div class="card"><b>训练记录</b><span>按计划录入每组，加重建议按器械真实档位：杠铃 +2.5 kg、哑铃换下一对。</span></div>
-<div class="card"><b>拍照记餐</b><span>拍一张饭菜照片，自动估算热量和蛋白质；也可以按住说一句。</span></div>
-<div class="card"><b>看得见的进步</b><span>动作曲线、个人纪录、体重和围度变化、身体照片对比。</span></div>
-<div class="card"><b>AI 分析</b><span>按你选的时间段汇总训练、饮食和身体数据，给出下周建议。</span></div>
-</div>
-<div class="note">AI 建议仅供参考，不能代替医生或持证教练。身体有不适时请先就医。</div>"""
 
-(ROOT / 'index.html').write_text(page(NAME, INDEX, '薄肌日记Lab：训练记录、拍照记餐、进步曲线和 AI 分析的微信小程序。'), encoding='utf-8')
 (ROOT / 'privacy.html').write_text(page(f'隐私政策 · {NAME}', privacy_body(), f'{NAME}隐私政策'), encoding='utf-8')
 (ROOT / 'terms.html').write_text(page(f'用户协议 · {NAME}', terms_body(), f'{NAME}用户协议'), encoding='utf-8')
-print('已生成 index.html privacy.html terms.html')
+print('已生成 privacy.html terms.html')

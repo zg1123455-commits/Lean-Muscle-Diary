@@ -110,11 +110,14 @@ server {
   add_header Strict-Transport-Security "max-age=31536000" always;
   add_header X-Content-Type-Options nosniff always;
   add_header Referrer-Policy strict-origin-when-cross-origin always;
-  add_header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self' https://servicewechat.com" always;
-  limit_req zone=api burst=40 nodelay;
+  # 首页由设计导出的运行时渲染（new Function 编译页面脚本），需要 'unsafe-eval'；所有资源都在本站
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; frame-src 'self'; frame-ancestors 'self' https://servicewechat.com" always;
+  # 首页一次要加载六七十个字体分片和脚本
+  limit_req zone=api burst=200 nodelay;
   root /usr/share/nginx/site;
   index index.html;
   location ~ \.(py|md)$ { return 404; }
   location = /logo.png { expires 7d; }
+  location ~ ^/(proto/)?r/ { expires 30d; access_log off; }
   location / { try_files $uri $uri.html $uri/ =404; }
 }

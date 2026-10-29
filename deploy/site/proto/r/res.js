@@ -1,0 +1,1 @@
+window.__resources = {"https://unpkg.com/react@18.3.1/umd/react.production.min.js": "r/60ab0df5-9f04-4813-b6f8-412d93e3c097.js", "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "r/a6bc875c-8858-403e-8608-df5dcf347a9d.js", "https://unpkg.com/@babel/standalone@7.29.0/babel.min.js": "r/8963b290-f02c-4d51-809b-b2366c4964c8.js"};
