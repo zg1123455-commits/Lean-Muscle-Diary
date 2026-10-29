@@ -1,22 +1,31 @@
 // 手机能力：振动、音效、拍照 / 选图、图片保存到本机、导出文件
 const prefs = { vibrate: true, sound: true };
 
-/** 振动：数组是「振动, 停, 振动…」毫秒，≥120ms 用长振动 */
-export function vibrate(pattern: number | number[]): void {
+/**
+ * 振动反馈。只用短振动（系统的长振动 400ms 太冲），按操作的分量分四档：
+ *   faint  微弱：点选今日状态、加减重量 / 次数、数字键、选感受
+ *   soft   中弱：跳过、下一个动作、确认数字、删除 / 撤销、热身完成
+ *   firm   中强：完成一组
+ *   strong 强：完成训练、打卡、记完一餐（重 + 中两下，间隔 110ms）
+ */
+export type HapticLevel = 'faint' | 'soft' | 'firm' | 'strong';
+const HAPTIC_PATTERN: Record<HapticLevel, ('light' | 'medium' | 'heavy')[]> = {
+  faint: ['light'], soft: ['medium'], firm: ['heavy'], strong: ['heavy', 'medium']
+};
+let lastHapticAt = 0;
+export function haptic(level: HapticLevel): void {
   if (!prefs.vibrate) return;
-  const list = Array.isArray(pattern) ? pattern : [pattern];
-  let t = 0;
-  list.forEach((ms, i) => {
-    if (i % 2) { t += ms; return; }
-    setTimeout(() => (ms >= 120 ? wx.vibrateLong({ fail() {} }) : wx.vibrateShort({ type: ms >= 40 ? 'heavy' : 'light', fail() {} })), t);
-    t += ms;
-  });
+  // 连续快速点击（如连按加减）时 60ms 内只振一次，避免叠成一串
+  const now = Date.now();
+  if (now - lastHapticAt < 60) return;
+  lastHapticAt = now;
+  HAPTIC_PATTERN[level].forEach((type, i) => setTimeout(() => wx.vibrateShort({ type, fail() {} }), i * 110));
 }
 
 let audio: WechatMiniprogram.InnerAudioContext | null = null;
 /** 庆祝音效（火箭升空 + 和弦）+ 振动 */
 export function playCheer(): void {
-  vibrate([30, 40, 30, 40, 160]);
+  haptic('strong');
   if (!prefs.sound) return;
   try {
     if (!audio) {

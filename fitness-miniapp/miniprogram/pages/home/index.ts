@@ -19,6 +19,7 @@ import { dailyTargets, mealTotals } from '../../utils/nutrition';
 import { nextCardIn, normalize } from '../../utils/streak';
 import { currentPlan, dayCalc } from '../../utils/training';
 import { setSheet } from '../../utils/tab-bar';
+import { haptic } from '../../utils/device';
 
 /** 本页的弹层（打开时隐藏底部导航） */
 const SHEETS = ['checkin', 'pain', 'weeklySheet', 'bodyFat', 'pad.show'];
@@ -128,6 +129,7 @@ Page(storePage({
   /** 点三环里的「步数」：同步微信运动（首次会弹微信授权） */
   onRing(e: WechatMiniprogram.TouchEvent) {
     if (e.currentTarget.dataset.l !== '步数') return;
+    haptic('faint');
     wx.showLoading({ title: '同步微信步数' });
     syncSteps('tap')
       .then(n => { wx.hideLoading(); notify('已同步微信运动', `今天 ${thousands(n || 0)} 步`); })
@@ -158,9 +160,10 @@ Page(storePage({
   onChat() { wx.navigateTo({ url: '/pages/chat/index' }); },
 
   // ── 今天状态
-  onToggleStatus() { this.ui.statusOpen = !this.ui.statusOpen; this.render(); },
-  onToggleWater() { this.ui.waterOpen = !this.ui.waterOpen; this.render(); },
+  onToggleStatus() { haptic('faint'); this.ui.statusOpen = !this.ui.statusOpen; this.render(); },
+  onToggleWater() { haptic('faint'); this.ui.waterOpen = !this.ui.waterOpen; this.render(); },
   onStatusOption(e: WechatMiniprogram.TouchEvent) {
+    haptic('faint');
     const intent = applyStatusOption(e.currentTarget.dataset.key, e.currentTarget.dataset.i);
     if (intent === 'pad-weight') this.openPad('body.weight', '体重', 'kg', getState().body.weight, true);
     if (intent === 'pain') setSheet(this, { pain: true }, SHEETS);
@@ -173,6 +176,7 @@ Page(storePage({
   onWeeklyClose() { setSheet(this, { weeklySheet: false }, SHEETS); },
   onWeeklyField(e: WechatMiniprogram.TouchEvent) {
     const k = e.currentTarget.dataset.k as string;
+    haptic('faint');
     if (k === 'bf') { setSheet(this, { bodyFat: true }, SHEETS); return; }
     const [l, u, dec] = BODY_FIELDS[k];
     this.openPad('body.' + k, l, u, (getState().body as any)[k], dec > 0);

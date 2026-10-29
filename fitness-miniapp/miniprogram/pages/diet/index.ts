@@ -7,7 +7,7 @@ import type { AppState } from '../../store/state';
 import { aiReady, askAi, parseJson } from '../../services/ai';
 import { DEFAULT_FEATURES, MEAL_SLOTS, REC_LOCAL } from '../../utils/constants';
 import { C } from '../../utils/colors';
-import { persistImage, pickImages, vibrate } from '../../utils/device';
+import { haptic, persistImage, pickImages } from '../../utils/device';
 import { startVoice, stopVoice } from '../../services/voice';
 import { thousands } from '../../utils/format';
 import { dailyTargets, localEstimate, mealTotals, nextSlot } from '../../utils/nutrition';
@@ -86,7 +86,7 @@ Page(storePage({
   onVoiceStart() {
     if (this.data.sayBusy || this.data.listening) return;
     const before = String(this.data.sayText || '');
-    vibrate(15);
+    haptic('faint');
     this.setData({ listening: true, sayHint: '正在听…说完松开' });
     startVoice({
       onText: t => this.setData({ sayText: (before + t).slice(0, 120) }),

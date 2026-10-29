@@ -2,6 +2,7 @@
 import { PAD_KEYS } from '../../utils/constants';
 import { C } from '../../utils/colors';
 import { oneDecimal } from '../../utils/format';
+import { haptic } from '../../utils/device';
 
 Component({
   options: { styleIsolation: 'apply-shared' },
@@ -27,6 +28,7 @@ Component({
   methods: {
     onKey(e: WechatMiniprogram.TouchEvent) {
       const k = e.currentTarget.dataset.k as string, { buf, fresh } = this.data;
+      haptic('faint');
       // 第一次按键替换原值；小数点只能有一个
       if (k === '.' && (!this.data.decimal || (!fresh && buf.includes('.')))) return;
       let b = fresh ? '' : buf;
@@ -36,6 +38,7 @@ Component({
       this.setData({ buf: b, fresh: false });
     },
     onOk() {
+      haptic('soft');
       const v = this.data.buf === '' ? null : parseFloat(this.data.buf);
       this.triggerEvent('confirm', { value: v });
     },

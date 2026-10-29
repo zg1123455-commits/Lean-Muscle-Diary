@@ -10,7 +10,7 @@ import { aiName, aiReady, askAi, parseJson } from '../../services/ai';
 import { DEFAULT_FEATURES, FEELS, TIPS, TIPS_DEF } from '../../utils/constants';
 import { C, accentAlpha, textAlpha } from '../../utils/colors';
 import { thisMonday } from '../../utils/date';
-import { playCheer } from '../../utils/device';
+import { haptic, playCheer } from '../../utils/device';
 import { oneDecimal, thousands, weightText } from '../../utils/format';
 import { PROG_SYS, SWAP_SYS, SYS } from '../../utils/prompts';
 import { setSheet } from '../../utils/tab-bar';
@@ -191,6 +191,7 @@ Page(storePage({
   // ── 顶部：动作列表、视图切换
   onToggleList() { this.setUi({ listOpen: !this.ui.listOpen }); },
   onPickExercise(e: WechatMiniprogram.TouchEvent) {
+    haptic('faint');
     setState({ wEx: Number(e.currentTarget.dataset.i), wFin: false });
     this.resetInput({ listOpen: false, feelAsk: false });
   },
@@ -216,12 +217,14 @@ Page(storePage({
   // ── 已记录的组：点一下删除（可撤销）
   onDeleteSet(e: WechatMiniprogram.TouchEvent) {
     const i = Number(e.currentTarget.dataset.i), x = getState().wSets[getState().wEx][i];
+    haptic('soft');
     this.armUndo(`已删除第 ${i + 1} 组 · ${weightText(x.w)}${x.w ? ' kg' : ''} × ${x.r}`, false);
     setState(s => ({ wSets: s.wSets.map((r, k) => (k === s.wEx ? r.filter((_, j) => j !== i) : r)) }));
   },
 
   // ── 热身
   onSkipWarmup() {
+    haptic('soft');
     const s = getState();
     setState({ wuSkip: { ...s.wuSkip, [`${s.dayIdx}-${s.wEx}`]: true } });
   },
@@ -229,6 +232,7 @@ Page(storePage({
   // ── 重量、次数
   onAdjust(e: WechatMiniprogram.TouchEvent) {
     const { f, d } = e.currentTarget.dataset, c = currentInput(getState(), this.ui.wW, this.ui.wR, aiName());
+    haptic('faint');
     if (f === 'w') this.setUi({ wW: Number(d) > 0 ? nextWeight(c.e, c.w) : prevWeight(c.e, c.w) });
     else this.setUi({ wR: Math.max(1, c.r + Number(d)) });
   },
@@ -298,12 +302,14 @@ Page(storePage({
   onExtraSet() { this.logSet(); },
   doWarmup() {
     const s = getState(), key = `${s.dayIdx}-${s.wEx}`, done = s.wu[key] || [], total = warmupSets(currentPlan(s).ex[s.wEx], currentInput(s, this.ui.wW, this.ui.wR, aiName()).t.w || 0).length;
+    haptic('soft');
     setState({ wu: { ...s.wu, [key]: [...done, done.length] }, wRest: { end: Date.now() + 60000, total: 60 } });
     notify('热身 ✓', done.length + 1 >= total ? '热身完成，下一组是正式组' : `还有 ${total - done.length - 1} 组热身`);
   },
   /** 记一组：休息计时、可撤销；破纪录 +30 积分，否则 +10；记完问「刚才这组？」 */
   logSet() {
     const s = getState(), c = currentInput(s, this.ui.wW, this.ui.wR, aiName()), sec = restSec(c.e), i = c.sets.length, [lw, lr] = c.e.last;
+    haptic('firm');
     this.armUndo(`已记录第 ${i + 1} 组 · ${weightText(c.w)}${c.w ? ' kg' : ''} × ${c.r}`, true);
     const pr = lr.length && (c.w > lw || (c.w === lw && lr[i] != null && c.r > lr[i]));
     const set: WorkSet = { w: c.w, r: c.r, f: '' };
@@ -316,13 +322,15 @@ Page(storePage({
   },
   onFeel(e: WechatMiniprogram.TouchEvent) {
     const f = FEELS[Number(e.currentTarget.dataset.i)];
+    haptic('faint');
     setState(s => ({ wSets: s.wSets.map((r, k) => (k === s.wEx ? r.map((x, j) => (j === r.length - 1 ? { ...x, f } : x)) : r)) }));
     this.setUi({ feelAsk: false });
   },
-  onFeelSkip() { this.setUi({ feelAsk: false }); },
+  onFeelSkip() { haptic('faint'); this.setUi({ feelAsk: false }); },
   goNext() {
     const s = getState(), last = s.wEx === currentPlan(s).ex.length - 1;
     if (last) { this.finish(); return; }
+    haptic('soft');
     setState({ wEx: s.wEx + 1 });
     this.resetInput();
   },
@@ -331,6 +339,7 @@ Page(storePage({
     const s = getState(), name = aiName(s), ex = currentPlan(s).ex;
     const miss = ex.findIndex((e, k) => isRequired(e) && !painOf(s, e.name) && (s.wSets[k] || []).length < setsOf(s, e, name));
     if (miss >= 0) {
+      haptic('soft');
       setState({ wEx: miss });
       this.resetInput();
       notify('还有必练', `${ex[miss].name} 还差 ${setsOf(s, ex[miss], name) - (s.wSets[miss] || []).length} 组`);
@@ -344,8 +353,8 @@ Page(storePage({
   },
 
   // ── 组间休息、撤销
-  onRestAdd() { setState(s => (s.wRest ? { wRest: { ...s.wRest, end: Math.max(s.wRest.end, Date.now()) + 30000, total: s.wRest.total + 30, buzz: false } } : null)); },
-  onRestSkip() { setState({ wRest: null }); },
+  onRestAdd() { haptic('faint'); setState(s => (s.wRest ? { wRest: { ...s.wRest, end: Math.max(s.wRest.end, Date.now()) + 30000, total: s.wRest.total + 30, buzz: false } } : null)); },
+  onRestSkip() { haptic('soft'); setState({ wRest: null }); },
   armUndo(l: string, rest: boolean) {
     const s = getState();
     setState({ undo: { id: Date.now(), l, rest, wSets: s.wSets, xp: s.game.xp } });
@@ -355,6 +364,7 @@ Page(storePage({
   onUndo() {
     const u = getState().undo;
     if (!u) return;
+    haptic('soft');
     if (undoTimer != null) clearTimeout(undoTimer);
     setState(s => ({ wSets: u.wSets, game: { ...s.game, xp: u.xp }, wRest: u.rest ? null : s.wRest, undo: null, toast: null }));
     this.resetInput();

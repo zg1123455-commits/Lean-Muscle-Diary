@@ -6,6 +6,7 @@ import { applyStatusOption, statusRows } from '../../store/status';
 import { checkinsThisWeek } from '../../utils/checkin';
 import { C } from '../../utils/colors';
 import { dayCalc } from '../../utils/training';
+import { haptic } from '../../utils/device';
 
 const KEYS = ['sleep', 'energy', 'body'];
 
@@ -40,12 +41,13 @@ Component({
     },
     onOption(e: WechatMiniprogram.TouchEvent) {
       const { key, i } = e.currentTarget.dataset;
+      haptic('faint');
       if (applyStatusOption(key, i) === 'pain') this.triggerEvent('pain');
     },
     onCheckin() {
       const ck = getState().ck || { done: false }, { ok, full, aiFull } = this.data.v;
       if (ck.done) { this.triggerEvent('close'); notify('已保存', '状态已更新'); return; }
-      if (!ok) { notify('还差一点', '睡眠、精神、身体任选一项就行'); return; }
+      if (!ok) { haptic('soft'); notify('还差一点', '睡眠、精神、身体任选一项就行'); return; }
       this.triggerEvent('close');
       checkinNow(ok && !full ? '状态已记下，补齐另外几项，AI 调整得更准。' : aiFull);
     },

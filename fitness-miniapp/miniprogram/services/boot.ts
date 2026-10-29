@@ -11,7 +11,7 @@ import { SHARE } from '../utils/constants';
 import { addDays, thisMonday, todayIso } from '../utils/date';
 import { catchUp, messageOf } from '../utils/streak';
 import { dayCalc, setClientProps } from '../utils/training';
-import { persistImage, vibrate } from '../utils/device';
+import { haptic, persistImage } from '../utils/device';
 import * as auth from './auth';
 import { DEEPSEEK_MODELS, setDailyFree } from './ai';
 import { config } from './config';
@@ -233,7 +233,8 @@ function watchRestTimer() {
   setInterval(() => {
     const r = getState().wRest;
     if (!r || r.buzz || Date.now() < r.end) return;
-    vibrate([200, 100, 200]);
+    haptic('strong');
+    setTimeout(() => haptic('strong'), 600);
     notify('休息结束', '开始下一组');
     setState({ wRest: { ...r, buzz: true } });
   }, 500);
