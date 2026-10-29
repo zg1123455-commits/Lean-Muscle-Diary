@@ -10,6 +10,7 @@
 | 管理后台 | `https://api.bojiriji.cn/admin/` |
 | 日志查看（Dozzle，需登录） | `https://api.bojiriji.cn/logs/` |
 | 文件下载（签名地址，10 分钟有效） | `https://files.bojiriji.cn` |
+| 官网 / 隐私政策 / 用户协议 | `https://bojiriji.cn`、`/privacy`、`/terms` |
 
 - 服务器：腾讯云轻量 `124.220.41.157`（Ubuntu 26.04），代码在 `/opt/fitness`，用 SSH 密钥 `~/.ssh/fitness_tencent` 登录。
 - 小程序 AppID：`wx0e7326e38586ddcc`。小程序后台登记的服务器域名：request / uploadFile 为 `https://api.bojiriji.cn`，downloadFile 为 `https://files.bojiriji.cn`（用「自带 Key」时 request 再加 `https://api.deepseek.com`）。
@@ -71,6 +72,8 @@ deploy/                   部署
   .env.example            服务器上复制成 .env 填写（.env 不提交）
   cert.sh                 申请 / 续期 Let's Encrypt 证书
   backup.sh               加密备份数据库
+  site/                   官网静态页（python3 deploy/site/build.py 生成；隐私政策正文来自 docs/隐私保护指引-补充文档.txt）
+  site-cert.sh            安装腾讯云 SSL 证书（Nginx 格式 zip）到官网域名
   local/start-server.sh   本机开发：用本机 MySQL + Redis 启动后端
 docs/                     上线方案、测试记录、隐私保护指引补充文档
 design/                   设计稿原件（只读）

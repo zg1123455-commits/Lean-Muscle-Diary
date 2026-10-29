@@ -89,9 +89,11 @@ services:
     environment:
       API_DOMAIN: ${API_DOMAIN}
       FILES_DOMAIN: ${FILES_DOMAIN}
+      SITE_DOMAIN: ${SITE_DOMAIN}
     volumes:
       - ./nginx/templates:/etc/nginx/templates:ro
       - ./certs:/certs:ro
+      - ./site:/usr/share/nginx/site:ro
     networks: [internal]
 
   # 日志查看（Dozzle，网页实时看各容器日志）：经 Nginx 挂在 https://{API_DOMAIN}/logs/，账号密码登录
