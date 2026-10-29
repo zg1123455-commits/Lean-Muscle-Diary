@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/nocturne-2a58c966-eaab-40fb-b64f-2f793e0f4177/styles.css">
+<script src="_ds/nocturne-2a58c966-eaab-40fb-b64f-2f793e0f4177/_ds_bundle.js"></script>
+<style>
+:root{--color-accent-200:oklch(0.94 0.14 128);--color-accent-300:oklch(0.91 0.19 128);--color-accent:oklch(0.89 0.23 128);--color-accent-700:oklch(0.5 0.13 128);--color-accent-800:oklch(0.36 0.08 128);--color-accent-900:oklch(0.27 0.05 128);--color-on-accent:oklch(0.2 0.03 128);--color-bg:oklch(0.17 0.008 250);--color-surface:oklch(0.22 0.01 250);--color-neutral-500:oklch(0.66 0.01 250);--color-neutral-400:oklch(0.74 0.01 250)}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body)}
+a{color:var(--color-accent-300)}a:hover{color:var(--color-accent-200)}
+</style>
+</helmet>
+<div style="max-width:1120px; margin:0 auto; padding:56px 32px 96px; display:flex; flex-direction:column; gap:72px">
+
+  <div style="display:flex; flex-direction:column; gap:12px; max-width:720px">
+    <span style="font-size:13px; color:var(--color-accent-300)">方案 · 首页 / 训练 / 饮食 / 进步</span>
+    <span style="font-size:36px; font-weight:500; line-height:1.2; letter-spacing:-0.02em">每页只留一件主事，其余收进二级</span>
+    <span style="font-size:15px; line-height:1.8; color:var(--color-neutral-400); text-wrap:pretty">v8 现在四个页面一共平铺了约 30 个模块。先看竞品怎么分主次，再逐页给出「留在一级」和「收进二级」的清单。确认后再改原型（另存 v9，不动 v8）。</span>
+  </div>
+
+  <section style="display:flex; flex-direction:column; gap:24px">
+    <span style="font-size:22px; font-weight:500">1 · 竞品怎么做</span>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px">
+      <div style="display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:var(--radius-lg); background:var(--color-surface)">
+        <span style="font-size:16px; font-weight:500">Keep 9.0</span>
+        <span style="font-size:13px; line-height:1.7; color:var(--color-neutral-300)">首页顶部从 7 个入口减到「课程」「计划」两个，其余信息挪到别处；AI 教练从日程页角落提到一级。筛选器拆成难度 / 部位 / 时长三个独立选项。</span>
+        <span style="font-size:12px; line-height:1.6; color:var(--color-accent-300)">借鉴：首页做减法；AI 入口常驻但不占卡片位</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:var(--radius-lg); background:var(--color-surface)">
+        <span style="font-size:16px; font-weight:500">Hevy</span>
+        <span style="font-size:13px; line-height:1.7; color:var(--color-neutral-300)">训练中只有一张表：组号 · 上次 · 重量 · 次数 · 打勾。换动作、备注、删除都收在每个动作的「⋯」里。评测也指出它的训练页信息偏多，新手会紧张。</span>
+        <span style="font-size:12px; line-height:1.6; color:var(--color-accent-300)">借鉴：训练页只看「这组做多少」；工具全进「⋯」</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:var(--radius-lg); background:var(--color-surface)">
+        <span style="font-size:16px; font-weight:500">Strong / Fitbod</span>
+        <span style="font-size:13px; line-height:1.7; color:var(--color-neutral-300)">进步数据不放首页。Strong 是「历史」列表 + 每个动作自己的图表页；Fitbod 把恢复状态做成训练前的一屏，而不是常驻卡片。</span>
+        <span style="font-size:12px; line-height:1.6; color:var(--color-accent-300)">借鉴：曲线按动作下钻；状态在开练前问一次</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:var(--radius-lg); background:var(--color-surface)">
+        <span style="font-size:16px; font-weight:500">MacroFactor</span>
+        <span style="font-size:13px; line-height:1.7; color:var(--color-neutral-300)">仪表盘每个分区只露关键数字，点「查看全部」进内层仪表盘看明细；默认营养区只显示热量和三大营养素，微量元素要点进去。</span>
+        <span style="font-size:12px; line-height:1.6; color:var(--color-accent-300)">借鉴：一级放摘要瓦片，明细进内页</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:20px">
+    <span style="font-size:22px; font-weight:500">2 · 三条规则</span>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:24px">
+      <div style="display:flex; flex-direction:column; gap:6px"><span style="font-size:15px; font-weight:500">一页一件主事</span><span style="font-size:13px; line-height:1.7; color:var(--color-neutral-400)">首屏只有一个强调色按钮。首页＝开练，训练＝记这一组，饮食＝记一餐，进步＝看本周练得怎样。</span></div>
+      <div style="display:flex; flex-direction:column; gap:6px"><span style="font-size:15px; font-weight:500">低频的进「⋯」或内页</span><span style="font-size:13px; line-height:1.7; color:var(--color-neutral-400)">一周用不到一次的功能（积分规则、编辑曲线、补录、说法解释）一律不放一级。</span></div>
+      <div style="display:flex; flex-direction:column; gap:6px"><span style="font-size:15px; font-weight:500">提示只在需要时出现</span><span style="font-size:13px; line-height:1.7; color:var(--color-neutral-400)">「留 1–2 下余力」「力竭先确认保护」这类说明，首次出现一次，之后只在触发条件满足时再出。</span></div>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:28px">
+    <span style="font-size:22px; font-weight:500">3 · 逐页拆分</span>
+
+    <div style="display:grid; grid-template-columns:minmax(0, 1fr) 240px; gap:40px; align-items:start; padding-top:8px">
+      <div style="display:flex; flex-direction:column; gap:16px">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-size:19px; font-weight:500">进步</span><span style="font-size:13px; color:var(--color-neutral-500)">现在 9 块 → 一级 3 块 · 问题最大</span></div>
+        <span style="font-size:13px; line-height:1.7; color:var(--color-neutral-400); text-wrap:pretty">现在是「进步/报告」分段 + 纪录卡 + 积分卡 + 周期卡 + 动作曲线（含编辑、范围）+ 体重曲线 + 训练记录全部平铺，像个后台。</span>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; color:var(--color-accent-300)">留在一级</span>
+            <span style="font-size:14px; line-height:1.7">本周概览：练了几次 / 计划几次、总容量对比上周、新纪录数</span>
+            <span style="font-size:14px; line-height:1.7">一条主曲线：默认主项，左右滑切换动作</span>
+            <span style="font-size:14px; line-height:1.7">最近 3 次训练，「全部记录 ›」</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; color:var(--color-neutral-500)">收进二级（底部入口列表）</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">动作曲线（全部动作 + 编辑跟踪）</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">身体数据（体重 / 围度 / 照片）</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">个人纪录</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">周期报告（取代顶部分段）</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">积分与等级 → 移到「我的」</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">补录 / 删除 → 全部记录页的编辑</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:24px; box-shadow:inset 0 0 0 1px var(--color-divider)">
+        <span style="font-size:11px; color:var(--color-neutral-500)">进步 · 新</span>
+        <div style="height:72px; border-radius:8px; box-shadow:inset 0 0 0 1.5px var(--color-accent); display:flex; flex-direction:column; justify-content:center; gap:4px; padding:0 10px"><span style="font-size:11px; color:var(--color-accent-300)">本周 3/4 次</span><span style="font-size:10px; color:var(--color-neutral-500)">容量 +8% · 新纪录 1</span></div>
+        <div style="height:96px; border-radius:8px; background:var(--color-surface); display:flex; align-items:flex-end; padding:10px"><svg width="100%" height="50" viewBox="0 0 180 50" preserveAspectRatio="none"><polyline points="0,44 36,38 72,34 108,24 144,20 180,8" fill="none" stroke="var(--color-accent)" stroke-width="2"></polyline></svg></div>
+        <div style="display:flex; flex-direction:column; gap:4px"><span style="height:22px; border-radius:6px; background:var(--color-surface)"></span><span style="height:22px; border-radius:6px; background:var(--color-surface)"></span><span style="height:22px; border-radius:6px; background:var(--color-surface)"></span></div>
+        <div style="display:flex; flex-direction:column; gap:2px; padding-top:6px"><span style="font-size:10px; color:var(--color-neutral-500)">动作曲线 ›</span><span style="font-size:10px; color:var(--color-neutral-500)">身体数据 ›</span><span style="font-size:10px; color:var(--color-neutral-500)">个人纪录 ›</span><span style="font-size:10px; color:var(--color-neutral-500)">周期报告 ›</span></div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:minmax(0, 1fr) 240px; gap:40px; align-items:start; padding-top:32px">
+      <div style="display:flex; flex-direction:column; gap:16px">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-size:19px; font-weight:500">训练（进行中）</span><span style="font-size:13px; color:var(--color-neutral-500)">现在 12 块 → 一级 4 块</span></div>
+        <span style="font-size:13px; line-height:1.7; color:var(--color-neutral-400); text-wrap:pretty">一屏同时有：动作 chip、⋯ 菜单、? / 换动作 / 调整、要点面板、大号目标、AI 三选一、余力提示框、已做组、休息条、热身、感受 chip、力竭警告、两个步进器。动作名和「这组做多少」被挤散了。</span>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; color:var(--color-accent-300)">留在一级</span>
+            <span style="font-size:14px; line-height:1.7">顶部「第 2/5 个动作」，点开动作列表（替代横排 chip）</span>
+            <span style="font-size:14px; line-height:1.7">动作名 + 这组目标（重量 × 次数）+ 上次</span>
+            <span style="font-size:14px; line-height:1.7">组列表（Hevy 式：组 · 上次 · 本次 · ✓）</span>
+            <span style="font-size:14px; line-height:1.7">底部：重量 / 次数步进器 + 完成这组；休息时变计时条</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; color:var(--color-neutral-500)">收进二级</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">换动作 / 调整 / 动作要点 / 说法解释 → 动作名旁「⋯」</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">AI 加重理由与三选一 → 目标下一行「为什么是 62.5 ›」，点开半屏</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">感受（轻松 / 刚好 / 吃力）→ 完成一组后弹出可跳过</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">余力提示 → 只在第一次训练出现</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">力竭警告 → 只在选「力竭」时出现（保持）</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">完成页：消耗热量、AI 点评折叠，主体只留「下次这样练」</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:24px; box-shadow:inset 0 0 0 1px var(--color-divider)">
+        <span style="font-size:11px; color:var(--color-neutral-500)">训练 · 新</span>
+        <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--color-neutral-500)"><span>第 2/5 个动作 ▾</span><span>⋯</span></div>
+        <span style="font-size:15px; font-weight:500">杠铃卧推</span>
+        <div style="display:flex; flex-direction:column; gap:2px"><span style="font-size:20px; font-weight:700; color:var(--color-accent)">62.5 × 8</span><span style="font-size:10px; color:var(--color-neutral-500)">上次 60 × 8 · 为什么 ›</span></div>
+        <div style="display:flex; flex-direction:column; gap:4px; padding-top:4px"><span style="height:20px; border-radius:6px; background:var(--color-surface)"></span><span style="height:20px; border-radius:6px; background:var(--color-surface)"></span><span style="height:20px; border-radius:6px; box-shadow:inset 0 0 0 1px var(--color-divider)"></span></div>
+        <div style="height:40px"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px"><span style="height:38px; border-radius:6px; box-shadow:inset 0 0 0 1px var(--color-divider)"></span><span style="height:38px; border-radius:6px; box-shadow:inset 0 0 0 1px var(--color-divider)"></span></div>
+        <span style="height:32px; border-radius:6px; background:var(--color-accent)"></span>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:minmax(0, 1fr) 240px; gap:40px; align-items:start; padding-top:32px">
+      <div style="display:flex; flex-direction:column; gap:16px">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-size:19px; font-weight:500">首页</span><span style="font-size:13px; color:var(--color-neutral-500)">现在 8 块 → 一级 2 块</span></div>
+        <span style="font-size:13px; line-height:1.7; color:var(--color-neutral-400); text-wrap:pretty">今日卡下面还排着 AI 入口、连续打卡、饮食、6 行「今天状态」、不适入口、测量日。「今天状态」一块就占了半屏。</span>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; color:var(--color-accent-300)">留在一级</span>
+            <span style="font-size:14px; line-height:1.7">今日训练卡（圆环 + 开始训练）</span>
+            <span style="font-size:14px; line-height:1.7">一行摘要条：蛋白质进度 · 本周打卡点，点各自跳页</span>
+            <span style="font-size:14px; line-height:1.7">测量日 / 断练提醒：仅当天出现（保持）</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; color:var(--color-neutral-500)">收进二级</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">今天状态 6 项 + 哪里不舒服 → 点「开始训练」后先问一屏（Fitbod 式），可跳过</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">问 AI 教练 → 右下常驻小按钮</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">连胜详情 / 等级 → 摘要条点进「我的」</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:24px; box-shadow:inset 0 0 0 1px var(--color-divider); position:relative">
+        <span style="font-size:11px; color:var(--color-neutral-500)">首页 · 新</span>
+        <span style="font-size:18px; font-weight:500">今天</span>
+        <div style="height:150px; border-radius:8px; box-shadow:inset 0 0 0 1.5px var(--color-accent); display:flex; flex-direction:column; justify-content:flex-end; padding:10px"><span style="height:28px; border-radius:6px; background:var(--color-accent)"></span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px"><span style="height:40px; border-radius:6px; background:var(--color-surface)"></span><span style="height:40px; border-radius:6px; background:var(--color-surface)"></span></div>
+        <div style="height:90px"></div>
+        <span style="position:absolute; right:14px; bottom:14px; width:30px; height:30px; border-radius:15px; box-shadow:inset 0 0 0 1px var(--color-accent-700)"></span>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:minmax(0, 1fr) 240px; gap:40px; align-items:start; padding-top:32px">
+      <div style="display:flex; flex-direction:column; gap:16px">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-size:19px; font-weight:500">饮食</span><span style="font-size:13px; color:var(--color-neutral-500)">基本已聚焦，只做小调</span></div>
+        <span style="font-size:13px; line-height:1.7; color:var(--color-neutral-400); text-wrap:pretty">蛋白质主数字 + 三个记录方式 + 按餐列表，结构跟 MacroFactor 一致。问题是四个餐次都常驻虚线「+ 加一餐」按钮，空状态显得很满。</span>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; color:var(--color-accent-300)">留在一级</span>
+            <span style="font-size:14px; line-height:1.7">蛋白质进度（热量降为小字，保持）</span>
+            <span style="font-size:14px; line-height:1.7">拍照记一餐为主按钮，「同昨天」「说一句」并为次级</span>
+            <span style="font-size:14px; line-height:1.7">今日时间线：只列已记的餐</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; color:var(--color-neutral-500)">收进二级</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">每个餐次的「+ 加一餐」→ 记录时自动按时间归餐，可改</span>
+            <span style="font-size:14px; line-height:1.7; color:var(--color-neutral-300)">营养明细 / 周趋势 → 点蛋白质数字进内页</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:24px; box-shadow:inset 0 0 0 1px var(--color-divider)">
+        <span style="font-size:11px; color:var(--color-neutral-500)">饮食 · 新</span>
+        <span style="font-size:20px; font-weight:500">86 <span style="font-size:11px; color:var(--color-neutral-500)">/ 130g</span></span>
+        <span style="height:4px; border-radius:2px; background:var(--color-accent)"></span>
+        <div style="display:grid; grid-template-columns:1.6fr 1fr 1fr; gap:6px; padding-top:4px"><span style="height:56px; border-radius:6px; background:var(--color-accent)"></span><span style="height:56px; border-radius:6px; background:var(--color-surface)"></span><span style="height:56px; border-radius:6px; background:var(--color-surface)"></span></div>
+        <div style="display:flex; flex-direction:column; gap:4px; padding-top:6px"><span style="height:26px; border-radius:6px; background:var(--color-surface)"></span><span style="height:26px; border-radius:6px; background:var(--color-surface)"></span></div>
+        <div style="height:60px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:12px; max-width:720px">
+    <span style="font-size:22px; font-weight:500">4 · 改完的效果</span>
+    <span style="font-size:15px; line-height:1.8; color:var(--color-neutral-300); text-wrap:pretty">一级模块从约 30 块减到 12 块左右，功能一个不删，只是换了位置。每页首屏只剩一个强调色按钮。</span>
+  </section>
+</div>
+</x-dc>
+</body>
+</html>
