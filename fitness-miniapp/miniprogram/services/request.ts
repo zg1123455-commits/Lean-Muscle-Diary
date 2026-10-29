@@ -54,10 +54,10 @@ async function refresh(): Promise<void> {
 }
 
 // 发请求，返回 { statusCode, data }
-function transport(method: string, path: string, body: string, header: Record<string, string>): Promise<{ statusCode: number; data: any }> {
+function transport(method: string, path: string, body: string, header: Record<string, string>, timeout = config.timeoutMs): Promise<{ statusCode: number; data: any }> {
   return new Promise((resolve, reject) => {
     wx.request({
-      url: config.apiBase + path, method: method as any, data: body || undefined, header, timeout: config.timeoutMs, dataType: 'json',
+      url: config.apiBase + path, method: method as any, data: body || undefined, header, timeout, dataType: 'json',
       success: r => resolve({ statusCode: r.statusCode, data: r.data }),
       fail: e => {
         const m = (e && e.errMsg) || '';
@@ -69,11 +69,11 @@ function transport(method: string, path: string, body: string, header: Record<st
   });
 }
 
-async function raw<T>(method: string, path: string, data?: unknown, auth = true): Promise<T> {
+async function raw<T>(method: string, path: string, data?: unknown, auth = true, timeout?: number): Promise<T> {
   const body = data == null ? '' : JSON.stringify(data);
   const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(auth ? signHeaders(method, path, body) : { 'X-Trace-Id': nonce() }) };
   const tag = `${method} ${path.split('?')[0]}`;
-  const r = await transport(method, path, body, headers).catch(e => { oplog('接口', `${tag} 失败：${e.message}`); throw e; });
+  const r = await transport(method, path, body, headers, timeout).catch(e => { oplog('接口', `${tag} 失败：${e.message}`); throw e; });
   let j = r.data as any;
   if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { j = null; } }
   oplog('接口', `${tag} HTTP ${r.statusCode}${j && typeof j.code === 'number' ? ` code ${j.code}` : ''}${j && j.traceId ? ` trace ${j.traceId}` : ''}`);
@@ -84,13 +84,14 @@ async function raw<T>(method: string, path: string, data?: unknown, auth = true)
   return j.data as T;
 }
 
-export async function api<T = any>(method: string, path: string, data?: unknown): Promise<T> {
+/** timeout：个别慢接口（AI 思考模式）单独放宽，默认 config.timeoutMs */
+export async function api<T = any>(method: string, path: string, data?: unknown, timeout?: number): Promise<T> {
   const s = getSession();
   if (s && s.expiresAt - Date.now() < 60_000) await refresh();
   try {
-    return await raw<T>(method, path, data, true);
+    return await raw<T>(method, path, data, true, timeout);
   } catch (e) {
-    if (e instanceof ApiError && e.code === 401) { await refresh(); return raw<T>(method, path, data, true); }
+    if (e instanceof ApiError && e.code === 401) { await refresh(); return raw<T>(method, path, data, true, timeout); }
     throw e;
   }
 }

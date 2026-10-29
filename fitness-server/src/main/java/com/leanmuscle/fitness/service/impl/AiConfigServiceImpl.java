@@ -145,7 +145,7 @@ public class AiConfigServiceImpl implements AiConfigService {
         long t0 = System.currentTimeMillis();
         try {
             var r = deepSeekClient.chat(p.getBaseUrl(), crypto.decrypt(p.getApiKeyEnc()), p.getDefaultModel(),
-                    List.of(Map.of("role", "user", "content", "回复：连接成功")), 0, 20, p.getTimeoutMs());
+                    List.of(Map.of("role", "user", "content", "回复：连接成功")), 0, 20, p.getTimeoutMs(), false);
             String t = r.text() == null ? "" : r.text();
             return "成功 · " + (System.currentTimeMillis() - t0) + " ms · " + (t.length() > 50 ? t.substring(0, 50) : t);
         } catch (BizException e) {

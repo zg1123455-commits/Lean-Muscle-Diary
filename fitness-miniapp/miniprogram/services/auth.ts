@@ -82,9 +82,11 @@ export async function saveProfile(p: { nickname?: string; avatarPath?: string })
 // AI：场景由客户端声明，系统提示词由服务端按场景拼接（后台可改），客户端传来的 system 内容不会被采用
 export interface AiPart { type: 'text' | 'image'; text?: string; fileId?: string }
 export interface AiMessage { role: 'user' | 'assistant' | 'system'; content: string | AiPart[] }
-export async function aiComplete(scene: string, messages: AiMessage[]): Promise<{ text: string; remaining: number }> {
+/** thinking：开启思考模式（更慢），超时放宽到 AI_THINK_TIMEOUT；daily 为后台当前的每日免费次数 */
+export const AI_THINK_TIMEOUT = 120000;
+export async function aiComplete(scene: string, messages: AiMessage[], thinking = false): Promise<{ text: string; remaining: number; daily: number }> {
   await ensureLogin();
-  return api('POST', '/api/ai/complete', { scene, messages });
+  return api('POST', '/api/ai/complete', { scene, messages, thinking }, thinking ? AI_THINK_TIMEOUT : undefined);
 }
 export async function uploadImage(path: string, purpose: string) { await ensureLogin(); return upload(path, purpose); }
 

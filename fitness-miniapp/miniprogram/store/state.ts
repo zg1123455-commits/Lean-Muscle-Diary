@@ -26,7 +26,8 @@ export interface Game {
   mealSave?: boolean;
 }
 /** AI 服务：内置（走后端）或自带 DeepSeek Key */
-export interface ApiConfig { mode: 'builtin' | 'own'; url: string; key: string; model: string }
+/** thinking：是否开启模型的思考模式（回答更周全，但更慢、更耗 token），内置和自带 Key 都生效 */
+export interface ApiConfig { mode: 'builtin' | 'own'; url: string; key: string; model: string; thinking?: boolean }
 export interface ChatMessage { id: number; role: 'user' | 'ai'; t: string; warn?: boolean; err?: boolean }
 /** 休息计时：结束时间、总秒数、是否已振动提醒 */
 export interface RestTimer { end: number; total: number; buzz?: boolean }

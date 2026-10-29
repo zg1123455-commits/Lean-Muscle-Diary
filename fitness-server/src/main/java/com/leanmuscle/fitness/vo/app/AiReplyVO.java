@@ -13,4 +13,6 @@ public class AiReplyVO {
     private String text;
     /** 今天剩余免费次数 */
     private int remaining;
+    /** 每天免费次数（后台「ai.dailyFree」，小程序据此更新额度显示） */
+    private int daily;
 }

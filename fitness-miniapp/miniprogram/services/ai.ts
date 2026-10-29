@@ -4,10 +4,13 @@
 import { getState, setState } from '../store/index';
 import type { AppState } from '../store/state';
 import { stripMarkdown } from '../utils/format';
-import { aiComplete, uploadImage } from './auth';
+import { AI_THINK_TIMEOUT, aiComplete, uploadImage } from './auth';
 
 const DEEPSEEK_URL = 'https://api.deepseek.com';
 export const DEEPSEEK_MODELS = ['deepseek-flash', 'deepseek-v4-pro'];
+/** 模型 ID → 展示名（deepseek-flash 由 DeepSeek 指向当前的 V4.1 Flash） */
+const DEEPSEEK_NAMES: Record<string, string> = { 'deepseek-flash': 'DeepSeek V4.1 Flash', 'deepseek-v4-pro': 'DeepSeek V4 Pro' };
+export const modelName = (m: string) => DEEPSEEK_NAMES[m] || m;
 
 /** 一段内容：文字，或本机图片路径 */
 /** 图片用途：ai 普通识图；health 体检报告（需要健康信息授权，读完服务端删除） */
@@ -32,9 +35,9 @@ export const isBuiltin = (s: AppState = getState()) => (s.api.mode || 'builtin')
 export const quotaUsed = (s: AppState = getState()) => { const q = s.quota || { day: '', used: 0 }; return q.day === new Date().toDateString() ? q.used : 0; };
 /** AI 现在能不能用：内置看今天的次数，自带看有没有 Key */
 export const aiReady = (s: AppState = getState()) => (isBuiltin(s) ? quotaUsed(s) < dailyFree : !!s.api.key);
-export const aiName = (s: AppState = getState()) => (isBuiltin(s) ? '内置 AI' : s.api.model);
+export const aiName = (s: AppState = getState()) => (isBuiltin(s) ? '内置 AI' : modelName(s.api.model));
 export const aiLabel = (s: AppState = getState()) =>
-  isBuiltin(s) ? `内置 · 今天剩 ${Math.max(0, dailyFree - quotaUsed(s))} 次` : s.api.key ? s.api.model + ' · 已配置' : '自带 Key · 未配置';
+  (isBuiltin(s) ? `内置 · 今天剩 ${Math.max(0, dailyFree - quotaUsed(s))} 次` : s.api.key ? modelName(s.api.model) + ' · 已配置' : '自带 Key · 未配置') + (s.api.thinking ? ' · 思考' : '');
 
 /** 调 AI，返回纯文本（去掉 Markdown） */
 export async function askAi(req: AiRequest): Promise<string> {
@@ -61,19 +64,21 @@ async function builtin(req: AiRequest): Promise<string> {
     }
     msgs.push({ role: m.role, content: parts });
   }
-  let r: { text: string; remaining: number };
+  let r: { text: string; remaining: number; daily: number };
   try {
-    r = await aiComplete(req.scene, msgs as any);
+    r = await aiComplete(req.scene, msgs as any, !!getState().api.thinking);
   } catch (e: any) {
     throw new Error(e && e.message ? e.message : '内置服务暂时连不上');
   }
+  // 后台改了每日次数时，不用等下次启动就生效
+  setDailyFree(r.daily);
   // 连接测试不算次数
   if (req.scene !== 'ping') setState({ quota: { day: new Date().toDateString(), used: Math.max(used + 1, dailyFree - r.remaining) } });
   return String(r.text).trim();
 }
 
 function ownKey(req: AiRequest): Promise<string> {
-  const { url, key, model } = getState().api;
+  const { url, key, model, thinking } = getState().api;
   if (!key) return Promise.reject(new Error('还没配置 API Key'));
   if (!/^https:\/\/api\.deepseek\.com\/?$/i.test(url)) return Promise.reject(new Error('只支持 DeepSeek：' + DEEPSEEK_URL));
   if (!/^deepseek-[a-z0-9.-]{1,40}$/i.test(model)) return Promise.reject(new Error('模型只能是 DeepSeek 的，比如 ' + DEEPSEEK_MODELS.join(' / ')));
@@ -89,9 +94,10 @@ function ownKey(req: AiRequest): Promise<string> {
     }))
   ];
   return new Promise((resolve, reject) => wx.request({
-    url: url.replace(/\/+$/, '') + '/chat/completions', method: 'POST', timeout: 15000,
+    url: url.replace(/\/+$/, '') + '/chat/completions', method: 'POST', timeout: thinking ? AI_THINK_TIMEOUT : 15000,
     header: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-    data: { model, messages, temperature: 0.3, thinking: { type: 'disabled' }, stream: false },
+    // 思考模式下 temperature 不生效，不传
+    data: { model, messages, ...(thinking ? {} : { temperature: 0.3 }), thinking: { type: thinking ? 'enabled' : 'disabled' }, stream: false },
     success: r => {
       if (r.statusCode !== 200) return reject(new Error('请求失败 HTTP ' + r.statusCode));
       try { resolve(String((r.data as any).choices[0].message.content).trim()); } catch (e) { reject(new Error('返回格式不对')); }

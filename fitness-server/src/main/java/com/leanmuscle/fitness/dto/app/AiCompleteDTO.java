@@ -18,6 +18,8 @@ public class AiCompleteDTO {
     /** 对话（最多 20 条） */
     @NotEmpty @Size(max = 20)
     private List<@Valid Message> messages;
+    /** 是否开启思考模式（小程序「AI 服务」里的开关） */
+    private boolean thinking;
 
     /** 一条消息。content 可以是字符串，也可以是 [{type:"text",text}|{type:"image",fileId}] 数组；system 消息只当作用户资料数据 */
     @Data

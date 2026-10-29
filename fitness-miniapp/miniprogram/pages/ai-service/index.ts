@@ -1,7 +1,7 @@
 // AI 服务：内置 AI（走我们的后端，每天有免费次数）或自带 DeepSeek Key（手机直接请求 DeepSeek，Key 只存在手机里）
 import { getState, setState } from '../../store/index';
 import { connect, disconnect, setVisible, update } from '../../store/connect';
-import { DEEPSEEK_MODELS, askAiRaw, getDailyFree, isBuiltin, quotaUsed } from '../../services/ai';
+import { DEEPSEEK_MODELS, askAiRaw, getDailyFree, isBuiltin, modelName, quotaUsed } from '../../services/ai';
 import { C } from '../../utils/colors';
 
 interface ApiUi { busy: boolean; msg: string; showKey: boolean }
@@ -24,7 +24,8 @@ Page({
       built, own: !built,
       quota: `${used} / ${free} 次`, quotaPct: Math.min(100, Math.round(used / free * 100)),
       url: a.url, key: a.key, model: a.model, password: !this.ui.showKey, eye: this.ui.showKey ? '隐藏' : '显示',
-      models: DEEPSEEK_MODELS.map(m => ({ m, bd: a.model === m ? C.accent : C.divider, fg: a.model === m ? C.accent200 : C.n400 })),
+      models: DEEPSEEK_MODELS.map(m => ({ m, n: modelName(m), bd: a.model === m ? C.accent : C.divider, fg: a.model === m ? C.accent200 : C.n400 })),
+      thinkTxt: a.thinking ? '开' : '关', thinkFg: a.thinking ? C.accent300 : C.n500,
       msgOn: !!this.ui.msg, msg: ok ? '连接成功，可以用了。' : `连接失败：${this.ui.msg}`, msgFg: ok ? C.accent300 : C.n300,
       testTxt: this.ui.busy ? '测试中…' : '测试连接',
       priv: built ? '只把你的训练、饮食和身体记录发到我们的服务器生成建议，不发头像和照片，不用于其他用途。' : '数据从你的手机直接发给 DeepSeek，不经过我们的服务器。不发头像和照片。'
@@ -37,6 +38,7 @@ Page({
   onKey(e: WechatMiniprogram.Input) { this.setApi({ key: e.detail.value.trim() }); },
   onModelInput(e: WechatMiniprogram.Input) { this.setApi({ model: e.detail.value.trim() }); },
   onModel(e: WechatMiniprogram.TouchEvent) { this.setApi({ model: e.currentTarget.dataset.m }); },
+  onThinking() { this.setApi({ thinking: !getState().api.thinking }); },
   onEye() { this.ui.showKey = !this.ui.showKey; this.render(); },
   onClear() { this.setApi({ key: '' }); },
   async onTest() {

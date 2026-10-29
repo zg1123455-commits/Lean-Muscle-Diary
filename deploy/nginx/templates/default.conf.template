@@ -39,6 +39,8 @@ server {
   location = /api/auth/wx-login { limit_req zone=login burst=5 nodelay; proxy_pass http://fitness-server:8080; }
   location = /admin/api/auth/login { limit_req zone=login burst=5 nodelay; proxy_pass http://fitness-server:8080; }
   location /api/ { limit_req zone=api burst=40 nodelay; proxy_pass http://fitness-server:8080; }
+  # AI 开启思考模式时回答要几十秒（后端最长等 110 秒）
+  location /api/ai/ { limit_req zone=api burst=40 nodelay; proxy_read_timeout 120s; proxy_pass http://fitness-server:8080; }
   location /admin/api/ {
     limit_req zone=api burst=40 nodelay;
     # 后台可按需限制来源 IP（同时也可在后台「系统参数 admin.ipAllowlist」里配置）

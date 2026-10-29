@@ -133,8 +133,8 @@ public class AiChatServiceImpl implements AiChatService {
 
             // 6. 调用（主服务商失败时切备用）；体检照片不论成败都删掉
             try {
-                String text = call(userId, scene, body, tokKey);
-                return new AiReplyVO(text, (int) Math.max(0, free - n));
+                String text = call(userId, scene, body, tokKey, counts && dto.isThinking());
+                return new AiReplyVO(text, (int) Math.max(0, free - n), free);
             } finally {
                 for (String id : healthFiles) {
                     try { fileService.delete(id); } catch (RuntimeException e) { log.warn("体检照片删除失败 {}", id, e); }
@@ -183,7 +183,7 @@ public class AiChatServiceImpl implements AiChatService {
         return Map.of("role", m.role(), "content", content);
     }
 
-    private String call(long userId, AiScene scene, List<Map<String, Object>> body, String tokKey) {
+    private String call(long userId, AiScene scene, List<Map<String, Object>> body, String tokKey, boolean thinking) {
         List<Long> chain = new ArrayList<>();
         if (scene.getProviderId() != null) chain.add(scene.getProviderId());
         if (scene.getFallbackProviderId() != null && !scene.getFallbackProviderId().equals(scene.getProviderId())) chain.add(scene.getFallbackProviderId());
@@ -201,7 +201,7 @@ public class AiChatServiceImpl implements AiChatService {
             lg.setPromptTokens(0);
             lg.setCompletionTokens(0);
             try {
-                var r = deepSeekClient.chat(p.getBaseUrl(), crypto.decrypt(p.getApiKeyEnc()), model, body, scene.getTemperature(), scene.getMaxTokens(), p.getTimeoutMs());
+                var r = deepSeekClient.chat(p.getBaseUrl(), crypto.decrypt(p.getApiKeyEnc()), model, body, scene.getTemperature(), scene.getMaxTokens(), p.getTimeoutMs(), thinking);
                 lg.setSuccess(true);
                 lg.setPromptTokens(r.promptTokens());
                 lg.setCompletionTokens(r.completionTokens());

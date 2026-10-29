@@ -13,7 +13,7 @@ import { catchUp, messageOf } from '../utils/streak';
 import { dayCalc, setClientProps } from '../utils/training';
 import { persistImage, vibrate } from '../utils/device';
 import * as auth from './auth';
-import { setDailyFree } from './ai';
+import { DEEPSEEK_MODELS, setDailyFree } from './ai';
 import { config } from './config';
 import { cacheRecords, loadCachedRecords, onRecordsChanged, resetBaseline, startRecordSync } from './record-sync';
 import * as queue from './sync-queue';
@@ -92,8 +92,8 @@ export function start(): void {
   Object.assign(patch, derived({ ...cur, ...patch }));
   // 自带 Key 只能用 DeepSeek：旧数据里的地址、模型统一纠正
   const a = s.api;
-  if (!['deepseek-flash', 'deepseek-v4-pro'].includes(a.model) || !/^https:\/\/api\.deepseek\.com\/?$/.test(a.url || '')) {
-    patch.api = { ...a, url: 'https://api.deepseek.com', model: ['deepseek-flash', 'deepseek-v4-pro'].includes(a.model) ? a.model : 'deepseek-flash' };
+  if (!DEEPSEEK_MODELS.includes(a.model) || !/^https:\/\/api\.deepseek\.com\/?$/.test(a.url || '')) {
+    patch.api = { ...a, url: 'https://api.deepseek.com', model: DEEPSEEK_MODELS.includes(a.model) ? a.model : DEEPSEEK_MODELS[0] };
   }
   setState(patch);
   restoreBoot();

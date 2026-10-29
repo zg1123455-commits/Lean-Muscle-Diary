@@ -10,8 +10,8 @@ export const USER_STATUS: Record<number, { label: string; color: string }> = {
 
 /** 只支持 DeepSeek：deepseek-flash 文字和图片都能处理（默认），deepseek-v4-pro 更强、更慢更贵 */
 export const AI_MODELS = [
-  { value: 'deepseek-flash', label: 'deepseek-flash（默认，支持图片）' },
-  { value: 'deepseek-v4-pro', label: 'deepseek-v4-pro' }
+  { value: 'deepseek-flash', label: 'deepseek-flash（DeepSeek V4.1 Flash，默认，支持图片）' },
+  { value: 'deepseek-v4-pro', label: 'deepseek-v4-pro（DeepSeek V4 Pro）' }
 ];
 
 export const FILE_PURPOSES = [

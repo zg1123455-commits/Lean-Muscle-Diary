@@ -32,7 +32,9 @@
       <view class="field">
         <text class="field-l">模型</text>
         <view class="models">
-          <view wx:for="{{models}}" wx:key="m" class="model" style="border-color:{{item.bd}};color:{{item.fg}}" data-m="{{item.m}}" bindtap="onModel">{{item.m}}</view>
+          <view wx:for="{{models}}" wx:key="m" class="model" style="border-color:{{item.bd}};color:{{item.fg}}" data-m="{{item.m}}" bindtap="onModel">
+            <text class="model-n">{{item.n}}</text><text class="model-id">{{item.m}}</text>
+          </view>
         </view>
         <input class="in in-model" value="{{model}}" bindinput="onModelInput" placeholder="或填其他 DeepSeek 模型名" placeholder-class="ph"/>
       </view>
@@ -42,6 +44,10 @@
         <view class="btn-primary test" bindtap="onTest" hover-class="press" hover-stay-time="100">{{testTxt}}</view>
       </view>
     </block>
+    <view class="think divider-fade" bindtap="onThinking">
+      <view class="think-txt"><text class="think-t">思考模式</text><text class="think-d">先想再答，建议更周全；但回答要多等几十秒、更耗 token。关闭时回答更快。</text></view>
+      <text class="think-v" style="color:{{thinkFg}}">{{thinkTxt}}</text>
+    </view>
     <text class="priv">{{priv}}</text>
   </view>
 </view>

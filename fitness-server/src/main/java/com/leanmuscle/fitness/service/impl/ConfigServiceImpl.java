@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -54,6 +55,7 @@ public class ConfigServiceImpl implements ConfigService {
         } catch (Exception e) {
             throw new BizException(ErrorCode.BAD_REQUEST, "值必须是合法 JSON");
         }
+        checkRange(key, jsonValue);
         SysConfig c = sysConfigMapper.selectById(key);
         boolean exists = c != null;
         if (!exists) {
@@ -67,6 +69,23 @@ public class ConfigServiceImpl implements ConfigService {
         if (exists) sysConfigMapper.updateById(c);
         else sysConfigMapper.insert(c);
         cache.invalidateAll();
+    }
+
+    /** 数值类参数的取值范围：填错时直接拒绝，而不是悄悄回落到默认值 */
+    private static final Map<String, long[]> RANGES = Map.of(
+            "ai.dailyFree", new long[]{1, 1000},
+            "ai.dailyTokenCap", new long[]{10_000, 1_000_000_000L});
+
+    private static void checkRange(String key, String jsonValue) {
+        long[] r = RANGES.get(key);
+        if (r == null) return;
+        long v;
+        try {
+            v = Long.parseLong(jsonValue.strip());
+        } catch (NumberFormatException e) {
+            throw new BizException(ErrorCode.BAD_REQUEST, key + " 必须是整数");
+        }
+        if (v < r[0] || v > r[1]) throw new BizException(ErrorCode.OUT_OF_RANGE, key + " 范围 " + r[0] + "–" + r[1]);
     }
 
     @Override
