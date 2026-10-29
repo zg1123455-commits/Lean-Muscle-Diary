@@ -13,4 +13,3 @@ deploy/cloudrun/.env
 deploy/local/.env
 deploy/local/data/
 .idea/
-miniapp/.cloudbase/
