@@ -96,8 +96,10 @@
 .r-sec-b { font-size: 14px; line-height: 1.75; white-space: pre-wrap; color: var(--color-neutral-300); }
 .r-err { font-size: 13px; color: var(--color-neutral-300); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface); }
 .r-note { font-size: 11px; line-height: 1.6; color: var(--color-neutral-500); }
-.r-foot { flex: none; padding: var(--space-3) var(--space-6) 104px; }
-.r-go { height: 48px; }
+.r-foot { flex: none; display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-6) 104px; }
+.r-go { flex: 1; height: 48px; }
+.r-save { flex: none; padding: 0 var(--space-4); color: var(--color-neutral-300); }
+.r-shot { position: fixed; left: -2000px; top: 0; width: 375px; height: 10px; }
 
 /* 自定义区间 */
 .rs-quick { display: flex; gap: var(--space-2); flex-wrap: wrap; }

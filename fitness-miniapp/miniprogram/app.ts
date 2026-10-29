@@ -3,6 +3,7 @@ import { checkDay, start } from './services/boot';
 import { flushSave, getState, setState } from './store/index';
 import { syncSteps } from './services/werun';
 import { seedDemo } from './services/demo';
+import { oplog } from './services/oplog';
 
 App({
   /** 全局状态（开发调试、自动化测试时可以通过 getApp().store 读写） */
@@ -20,5 +21,13 @@ App({
   },
   onHide() {
     flushSave();
+  },
+  // 报错记到本机操作日志，意见反馈时可选附带
+  onError(msg: string) {
+    oplog('报错', msg.split('\n').slice(0, 2).join(' '));
+  },
+  onUnhandledRejection(r: { reason: unknown }) {
+    const e = r && r.reason as any;
+    oplog('报错', `未处理的异常 ${(e && (e.message || e.errMsg)) || String(e)}`);
   }
 });

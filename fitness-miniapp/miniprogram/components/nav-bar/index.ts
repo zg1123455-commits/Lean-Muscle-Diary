@@ -1,6 +1,7 @@
 // 顶部导航：状态栏占位 + 返回按钮 + 标题（右侧给微信胶囊按钮留出位置）；断网时下面显示提示条
 import { getState, subscribe } from '../../store/index';
 import { C } from '../../utils/colors';
+import { oplog } from '../../services/oplog';
 
 Component({
   options: { styleIsolation: 'apply-shared', virtualHost: true },
@@ -12,6 +13,9 @@ Component({
   data: { statusBar: 20, navHeight: 44, capsuleSpace: 96, offline: false, iconColor: C.text, wifiColor: C.n300 },
   lifetimes: {
     attached() {
+      // 每个页面都有导航栏：在这里记下打开了哪个页面（操作日志，见 services/oplog.ts）
+      const ps = getCurrentPages(), cur = ps[ps.length - 1];
+      oplog('页面', `${cur ? cur.route : ''} ${this.data.title || ''}`);
       const win = wx.getWindowInfo(), menu = wx.getMenuButtonBoundingClientRect();
       const sb = win.statusBarHeight || 20;
       this.setData({

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Spin } from 'antd';
 import {
-  AuditOutlined, DashboardOutlined, FileOutlined, FlagOutlined, NotificationOutlined, RobotOutlined, SafetyOutlined, SettingOutlined, TeamOutlined, UserOutlined
+  AuditOutlined, DashboardOutlined, MessageOutlined, FileOutlined, FlagOutlined, NotificationOutlined, RobotOutlined, SafetyOutlined, SettingOutlined, TeamOutlined, UserOutlined
 } from '@ant-design/icons';
 import BasicLayout from '../layouts/BasicLayout';
 import { useAuth } from '../store/AuthContext';
@@ -16,6 +16,7 @@ import ConfigPage from '../pages/config';
 import FlagPage from '../pages/flag';
 import PrivacyPage from '../pages/privacy';
 import NoticePage from '../pages/notice';
+import FeedbackPage from '../pages/feedback';
 import FilePage from '../pages/file';
 import AuditPage from '../pages/audit';
 import AdminPage from '../pages/admin';
@@ -38,6 +39,7 @@ export const MENU_ROUTES: MenuRoute[] = [
   { path: '/flags', label: '功能开关', icon: <FlagOutlined />, perm: 'config:read', element: <FlagPage /> },
   { path: '/privacy', label: '隐私与协议', icon: <SafetyOutlined />, perm: 'privacy:read', element: <PrivacyPage /> },
   { path: '/notices', label: '通知公告', icon: <NotificationOutlined />, perm: 'notice:write', element: <NoticePage /> },
+  { path: '/feedback', label: '意见反馈', icon: <MessageOutlined />, perm: 'feedback:write', element: <FeedbackPage /> },
   { path: '/files', label: '文件管理', icon: <FileOutlined />, perm: 'file:read', element: <FilePage /> },
   { path: '/audits', label: '审计日志', icon: <AuditOutlined />, perm: 'audit:read', element: <AuditPage /> },
   { path: '/admins', label: '管理员与角色', icon: <TeamOutlined />, perm: 'admin:write', element: <AdminPage /> }

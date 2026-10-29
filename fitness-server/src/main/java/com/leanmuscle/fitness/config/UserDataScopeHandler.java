@@ -13,7 +13,7 @@ import java.util.Set;
  * 新增用户数据表时在 USER_TABLES 里登记。
  */
 public class UserDataScopeHandler implements TenantLineHandler {
-    public static final Set<String> USER_TABLES = Set.of("user_snapshot", "privacy_consent", "ai_call_log", "workout", "workout_set", "meal", "body_daily");
+    public static final Set<String> USER_TABLES = Set.of("user_snapshot", "privacy_consent", "ai_call_log", "workout", "workout_set", "meal", "body_daily", "feedback");
 
     @Override
     public Expression getTenantId() {

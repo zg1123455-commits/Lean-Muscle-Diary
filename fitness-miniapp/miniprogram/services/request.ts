@@ -2,6 +2,7 @@
 // 所有接口返回 { code, msg, data, traceId }，code=0 为成功。
 import { config } from './config';
 import { hmacSha256, sha256, utf8, hex } from './sha256';
+import { oplog } from './oplog';
 
 export class ApiError extends Error {
   code: number;
@@ -71,9 +72,11 @@ function transport(method: string, path: string, body: string, header: Record<st
 async function raw<T>(method: string, path: string, data?: unknown, auth = true): Promise<T> {
   const body = data == null ? '' : JSON.stringify(data);
   const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(auth ? signHeaders(method, path, body) : { 'X-Trace-Id': nonce() }) };
-  const r = await transport(method, path, body, headers);
+  const tag = `${method} ${path.split('?')[0]}`;
+  const r = await transport(method, path, body, headers).catch(e => { oplog('接口', `${tag} 失败：${e.message}`); throw e; });
   let j = r.data as any;
   if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { j = null; } }
+  oplog('接口', `${tag} HTTP ${r.statusCode}${j && typeof j.code === 'number' ? ` code ${j.code}` : ''}${j && j.traceId ? ` trace ${j.traceId}` : ''}`);
   if (r.statusCode === 401) throw new ApiError(401, '登录已过期', j && j.traceId);
   if (r.statusCode >= 500 || !j) throw new ApiError(r.statusCode, '服务暂时不可用', j && j.traceId);
   if (typeof j.code !== 'number') throw new ApiError(r.statusCode, `服务端返回格式不对（HTTP ${r.statusCode}）`, '');

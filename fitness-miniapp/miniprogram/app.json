@@ -20,7 +20,8 @@
     "pages/health/index",
     "pages/ai-service/index",
     "pages/doc/index",
-    "pages/camera/index"
+    "pages/camera/index",
+    "pages/feedback/index"
   ],
   "tabBar": {
     "custom": true,

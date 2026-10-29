@@ -3,6 +3,7 @@ import { getState, setState } from '../../store/index';
 import { connect, disconnect, setVisible, update } from '../../store/connect';
 import { note } from '../../store/actions';
 import { requestDeletion, revokePrivacy } from '../../services/auth';
+import { clearOplog } from '../../services/oplog';
 import { exportBackup, exportCsv, importBackup } from '../../services/backup';
 import { openDoc, signOut } from '../../services/boot';
 
@@ -51,6 +52,7 @@ Page({
         success: r => {
           if (!r.confirm) return;
           revokePrivacy().catch(() => {});
+          clearOplog();
           setState({ privacy: false });
           wx.reLaunch({ url: '/pages/privacy/index' });
         }

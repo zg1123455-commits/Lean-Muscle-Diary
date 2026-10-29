@@ -110,8 +110,11 @@
       <text class="r-note">AI 只根据你自己的记录给建议，仅供参考，不能代替医生或持证教练。身体有不适时请先就医。</text>
     </view>
     <view class="r-foot">
+      <view class="btn-outline r-save" bindtap="onSaveImage" hover-class="press-light" hover-stay-time="100">{{rSaving ? '保存中…' : '存为图片'}}</view>
       <view class="btn-primary r-go" bindtap="onAnalyze" hover-class="press" hover-stay-time="100">{{rBtn}}</view>
     </view>
+    <!-- 存为图片用的画布，不显示 -->
+    <canvas type="2d" id="rShot" class="r-shot"></canvas>
   </block>
 
   <!-- 新手版：AI 分析 -->

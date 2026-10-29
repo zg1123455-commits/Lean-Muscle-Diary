@@ -1,0 +1,29 @@
+<view class="page">
+  <nav-bar title="意见反馈" back="{{true}}"/>
+  <view class="page-body body">
+    <view class="field">
+      <text class="field-l">遇到的问题或建议</text>
+      <textarea class="ta" value="{{content}}" bindinput="onContent" maxlength="500" placeholder="比如：哪个页面、点了什么、出现了什么情况" placeholder-class="ph" show-confirm-bar="{{false}}" cursor-spacing="80"/>
+      <text class="count">{{content.length}} / 500</text>
+    </view>
+    <view class="field">
+      <text class="field-l">联系方式（选填）</text>
+      <input class="in" value="{{contact}}" bindinput="onContact" maxlength="64" placeholder="微信号或邮箱，方便我们回复你" placeholder-class="ph"/>
+    </view>
+    <view class="log">
+      <view class="log-row" bindtap="onToggleLog">
+        <view class="check {{withLog ? 'on' : ''}}"><text wx:if="{{withLog}}">✓</text></view>
+        <view class="log-txt">
+          <text class="log-t">附带最近的操作日志（{{logN}} 条）</text>
+          <text class="log-d">只有打开过的页面、接口结果和报错信息，不含训练、饮食内容和 AI 对话。用于排查问题，处理完不另作他用。</text>
+        </view>
+      </view>
+      <view wx:if="{{logN}}" class="log-see" bindtap="onSeeLog">{{seeLog ? '收起' : '看看会发送什么'}}</view>
+      <scroll-view wx:if="{{seeLog}}" class="log-box" scroll-y enhanced show-scrollbar="{{false}}">
+        <text class="log-line" user-select>{{logText}}</text>
+      </scroll-view>
+    </view>
+    <view class="btn-primary {{canSend ? '' : 'off'}}" bindtap="onSubmit" hover-class="press" hover-stay-time="100">{{busy ? '提交中…' : '提交'}}</view>
+    <text class="priv">反馈内容和联系方式只用于回复和改进薄肌日记；注销账号时一并删除。</text>
+  </view>
+</view>

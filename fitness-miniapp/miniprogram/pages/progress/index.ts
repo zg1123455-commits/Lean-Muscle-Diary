@@ -17,8 +17,11 @@ import { coldStart, prSummary, sessionWeeks, weekSummary } from '../../utils/pro
 import { SYS } from '../../utils/prompts';
 import { setSheet } from '../../utils/tab-bar';
 import { currentPlan, healthNote, isRequired, painOf } from '../../utils/training';
+import { saveToAlbum } from '../../utils/device';
+import { renderReport } from '../../utils/report-image';
 
 const SHEETS = ['rSheet', 'cySheet'];
+const NOTE = 'AI 只根据你自己的记录给建议，仅供参考，不能代替医生或持证教练。';
 
 interface ProgressUi { seg: 'history' | 'report'; edit: boolean; sel: number | null; busy: boolean; err: string; sheet: { from: string; to: string } | null }
 
@@ -145,7 +148,7 @@ function parseLbl(lbl: string): Date {
 }
 
 Page({
-  data: { rSheet: false, cySheet: false, seg: [], chips: [], recent: [], links: [], rRanges: [], rStats: [], rSecs: [], coldSteps: [], coldBars: [], coldWill: [], rcfg: C.n400 } as Record<string, any>,
+  data: { rSheet: false, cySheet: false, seg: [], chips: [], recent: [], links: [], rRanges: [], rStats: [], rSecs: [], coldSteps: [], coldBars: [], coldWill: [], rcfg: C.n400, rSaving: false } as Record<string, any>,
   ui: null as unknown as ProgressUi,
 
   onLoad(q: Record<string, string>) {
@@ -213,6 +216,25 @@ Page({
     this.ui.sheet = null;
     setSheet(this, { rSheet: false }, SHEETS);
     setState({ rRange: 'custom', rFrom: rs.from, rTo: rs.to, report: null });
+  },
+  // 报告存为图片（相册仅写入）
+  onSaveImage() {
+    const d = this.data;
+    if (d.rSaving || !d.rSecs.length) return;
+    this.setData({ rSaving: true });
+    const done = () => this.setData({ rSaving: false });
+    wx.createSelectorQuery().select('#rShot').fields({ node: true, size: false } as any).exec(async res => {
+      const canvas = res && res[0] && res[0].node;
+      try {
+        if (!canvas) throw new Error('canvas not ready');
+        const path = await renderReport(canvas, { title: d.rTitle, date: d.rDate, stats: d.rStats, secs: d.rSecs, note: NOTE });
+        if (await saveToAlbum(path)) wx.showToast({ title: '已保存到相册', icon: 'success' });
+      } catch (e) {
+        console.error('报告存图失败', e);
+        wx.showToast({ title: '生成图片失败', icon: 'none' });
+      }
+      done();
+    });
   },
   async onAnalyze() {
     const s = getState();

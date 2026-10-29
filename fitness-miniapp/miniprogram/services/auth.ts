@@ -53,6 +53,13 @@ export async function revokePrivacy(scope: 'basic' | 'health' = 'basic') {
   if (!getSession()) return;
   await api('POST', '/api/privacy/consents/revoke', { scope });
 }
+/** 意见反馈：opLog 为用户勾选附带的本机操作日志（见 oplog.ts） */
+export async function submitFeedback(content: string, contact: string, opLog: string[] | null) {
+  await ensureLogin();
+  let appVersion = '';
+  try { const m = wx.getAccountInfoSync().miniProgram; appVersion = m.version || m.envVersion; } catch (e) { /* ignore */ }
+  return api<{ id: string }>('POST', '/api/feedback', { content, contact, opLog, appVersion });
+}
 export async function requestDeletion() { await ensureLogin(); return api<{ scheduledAt: string }>('POST', '/api/account/deletion'); }
 export async function logout() { try { await api('POST', '/api/auth/logout'); } catch (e) {} setSession(null); }
 

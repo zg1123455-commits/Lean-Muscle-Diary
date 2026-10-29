@@ -35,7 +35,8 @@ function buildView(s: AppState, busy: boolean) {
     ['features', '功能开关', `可选功能开了 ${FEATS.filter(([k]) => F[k]).length} / ${FEATS.length}`],
     ...(F.game ? [['rewards', '积分与奖励', `Lv.${Math.floor(g.xp / 500) + 1} · 测试中`] as [string, string, string]] : []),
     ['account', '数据与账号', '导出 · 隐私 · 注销'],
-    ['ai-service', 'AI 服务', aiLabel(s), aiReady(s) ? C.accent300 : undefined]
+    ['ai-service', 'AI 服务', aiLabel(s), aiReady(s) ? C.accent300 : undefined],
+    ['feedback', '意见反馈', '问题和建议']
   ];
   return {
     logged: !!u.logged, nick: u.nick || '', avatar: u.avatar || '', init: (u.nick || '我').slice(0, 1),

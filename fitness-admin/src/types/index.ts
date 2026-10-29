@@ -36,6 +36,7 @@ export interface PrivacyPolicyForm { title: string; privacyUrl: string; termsUrl
 export interface PrivacyConsent { id: string; userId: string; policyVersion: number; scope: string; agreedAt: string; revokedAt: string | null; ip: string | null }
 
 export interface Notice { id: string; title: string; content: string; pinned: boolean; startAt: string; endAt: string | null; enabled: boolean }
+export interface Feedback { id: string; userId: string; content: string; contact: string | null; opLog: string[]; appVersion: string | null; status: number; remark: string | null; createdAt: string }
 export interface NoticeForm { id?: string; title: string; content: string; pinned: boolean; enabled: boolean; startAt: string | null; endAt: string | null }
 
 export interface FileMeta { id: string; userId: string; purpose: string; contentType: string; size: number; createdAt: string }
