@@ -3,7 +3,6 @@ import { addMeal, notify } from '../../store/actions';
 import { cachedCatalog, loadCatalog, searchCatalog } from '../../services/catalog';
 import type { FoodInfo } from '../../services/catalog';
 import { C, chipColors } from '../../utils/colors';
-import { haptic } from '../../utils/device';
 import { oneDecimal } from '../../utils/format';
 import { nutrientsOf, sumEstimates } from '../../utils/nutrition';
 import type { Estimate } from '../../utils/nutrition';
@@ -82,8 +81,7 @@ Page({
   onStep(e: WechatMiniprogram.TouchEvent) {
     const c = this.cur!, d = Number(e.currentTarget.dataset.d);
     if (c.unit >= 0) { c.n = Math.max(0.5, Math.min(20, c.n + d * 0.5)); c.g = c.n * c.f.units[c.unit].g; } else c.g = Math.max(10, Math.min(2000, c.g + d * 10));
-    haptic('faint');
-    this.renderSel();
+        this.renderSel();
   },
   onGram(e: WechatMiniprogram.Input) {
     const v = Number(e.detail.value);
@@ -94,8 +92,7 @@ Page({
     const c = this.cur!;
     this.picks = [...this.picks.filter(p => p.code !== c.f.code), { code: c.f.code, name: c.f.name, unit: c.unit, n: c.n, g: c.g }];
     this.cur = null;
-    haptic('soft');
-    this.renderSel();
+        this.renderSel();
     this.render();
   },
   onRemove(e: WechatMiniprogram.TouchEvent) {

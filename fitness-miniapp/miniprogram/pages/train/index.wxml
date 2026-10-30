@@ -194,7 +194,7 @@
 
   <exercise-sheet show="{{exSheet.show}}" di="{{exSheet.di}}" ei="{{exSheet.ei}}" context="train" bind:close="onExSheetClose" bind:change="onExSheetChange"/>
   <glossary-sheet show="{{glossary}}" bind:close="onGlossaryClose"/>
-  <num-pad show="{{pad.show}}" label="{{pad.label}}" unit="{{pad.unit}}" value="{{pad.value}}" decimal="{{pad.decimal}}" bind:confirm="onPadConfirm" bind:close="onPadClose"/>
+  <num-pad show="{{pad.show}}" label="{{pad.label}}" unit="{{pad.unit}}" value="{{pad.value}}" decimal="{{pad.decimal}}" buzz="{{true}}" bind:confirm="onPadConfirm" bind:close="onPadClose"/>
   <toast/>
   <celebrate/>
 </view>

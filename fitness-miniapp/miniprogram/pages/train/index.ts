@@ -366,7 +366,7 @@ Page(storePage({
     const cnt = s.wSets.reduce((t, r) => t + r.length, 0), vol = Math.round(s.wSets.reduce((t, r) => t + r.reduce((u, x) => u + x.w * x.r, 0), 0));
     const weekNo = records.weekCount(thisMonday()) + (records.workedOn(0) ? 0 : 1), K = kcalOf(s);
     setState({ wFin: true, wRest: null, wAI: '' });
-    playCheer();
+    playCheer(true);
     awardXp(50, '', { title: '训练完成！', num: `${K.kcal}`, unit: 'kcal 已燃烧', sub: `${cnt} 组 · 容量 ${thousands(vol)} kg · 本周第 ${weekNo} / ${s.sched.days.length} 练` });
   },
 

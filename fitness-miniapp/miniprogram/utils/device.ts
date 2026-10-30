@@ -2,11 +2,11 @@
 const prefs = { vibrate: true, sound: true };
 
 /**
- * 振动反馈。只用短振动（系统的长振动 400ms 太冲），按操作的分量分四档：
- *   faint  微弱：点选今日状态、加减重量 / 次数、数字键、选感受
+ * 振动反馈，只用在训练中（训练页、训练页的数字键盘、组间休息到点）；其他页面点按不振动。只用短振动，按操作的分量分四档：
+ *   faint  微弱：加减重量 / 次数、数字键、选感受
  *   soft   中弱：跳过、下一个动作、确认数字、删除 / 撤销、热身完成
  *   firm   中强：完成一组
- *   strong 强：完成训练、打卡、记完一餐（重 + 中两下，间隔 110ms）
+ *   strong 强：完成训练、组间休息到点（重 + 中两下，间隔 110ms）
  */
 export type HapticLevel = 'faint' | 'soft' | 'firm' | 'strong';
 const HAPTIC_PATTERN: Record<HapticLevel, ('light' | 'medium' | 'heavy')[]> = {
@@ -23,9 +23,9 @@ export function haptic(level: HapticLevel): void {
 }
 
 let audio: WechatMiniprogram.InnerAudioContext | null = null;
-/** 庆祝音效（火箭升空 + 和弦）+ 振动 */
-export function playCheer(): void {
-  haptic('strong');
+/** 庆祝音效（火箭升空 + 和弦）；buzz = 同时振动（只有完成训练时） */
+export function playCheer(buzz = false): void {
+  if (buzz) haptic('strong');
   if (!prefs.sound) return;
   try {
     if (!audio) {

@@ -6,7 +6,6 @@ import { notify, recommendedDays, setWeekday, useRecommendedSchedule } from '../
 import { addDay, applyTemplate, copyDay, removeDay, renameDay } from '../../store/plan';
 import { C } from '../../utils/colors';
 import { DAY_NAME_MAX, MAX_PLAN_DAYS, TEMPLATES, WD } from '../../utils/constants';
-import { haptic } from '../../utils/device';
 import { exerciseRows, weekRows } from '../../utils/view-helpers';
 import { planIndexOn } from '../../utils/training';
 
@@ -68,7 +67,7 @@ Page(storePage({
 
   /** 训练日卡片展开 / 收起（同时只展开一个） */
   onToggle(e: WechatMiniprogram.TouchEvent) { const i = e.currentTarget.dataset.i as number; this.ui.open = this.ui.open === i ? -1 : i; this.render(); },
-  onUseRec() { useRecommendedSchedule(); haptic('soft'); },
+  onUseRec() { useRecommendedSchedule(); },
 
   // ── 底部面板
   openSheet(p: Partial<Sheet>) { this.ui.sheet = { ...NO_SHEET, ...p }; this.render(); },
@@ -85,8 +84,7 @@ Page(storePage({
   onPickWd(e: WechatMiniprogram.TouchEvent) {
     const idx = e.currentTarget.dataset.i as number;
     if (!setWeekday(this.ui.sheet.wd, idx)) { notify('至少留一天', '每周至少要有一个训练日'); return; }
-    haptic('soft');
-    this.onSheetHide();
+        this.onSheetHide();
   },
   /** 某天想练的不在列表里：当场新建一个训练日，建好就排到这天 */
   onNewForWd() { this.openSheet({ kind: 'day', wd: this.ui.sheet.wd }); },
@@ -96,8 +94,7 @@ Page(storePage({
     const t = TEMPLATES.find(x => x[0] === this.ui.sheet.sel);
     if (!t || this.ui.sheet.sel === currentTpl()) return;
     applyTemplate(t[0]);
-    haptic('firm');
-    this.ui.open = 0;
+        this.ui.open = 0;
     this.onSheetHide();
     const s = getState();
     notify(`已换成「${t[1]}」`, `${s.plan.length} 个训练日，每周${s.sched.days.map(d => WD[d].slice(1)).join('、')}练`);
@@ -129,8 +126,7 @@ Page(storePage({
     const sh = this.ui.sheet;
     if (!sh.del) { sh.del = true; this.render(); return; }
     if (!removeDay(sh.di)) { notify('不能删除', '至少要留一个训练日'); return; }
-    haptic('firm');
-    this.ui.open = -1;
+        this.ui.open = -1;
     this.onSheetHide();
   },
 
