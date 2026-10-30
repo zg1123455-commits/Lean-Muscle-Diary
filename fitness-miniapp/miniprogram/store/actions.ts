@@ -1,6 +1,8 @@
 // 多个页面共用的操作：提示、积分与庆祝、喝水、记一餐、身体数据、不适标记
 import { playCheer } from '../utils/device';
 import { dailyTargets } from '../utils/nutrition';
+import { REC_DAYS } from '../utils/constants';
+import { todayIso } from '../utils/date';
 import { dayCalc } from '../utils/training';
 import { getState, setState } from './index';
 import { emptySets } from './state';
@@ -71,7 +73,7 @@ export function setNumber(key: string, label: string, value: number | null, quie
   if (group === 'body' && field === 'weight' && value) patch.profile = { ...s.profile, weight: value };
   setState(patch as any);
   if (group === 'body' && value != null && !quiet) {
-    const rest = dayCalc(s.sched.days, s.plan.length).rest;
+    const rest = dayCalc(s).rest;
     if (field === 'sleep' && rest) awardXp(10, '休息日恢复 · 睡眠已记录');
     else awardXp(5, `${label}已记录`);
   }
@@ -94,19 +96,41 @@ export function togglePain(k: string): void {
 
 /** 改排期；如果今天要练的计划日变了，今天的训练进度清空 */
 export function setSchedule(sched: AppState['sched']): void {
-  const s = getState(), info = dayCalc(sched.days, s.plan.length), patch: Partial<AppState> = { sched };
+  const s = getState(), info = dayCalc({ sched, plan: s.plan, pick: s.pick }), patch: Partial<AppState> = { sched };
   if (info.idx !== s.dayIdx) Object.assign(patch, { dayIdx: info.idx, wSets: emptySets(), wEx: 0, wFin: false });
   setState(patch);
 }
 
-/** 点选 / 取消一个训练日（至少保留一天） */
+/** 每周安排里某一天练哪个训练日；idx = -1 改成休息（至少保留一天训练） */
+export function setWeekday(wd: number, idx: number): boolean {
+  const { days, map } = getState().sched, on = days.includes(wd);
+  if (idx < 0) {
+    if (!on) return true;
+    if (days.length <= 1) return false;
+    const m = { ...(map || {}) };
+    delete m[wd];
+    setSchedule({ mode: 'custom', days: days.filter(x => x !== wd), map: m });
+    return true;
+  }
+  setSchedule({ mode: 'custom', days: on ? days : [...days, wd].sort((a, b) => a - b), map: { ...(map || {}), [wd]: idx } });
+  return true;
+}
+
+/** 今天改练另一个训练日（只对今天有效，不改每周安排）；今天还没练完的组清空 */
+export function pickToday(idx: number): void {
+  if (idx === getState().dayIdx) return;
+  setState({ pick: { day: todayIso(), idx }, dayIdx: idx, wSets: emptySets(), wEx: 0, wFin: false, wu: {}, wuSkip: {}, wRest: null });
+}
+
+/** 点选 / 取消一个训练日（至少保留一天）；按先后轮流练各个训练日 */
 export function toggleTrainingDay(k: number): void {
   const d = getState().sched.days, on = d.includes(k);
   if (on && d.length <= 1) return;
   setSchedule({ mode: 'custom', days: on ? d.filter(x => x !== k) : [...d, k].sort((a, b) => a - b) });
 }
 
-/** 用推荐安排：周一、三、五 */
+/** 推荐安排：按训练日个数排（3 天是周一、三、五），依次练各个训练日 */
+export const recommendedDays = (n: number): number[] => REC_DAYS[Math.min(5, Math.max(1, n))];
 export function useRecommendedSchedule(): void {
-  setSchedule({ mode: 'rec', days: [0, 2, 4] });
+  setSchedule({ mode: 'rec', days: recommendedDays(getState().plan.length) });
 }

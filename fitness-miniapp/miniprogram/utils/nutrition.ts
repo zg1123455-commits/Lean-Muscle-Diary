@@ -52,7 +52,7 @@ export function localEstimate(text: string): { p: number; kcal: number } {
 
 /** 今天推荐喝水量和计算明细（体重、身高、训练、步数） */
 export function waterGoal(s: AppState): { g: number; parts: [string, number][] } {
-  const p = s.profile, w = p.weight || 65, ht = p.height || 170, P = currentPlan(s), train = !dayCalc(s.sched.days, s.plan.length).rest, st = s.body.steps || 0;
+  const p = s.profile, w = p.weight || 65, ht = p.height || 170, P = currentPlan(s), train = !dayCalc(s).rest, st = s.body.steps || 0;
   const parts: [string, number][] = [[`体重 ${oneDecimal(w)} kg × 30 ml`, Math.round(w * 30)], [`身高 ${ht} cm`, Math.round((ht - 170) * 10)]];
   if (train) parts.push([`今天${P.day}日训练（约 1 小时）`, 600]);
   if (s.wFin) parts.push(['已练完 · 补回出汗', 250]);

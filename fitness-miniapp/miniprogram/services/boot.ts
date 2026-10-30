@@ -36,7 +36,7 @@ function rollover(s: AppState): Partial<AppState> {
     supp: { whey: false, creatine: false },
     ck: { done: false }, ckDays: (s.ckDays || []).filter(d => d >= keepFrom),
     game: { ...s.game, prot: false, pain: [], painLvl: 0 },
-    dayIdx: dayCalc(s.sched.days, s.plan.length).idx
+    pick: null, dayIdx: dayCalc({ sched: s.sched, plan: s.plan }).idx
   };
 }
 

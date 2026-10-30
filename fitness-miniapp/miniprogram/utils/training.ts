@@ -4,19 +4,39 @@ import { FEELS, PAIN, RANGES, SWAP, WD } from './constants';
 import type { PlanDay, PlanExercise } from './constants';
 import { oneDecimal } from './format';
 import { bigJump, equipOf, EQUIPS, nextWeight, prevWeight, snapWeight, stepFor } from './equipment';
-import { todayWeekday } from './date';
+import { todayIso, todayWeekday } from './date';
 import type { AppState, WorkSet } from '../store/state';
 
 /** 后台下发的默认参数（启动配置 client.props） */
 const props = { weightStep: '2.5', restPreset: '大动作 3 分 / 小动作 90 秒' };
 export const setClientProps = (p: Partial<typeof props> | null | undefined) => { if (p) Object.assign(props, p); };
 
-/** 今天按排期练哪一天：rest = 今天休息，next = 下次训练是周几 */
-export function dayCalc(days: number[], planLen: number): { rest: boolean; idx: number; next?: number; d: number[] } {
-  const d = [...days].sort((a, b) => a - b), wd = todayWeekday(), pos = d.indexOf(wd);
-  if (pos >= 0) return { rest: false, idx: pos % planLen, d };
+/** 星期 wd（周一为 0）练第几个训练日：-1 = 休息。每周安排里指定了就按指定，没指定的按训练日先后轮流 */
+export function planIndexOn(sched: AppState['sched'], planLen: number, wd: number): number {
+  const d = [...sched.days].sort((a, b) => a - b), pos = d.indexOf(wd);
+  if (pos < 0) return -1;
+  const m = sched.map ? sched.map[wd] : undefined;
+  return m != null && m >= 0 && m < planLen ? m : pos % planLen;
+}
+
+/** 每周安排补全成「每个训练日都明确对应一个训练日」（旧数据按原来的轮流规则换算，看到的安排不变） */
+export function fullMap(sched: AppState['sched'], planLen: number): Record<number, number> {
+  const map: Record<number, number> = {};
+  sched.days.forEach(wd => { map[wd] = planIndexOn(sched, planLen, wd); });
+  return map;
+}
+
+/**
+ * 今天练哪一天：rest = 今天休息（idx 是下次要练的），next = 下次训练是周几。
+ * 今天在训练页手动改练过（pick）时以改练为准，休息日改练也算训练日
+ */
+export function dayCalc(s: Pick<AppState, 'sched' | 'plan'> & { pick?: AppState['pick'] }): { rest: boolean; idx: number; next?: number; d: number[] } {
+  const d = [...s.sched.days].sort((a, b) => a - b), wd = todayWeekday(), len = s.plan.length;
+  if (s.pick && s.pick.day === todayIso() && s.pick.idx < len) return { rest: false, idx: s.pick.idx, d };
+  const idx = planIndexOn(s.sched, len, wd);
+  if (idx >= 0) return { rest: false, idx, d };
   const nx = d.find(x => x > wd) ?? d[0];
-  return { rest: true, idx: d.indexOf(nx) % planLen, next: nx, d };
+  return { rest: true, idx: Math.max(0, planIndexOn(s.sched, len, nx)), next: nx, d };
 }
 
 /** 今天的计划日 */
@@ -180,10 +200,9 @@ export function swapAlternatives(e: PlanExercise, bodyWeight: number) {
 
 /** 排期表：每个训练日是周几、练什么 */
 export function scheduleRows(s: AppState) {
-  const info = dayCalc(s.sched.days, s.plan.length);
-  return info.d.map((wd, i) => {
-    const p = s.plan[i % s.plan.length];
-    return { day: `${WD[wd]} · ${p.day}`, sub: p.sub, ex: p.ex.map(e => `${e.name} ${e.lo}–${e.hi}×${e.n}`).join('　'), exShort: p.ex.map(e => e.name).join('、') };
+  return [...s.sched.days].sort((a, b) => a - b).map(wd => {
+    const di = planIndexOn(s.sched, s.plan.length, wd), p = s.plan[di];
+    return { wd, di, day: `${WD[wd]} · ${p.day}`, sub: p.sub, ex: p.ex.map(e => `${e.name} ${e.lo}–${e.hi}×${e.n}`).join('　'), exShort: p.ex.map(e => e.name).join('、') };
   });
 }
 

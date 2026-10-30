@@ -2,7 +2,7 @@
 // 练完显示「下次这样练」，可以让 AI 点评。
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
-import { awardXp, notify } from '../../store/actions';
+import { awardXp, notify, pickToday } from '../../store/actions';
 import { records } from '../../store/records';
 import { swapExercise } from '../../store/plan';
 import type { AppState, WorkSet } from '../../store/state';
@@ -112,7 +112,7 @@ function buildView(s: AppState, ui: TrainUi) {
   return {
     navTitle: `${plan.day} · 训练中`,
     pos: `第 ${s.wEx + 1} / ${ex.length} 个动作`, posChev: ui.listOpen ? 'rotate(180deg)' : 'none', progPct: Math.round(ex.reduce((a, x, i) => a + Math.min((s.wSets[i] || []).length, setsOf(s, x, name)), 0) / tot * 100),
-    listOpen: ui.listOpen, tabs, switchText: ui.view === 'list' ? '回到单个动作' : '查看全部动作和组',
+    listOpen: ui.listOpen, canChangeDay: s.plan.length > 1, tabs, switchText: ui.view === 'list' ? '回到单个动作' : '查看全部动作和组',
     fin: s.wFin, focus: ui.view === 'focus', list,
     name: e.name, menuOpen: ui.menuOpen, menuBg: ui.menuOpen ? textAlpha(8) : 'transparent',
     menu: [
@@ -196,6 +196,21 @@ Page(storePage({
     this.resetInput({ listOpen: false, feelAsk: false });
   },
   onSwitchView() { this.setUi({ view: this.ui.view === 'list' ? 'focus' : 'list', listOpen: false }); },
+  /** 今天改练另一个训练日：只对今天有效；已经记了组（还没练完）时先确认 */
+  onChangeDay() {
+    const s = getState(), cur = s.dayIdx, done = s.wFin ? 0 : s.wSets.reduce((a, x) => a + x.length, 0);
+    this.setUi({ listOpen: false });
+    wx.showActionSheet({
+      itemList: s.plan.map((d, i) => (i === cur ? `${d.day}（现在）` : `${d.day} · ${d.sub || d.ex.map(e => e.name).slice(0, 3).join('、')}`)),
+      success: r => {
+        const i = r.tapIndex;
+        if (i === cur) return;
+        const go = () => { pickToday(i); haptic('soft'); this.resetInput({ listOpen: false, feelAsk: false }); notify(`今天改练${s.plan[i].day}`, '只改今天，每周安排不变'); };
+        if (!done) { go(); return; }
+        wx.showModal({ title: `改练${s.plan[i].day}？`, content: `今天已经记的 ${done} 组还没练完，改练后会清空。`, confirmText: '改练', success: m => { if (m.confirm) go(); } });
+      }
+    });
+  },
 
   // ── 更多菜单
   onToggleMenu() { this.setUi({ menuOpen: !this.ui.menuOpen }); },

@@ -23,7 +23,7 @@ Component({
     render() {
       const s = getState(), ck = s.ck || { done: false }, q = s.qc || {};
       const rows = statusRows(s).filter(r => KEYS.includes(r.key)), nSt = rows.filter(r => r.done).length, ok = nSt > 0, full = nSt === rows.length;
-      const rest = dayCalc(s.sched.days, s.plan.length).rest, tired = q.energy === 0 || (q.sleep != null && (s.body.sleep || 0) <= 6);
+      const rest = dayCalc(s).rest, tired = q.energy === 0 || (q.sleep != null && (s.body.sleep || 0) <= 6);
       const aiFull = rest ? '休息日：AI 会参考睡眠和身体状态，安排下次训练的重量。' : tired ? '今天状态一般：AI 会把加重改成保持，组间多休息 30 秒。' : '状态不错：今天按计划加重。';
       this.setData({
         v: {

@@ -97,3 +97,52 @@ test('器械与加重档位：只建议真实存在的重量', () => {
   assert.equal(q.bigJump(db, 20), true);
   assert.equal(q.bigJump(bb, 60), false);
 });
+
+test('每周安排：指定的星期练指定的训练日，没指定的按先后轮流；今天改练只对今天有效', () => {
+  const t = load('utils/training.js');
+  const plan = [{ day: '推' }, { day: '拉' }, { day: '腿' }];
+  // 今天周四（3）
+  const rot = { mode: 'rec', days: [0, 2, 4] };
+  assert.deepEqual([0, 2, 4].map(wd => t.planIndexOn(rot, 3, wd)), [0, 1, 2]);
+  assert.equal(t.planIndexOn(rot, 3, 3), -1);
+  assert.deepEqual(t.dayCalc({ sched: rot, plan }), { rest: true, idx: 2, next: 4, d: [0, 2, 4] });
+  const custom = { mode: 'custom', days: [0, 3, 4], map: { 3: 2, 4: 2 } };
+  assert.equal(t.dayCalc({ sched: custom, plan }).idx, 2);
+  assert.deepEqual(t.fullMap(custom, 3), { 0: 0, 3: 2, 4: 2 });
+  // 训练日删少了：越界的对应改按轮流
+  assert.equal(t.planIndexOn({ mode: 'custom', days: [3], map: { 3: 5 } }, 3, 3), 0);
+  assert.deepEqual(t.dayCalc({ sched: rot, plan, pick: { day: '2026-10-15', idx: 1 } }), { rest: false, idx: 1, d: [0, 2, 4] });
+  assert.equal(t.dayCalc({ sched: rot, plan, pick: { day: '2026-10-14', idx: 1 } }).rest, true);
+});
+
+test('训练日增删移动：每周安排跟着换算，今天要练的训练日没变就保留进度', () => {
+  const { getState, setState } = load('store/index.js');
+  const P = load('store/plan.js'), A = load('store/actions.js');
+  // 今天周四；推 / 拉 / 腿 安排在周一、四、五
+  P.applyTemplate('ppl');
+  A.setWeekday(3, 1);
+  A.setWeekday(2, -1);
+  setState({ wSets: [[{ w: 40, r: 6 }], ...getState().wSets.slice(1)] });
+  let s = getState();
+  assert.deepEqual(s.sched.days, [0, 3, 4]);
+  assert.equal(s.plan[s.dayIdx].day, '拉');
+  P.moveDay(0, 1); // 推 ↔ 拉
+  s = getState();
+  assert.deepEqual(s.plan.map(d => d.day), ['拉', '推', '腿']);
+  assert.equal(s.plan[s.dayIdx].day, '拉');
+  assert.equal(s.wSets[0].length, 1, '今天还是练拉，已记的组保留');
+  assert.equal(s.plan[s.sched.map[0]].day, '推');
+  P.removeDay(0); // 删掉拉：今天改按轮流
+  s = getState();
+  assert.deepEqual(s.plan.map(d => d.day), ['推', '腿']);
+  assert.equal(s.wSets[0].length, 0, '今天要练的训练日换了，进度清空');
+  assert.equal(P.addDay('  手 臂 日 很 长 的 名字 '), 2);
+  assert.equal(getState().plan[2].day, '手臂日很长的');
+  A.pickToday(2);
+  assert.equal(getState().plan[getState().dayIdx].day, '手臂日很长的');
+  P.applyTemplate('ul');
+  s = getState();
+  assert.equal(s.plan.length, 4);
+  assert.deepEqual(s.sched.days, [0, 1, 3, 4]);
+  assert.equal(s.pick, null);
+});

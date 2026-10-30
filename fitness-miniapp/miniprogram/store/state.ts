@@ -72,8 +72,11 @@ export interface AppState {
 
   // ── 训练
   plan: PlanDay[];
-  sched: { mode: 'rec' | 'custom'; days: number[] };
+  /** 每周安排：days = 星期几练（周一为 0）；map = 那天练第几个训练日（没指定的按先后轮流） */
+  sched: { mode: 'rec' | 'custom'; days: number[]; map?: Record<number, number> };
   dayIdx: number;
+  /** 今天在训练页改练的训练日（只对当天有效） */
+  pick: { day: string; idx: number } | null;
   wEx: number;
   wSets: WorkSet[][];
   wFin: boolean;
@@ -126,13 +129,13 @@ export interface AppState {
 export const PERSIST_KEYS: (keyof AppState)[] = [
   'privacy', 'onboarded', 'obStep', 'user', 'profile', 'api', 'quota', 'feat',
   'day', 'body', 'bodyBase', 'supp', 'qc', 'meals', 'mealId', 'mealSlot', 'recs', 'recBy', 'ck', 'ckDays',
-  'plan', 'sched', 'dayIdx', 'wEx', 'wSets', 'wFin', 'wAI', 'wu', 'wuSkip', 'nxDec', 'prog', 'progAI', 'rej', 'rirSeen',
+  'plan', 'sched', 'dayIdx', 'pick', 'wEx', 'wSets', 'wFin', 'wAI', 'wu', 'wuSkip', 'nxDec', 'prog', 'progAI', 'rej', 'rirSeen',
   'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'report', 'rRange', 'rFrom', 'rTo',
   'game', 'health', 'chat', 'chatAgreed'
 ];
 
 /** 记录类字段（不进云端偏好快照，记录走正式接口） */
-export const RECORD_KEYS: (keyof AppState)[] = ['meals', 'mealId', 'body', 'bodyBase', 'supp', 'qc', 'wSets', 'wFin', 'wEx', 'wAI', 'day', 'report', 'ck', 'ckDays'];
+export const RECORD_KEYS: (keyof AppState)[] = ['meals', 'mealId', 'body', 'bodyBase', 'supp', 'qc', 'wSets', 'wFin', 'wEx', 'wAI', 'day', 'report', 'ck', 'ckDays', 'pick'];
 
 export const emptySets = (): WorkSet[][] => Array.from({ length: 12 }, () => []);
 
@@ -156,7 +159,7 @@ export function initialState(): AppState {
 
     plan: records.withLast(PLAN),
     sched: { mode: 'rec', days: [0, 2, 4] },
-    dayIdx: 0, wEx: 0, wSets: emptySets(), wFin: false, wAI: '',
+    dayIdx: 0, pick: null, wEx: 0, wSets: emptySets(), wFin: false, wAI: '',
     wu: {}, wuSkip: {}, nxDec: {}, prog: {}, progAI: {}, rej: {}, wRest: null, rirSeen: false,
 
     sess: records.sessionList(), hxTracked: tracked, hEx: tracked[0] || '平板卧推',

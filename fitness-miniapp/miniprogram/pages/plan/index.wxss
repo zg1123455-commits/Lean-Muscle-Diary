@@ -2,12 +2,17 @@
 .head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: var(--space-2); }
 .head-t { font-size: 15px; font-weight: 500; }
 .head-s { font-size: 12px; color: var(--color-neutral-500); }
-.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); padding-bottom: var(--space-2); }
-.day { height: 38px; display: flex; align-items: center; justify-content: center; border: 1px solid; border-radius: var(--radius-md); font-size: 14px; line-height: normal; transition: all .2s; }
-.day-press { transform: scale(.94); }
+.head-gap { margin-top: var(--space-6); }
+.head-link { font-size: 13px; color: var(--color-neutral-200); }
+.week { display: flex; flex-direction: column; }
+.wk { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; }
+.wk-l { width: 40px; font-size: 14px; color: var(--color-neutral-300); }
+.wk-v { flex: 1; font-size: 14px; }
 .use-rec { align-self: flex-start; height: 30px; display: flex; align-items: center; color: var(--color-neutral-200); font-size: 13px; }
 .pd { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) 0; }
 .pd-head { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; }
+.pd-main { flex: 1; display: flex; align-items: center; gap: var(--space-2); min-height: 40px; }
+.pd-more { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 18px; }
 .pd-day { flex: 1; font-size: 15px; }
 .pd-sub { font-size: 12px; color: var(--color-neutral-500); }
 .pd-list { display: flex; flex-direction: column; padding-top: var(--space-1); animation: dcRise .3s both; }
@@ -19,3 +24,4 @@
 .pd-add { margin-top: var(--space-1); height: 40px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--color-neutral-600); border-radius: var(--radius-md); color: var(--color-neutral-300); font-size: 13px; line-height: normal; }
 .pd-add-press { border-color: var(--color-accent); }
 .chev { flex: none; display: flex; transition: transform .25s; }
+.day-add { margin-top: var(--space-4); }

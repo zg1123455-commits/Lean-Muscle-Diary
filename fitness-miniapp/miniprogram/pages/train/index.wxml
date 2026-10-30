@@ -9,6 +9,7 @@
         <text class="dd-name">{{item.name}}</text><text class="dd-cnt" style="color:{{item.cntFg}}">{{item.cnt}}</text>
       </view>
       <view class="dd-switch" bindtap="onSwitchView">{{switchText}}</view>
+      <view wx:if="{{canChangeDay}}" class="dd-switch dd-day" bindtap="onChangeDay">今天改练其他训练日 ›</view>
     </view>
   </view>
 

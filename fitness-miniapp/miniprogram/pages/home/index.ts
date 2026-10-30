@@ -17,7 +17,7 @@ import { photoEntries, shootPhoto } from '../../utils/photos';
 import { oneDecimal, thousands } from '../../utils/format';
 import { dailyTargets, mealTotals } from '../../utils/nutrition';
 import { nextCardIn, normalize } from '../../utils/streak';
-import { currentPlan, dayCalc } from '../../utils/training';
+import { currentPlan, dayCalc, planIndexOn } from '../../utils/training';
 import { setSheet } from '../../utils/tab-bar';
 import { haptic } from '../../utils/device';
 
@@ -29,7 +29,7 @@ const WEEKLY_KEYS = ['bf', 'waist', 'chest', 'arm'];
 interface HomeUi { statusOpen: boolean; waterOpen: boolean }
 
 function buildView(s: AppState, ui: HomeUi) {
-  const F = { ...DEFAULT_FEATURES, ...(s.feat || {}) }, d = currentPlan(s), info = dayCalc(s.sched.days, s.plan.length), T = dailyTargets(s);
+  const F = { ...DEFAULT_FEATURES, ...(s.feat || {}) }, d = currentPlan(s), info = dayCalc(s), T = dailyTargets(s);
   const done = s.wSets.reduce((a, x) => a + x.length, 0), all = d.ex.reduce((a, e) => a + e.n, 0), totals = mealTotals(s), steps = s.body.steps || 0;
   const ck = s.ck || { done: false }, g = { ...s.game, ...normalize(s.game) }, home = s.privacy && s.onboarded;
 
@@ -46,14 +46,14 @@ function buildView(s: AppState, ui: HomeUi) {
   });
 
   // 本周训练：每天的状态（练过 ✓ / 今天 / 计划 / 没练 / 休息）
-  const sorted = [...s.sched.days].sort((a, b) => a - b), today = todayWeekday();
+  const today = todayWeekday();
   let nDone = 0, nPlan = 0;
   const STYLE: Record<string, [string, string, string]> = {
     done: [C.accent, C.accent, C.onAccent], today: ['transparent', C.accent, C.accent200], plan: ['transparent', C.n600, C.n300],
     miss: ['transparent', C.n700, C.n500], rest: ['transparent', 'transparent', C.n600]
   };
   const week = [0, 1, 2, 3, 4, 5, 6].map(wd => {
-    const ti = sorted.indexOf(wd), train = ti >= 0, tag = train ? s.plan[ti % s.plan.length].day : '';
+    const di = wd === today && !info.rest ? info.idx : planIndexOn(s.sched, s.plan.length, wd), train = di >= 0, tag = train ? s.plan[di].day : '';
     const st = records.workedOn(wd - today) || (wd === today && s.wFin) ? 'done' : wd === today ? (train ? 'today' : 'rest') : wd < today ? (train ? 'miss' : 'rest') : (train ? 'plan' : 'rest');
     if (train) nPlan++;
     if (st === 'done') nDone++;
