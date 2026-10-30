@@ -7,6 +7,7 @@ import type { ExerciseInfo } from '../../services/catalog';
 import { SWAP } from '../../utils/constants';
 import type { PlanExercise } from '../../utils/constants';
 import { EQUIPS } from '../../utils/equipment';
+import { haptic } from '../../utils/device';
 
 Page({
   data: { ok: false, x: {} as any, frame: 0, swaps: '' },
@@ -46,7 +47,8 @@ Page({
         const d = getState().plan[r.tapIndex];
         if (d.ex.some(e => e.name === x.name)) { notify('已经在计划里', `${d.day}已经有${x.name}了`); return; }
         addExercise(r.tapIndex, { name: x.name, rg: x.big ? 0 : 1, n: 3, req: x.big, equip: x.equip as PlanExercise['equip'] }, false);
-                notify('已加到计划', `${d.day} · ${x.name}`);
+        haptic('faint');
+        notify('已加到计划', `${d.day} · ${x.name}`);
       }
     });
   }

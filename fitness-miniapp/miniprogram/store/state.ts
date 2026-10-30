@@ -73,6 +73,8 @@ export interface AppState {
   mealSlot: string;
   recs: [string, number, number, string][] | null;
   recBy: string;
+  /** 最近推荐过的下一餐（避免重复推荐） */
+  recSeen: string[];
   ck: { done: boolean };
   ckDays: string[];
 
@@ -136,7 +138,7 @@ export interface AppState {
 /** 保存到手机里的字段 */
 export const PERSIST_KEYS: (keyof AppState)[] = [
   'privacy', 'onboarded', 'obStep', 'user', 'profile', 'api', 'quota', 'feat',
-  'day', 'body', 'bodyBase', 'supp', 'qc', 'meals', 'mealId', 'mealSlot', 'recs', 'recBy', 'ck', 'ckDays',
+  'day', 'body', 'bodyBase', 'supp', 'qc', 'meals', 'mealId', 'mealSlot', 'recs', 'recBy', 'recSeen', 'ck', 'ckDays',
   'plan', 'sched', 'dayIdx', 'pick', 'wEx', 'wSets', 'wFin', 'wAI', 'wu', 'wuSkip', 'nxDec', 'prog', 'progAI', 'rej', 'rirSeen',
   'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'report', 'rRange', 'rFrom', 'rTo',
   'game', 'health', 'chats', 'chatId', 'chatAgreed'
@@ -162,7 +164,7 @@ export function initialState(): AppState {
     body: { water: 0, weight: null, bf: null, steps: null, sleep: null, cardio: null, waist: null, chest: null, arm: null },
     bodyBase: {},
     supp: { whey: false, creatine: false },
-    qc: {}, meals: [], mealId: 1, mealSlot: '晚餐', recs: null, recBy: '',
+    qc: {}, meals: [], mealId: 1, mealSlot: '晚餐', recs: null, recBy: '', recSeen: [],
     ck: { done: false }, ckDays: [],
 
     plan: records.withLast(PLAN),

@@ -6,9 +6,9 @@ import { addMeal, mealCheer, notify } from '../../store/actions';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
 import { aiReady, askAi, parseJson } from '../../services/ai';
-import { DEFAULT_FEATURES, MEAL_SLOTS, REC_LOCAL } from '../../utils/constants';
+import { DEFAULT_FEATURES, MEAL_SLOTS } from '../../utils/constants';
 import { C } from '../../utils/colors';
-import { persistImage, pickImages } from '../../utils/device';
+import { haptic, persistImage, pickImages } from '../../utils/device';
 import { startVoice, stopVoice } from '../../services/voice';
 import { thousands } from '../../utils/format';
 import { dailyTargets, FIBER_GOAL, mealTotals, nextSlot } from '../../utils/nutrition';
@@ -18,6 +18,7 @@ import { MEAL_ITEMS_ASK, MEAL_REC_SYS } from '../../utils/prompts';
 import { estimateMeal, mergeItems, parseItems } from '../../services/meal-estimate';
 import { setSheet } from '../../utils/tab-bar';
 import { currentPlan } from '../../utils/training';
+import { localRecs, recRequest, rememberRecs } from '../../services/meal-rec';
 
 const SHEETS = ['mealSheet', 'capturing', 'sayOpen'];
 const SLOT_INDEX: Record<string, number> = { 早餐: 0, 午餐: 1, 晚餐: 2, 加餐: 3 };
@@ -91,7 +92,8 @@ Page(storePage({
   onVoiceStart() {
     if (this.data.sayBusy || this.data.listening) return;
     const before = String(this.data.sayText || '');
-        this.setData({ listening: true, sayHint: '正在听…说完松开' });
+    haptic('faint');
+    this.setData({ listening: true, sayHint: '正在听…说完松开' });
     startVoice({
       onText: t => this.setData({ sayText: (before + t).slice(0, 120) }),
       onEnd: t => {
@@ -197,15 +199,15 @@ Page(storePage({
     try {
       const txt = await askAi({
         scene: 'meal_rec', system: MEAL_REC_SYS,
-        messages: [{ role: 'user', content: `今天${currentPlan(s).day}日，目标「${T.g[1]}」。已吃：${s.meals.map(m => m.slot + ' ' + m.text).join('；') || '无'}。还差蛋白质 ${rp} g、热量 ${rk} kcal。下一餐是${s.mealSlot}，推荐 3 个选择。` }]
+        messages: [{ role: 'user', content: recRequest(s, slot, currentPlan(s).day, T.g[1], rp, rk) }]
       });
       list = parseJson<any[]>(txt, 'array').slice(0, 3).map(x => [x.name, Math.round(x.p), Math.round(x.kcal), x.why]);
     } catch (e) {
       by = aiReady() ? 'AI 失败 · 本地推荐' : '本地推荐 · 配置 AI 后按你的口味推荐';
-      list = [...REC_LOCAL].sort((a, b) => (Math.abs(a[1] - rp) + Math.max(0, a[2] - rk) / 20) - (Math.abs(b[1] - rp) + Math.max(0, b[2] - rk) / 20)).slice(0, 3);
+      list = localRecs(s.recSeen, rp, rk);
     }
     this.ui.recBusy = false;
-    setState({ recs: list, recBy: by });
+    setState(st => ({ recs: list, recBy: by, recSeen: rememberRecs(st.recSeen, list.map(r => r[0])) }));
   },
   onRecAdd(e: WechatMiniprogram.TouchEvent) {
     const r = (getState().recs || [])[Number(e.currentTarget.dataset.i)];

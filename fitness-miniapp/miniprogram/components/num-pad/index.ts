@@ -14,7 +14,7 @@ Component({
     value: { type: null as any, value: null as any },
     /** 是否允许小数 */
     decimal: { type: Boolean, value: true },
-    /** 按键振动（只在训练页打开） */
+    /** 确认时稍重的振动（只在训练页打开），其他地方按键和确认都是轻点 */
     buzz: { type: Boolean, value: false }
   },
   data: { buf: '', fresh: true, keys: [] as { k: string; fg: string }[] },
@@ -30,7 +30,7 @@ Component({
   methods: {
     onKey(e: WechatMiniprogram.TouchEvent) {
       const k = e.currentTarget.dataset.k as string, { buf, fresh } = this.data;
-      if (this.data.buzz) haptic('faint');
+      haptic('faint');
       // 第一次按键替换原值；小数点只能有一个
       if (k === '.' && (!this.data.decimal || (!fresh && buf.includes('.')))) return;
       let b = fresh ? '' : buf;
@@ -40,7 +40,7 @@ Component({
       this.setData({ buf: b, fresh: false });
     },
     onOk() {
-      if (this.data.buzz) haptic('soft');
+      haptic(this.data.buzz ? 'soft' : 'faint');
       const v = this.data.buf === '' ? null : parseFloat(this.data.buf);
       this.triggerEvent('confirm', { value: v });
     },

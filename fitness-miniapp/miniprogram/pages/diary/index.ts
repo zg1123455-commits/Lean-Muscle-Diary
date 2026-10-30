@@ -8,6 +8,7 @@ import { aiReady } from '../../services/ai';
 import { C, chipColors } from '../../utils/colors';
 import { DEFAULT_FEATURES } from '../../utils/constants';
 import { fromIso, labelWithWeekday, todayIso } from '../../utils/date';
+import { haptic } from '../../utils/device';
 
 Page({
   data: { tag: '', tags: [] as any[], groups: [] as any[], empty: '', editing: null as null | { id: string; text: string; mood: number | null; isNew: boolean }, moods: [] as any[], max: DIARY_MAX, busy: '' },
@@ -41,7 +42,7 @@ Page({
     if (d) { this.setData({ editing: { id: d.clientId, text: d.text, mood: d.mood, isNew: false } }); this.render(); }
   },
   onText(e: WechatMiniprogram.Input) { this.setData({ 'editing.text': e.detail.value }); },
-  onMood(e: WechatMiniprogram.TouchEvent) { const i = Number(e.currentTarget.dataset.i); this.setData({ 'editing.mood': this.data.editing!.mood === i ? null : i }); this.render(); },
+  onMood(e: WechatMiniprogram.TouchEvent) { const i = Number(e.currentTarget.dataset.i); this.setData({ 'editing.mood': this.data.editing!.mood === i ? null : i }); haptic('faint'); this.render(); },
   onCancel() { this.setData({ editing: null }); },
   /** 保存；改了正文时之前的 AI 整理作废 */
   onSave() {
@@ -50,7 +51,8 @@ Page({
     const old = records.diary.find(x => x.clientId === ed.id), same = old && old.text === text;
     const d: DiaryRecord = { clientId: ed.id, date: old ? old.date : todayIso(), text, mood: ed.mood, tags: same ? old!.tags : [], summary: same ? old!.summary : null, advice: same ? old!.advice : null };
     saveDiary(d);
-        this.setData({ editing: null });
+    haptic('faint');
+    this.setData({ editing: null });
     this.render();
   },
 
@@ -62,7 +64,8 @@ Page({
     this.render();
     try {
       await tidyDiary(d);
-          } catch (err: any) {
+      haptic('faint');
+    } catch (err: any) {
       notify('整理失败', (err && err.message) || '稍后再试');
     }
     this.setData({ busy: '' });

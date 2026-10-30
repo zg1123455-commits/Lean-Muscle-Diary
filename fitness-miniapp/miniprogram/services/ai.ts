@@ -96,8 +96,8 @@ function ownKey(req: AiRequest): Promise<string> {
   return new Promise((resolve, reject) => wx.request({
     url: url.replace(/\/+$/, '') + '/chat/completions', method: 'POST', timeout: thinking ? AI_THINK_TIMEOUT : 15000,
     header: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-    // 思考模式下 temperature 不生效，不传
-    data: { model, messages, ...(thinking ? {} : { temperature: 0.3 }), thinking: { type: thinking ? 'enabled' : 'disabled' }, stream: false },
+    // 思考模式下 temperature 不生效，不传；下一餐推荐调高让每次结果有变化
+    data: { model, messages, ...(thinking ? {} : { temperature: req.scene === 'meal_rec' ? 1 : 0.3 }), thinking: { type: thinking ? 'enabled' : 'disabled' }, stream: false },
     success: r => {
       if (r.statusCode !== 200) return reject(new Error('请求失败 HTTP ' + r.statusCode));
       try { resolve(String((r.data as any).choices[0].message.content).trim()); } catch (e) { reject(new Error('返回格式不对')); }

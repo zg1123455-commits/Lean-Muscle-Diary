@@ -4,6 +4,7 @@ import { getState, subscribe } from '../../store/index';
 import { PAIN } from '../../utils/constants';
 import { C } from '../../utils/colors';
 import { currentPlan, painOf } from '../../utils/training';
+import { haptic } from '../../utils/device';
 
 const LEVELS = ['酸胀', '明显疼痛', '剧痛 · 麻木 · 肿胀'];
 
@@ -31,8 +32,8 @@ Component({
         }
       });
     },
-    onPart(e: WechatMiniprogram.TouchEvent) { togglePain(e.currentTarget.dataset.l); },
-    onLevel(e: WechatMiniprogram.TouchEvent) { setGame({ painLvl: e.currentTarget.dataset.i }); },
+    onPart(e: WechatMiniprogram.TouchEvent) { haptic('faint'); togglePain(e.currentTarget.dataset.l); },
+    onLevel(e: WechatMiniprogram.TouchEvent) { haptic('faint'); setGame({ painLvl: e.currentTarget.dataset.i }); },
     onClose() { this.triggerEvent('close'); }
   }
 });
