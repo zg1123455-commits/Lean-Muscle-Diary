@@ -126,13 +126,7 @@ test('训练日增删移动：每周安排跟着换算，今天要练的训练�
   let s = getState();
   assert.deepEqual(s.sched.days, [0, 3, 4]);
   assert.equal(s.plan[s.dayIdx].day, '拉');
-  P.moveDay(0, 1); // 推 ↔ 拉
-  s = getState();
-  assert.deepEqual(s.plan.map(d => d.day), ['拉', '推', '腿']);
-  assert.equal(s.plan[s.dayIdx].day, '拉');
-  assert.equal(s.wSets[0].length, 1, '今天还是练拉，已记的组保留');
-  assert.equal(s.plan[s.sched.map[0]].day, '推');
-  P.removeDay(0); // 删掉拉：今天改按轮流
+  P.removeDay(1); // 删掉拉：今天改按轮流
   s = getState();
   assert.deepEqual(s.plan.map(d => d.day), ['推', '腿']);
   assert.equal(s.wSets[0].length, 0, '今天要练的训练日换了，进度清空');

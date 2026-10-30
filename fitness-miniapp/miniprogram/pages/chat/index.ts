@@ -1,14 +1,13 @@
 // 问 AI 教练：首次使用先看须知；回答结合目标、今天的计划和饮食，以及服务器上最近的训练、饮食、身体记录；涉及身体不适时额外提示就医。
-// 每次对话单独保存（只在手机里），可以开新对话、翻历史对话
+// 每次对话单独保存（只在手机里），可以开新对话；历史对话在单独一页
 import { getState, setState } from '../../store/index';
-import { appendChat, currentChat, newChat, openChat, removeChat } from '../../store/chat';
+import { appendChat, currentChat, newChat } from '../../store/chat';
 import { storePage, update } from '../../store/connect';
 import type { AppState } from '../../store/state';
 import { aiLabel, askAi } from '../../services/ai';
 import { C } from '../../utils/colors';
 import { CHAT_SUGGESTIONS, CHAT_TERMS, GOALS, MEDICAL_RE } from '../../utils/constants';
 import { dailyTargets, mealTotals } from '../../utils/nutrition';
-import { fromIso, labelWithWeekday, toIso } from '../../utils/date';
 import { CHAT_SYS, SYS } from '../../utils/prompts';
 import { currentPlan, healthNote } from '../../utils/training';
 
@@ -21,16 +20,14 @@ function contextOf(s: AppState): string {
 
 Page(storePage({
   data: { msgs: [], sugs: CHAT_SUGGESTIONS, terms: CHAT_TERMS.map((t, i) => ({ n: String(i + 1), t })), text: '', sendIcon: C.onAccent, scrollTo: '' } as Record<string, any>,
-  ui: null as unknown as { text: string; busy: boolean; end: string; histOpen: boolean },
+  ui: null as unknown as { text: string; busy: boolean; end: string },
 
-  onLoad() { this.ui = { text: '', busy: false, end: '', histOpen: false }; },
+  onLoad() { this.ui = { text: '', busy: false, end: '' }; },
   render() {
     const s = getState(), cur = currentChat(), chat = cur ? cur.msgs : [];
     update(this as any, {
       gate: !s.chatAgreed, quota: aiLabel(s), has: chat.length > 0, empty: !chat.length && !this.ui.busy, busy: this.ui.busy,
       title: cur ? cur.title : '新对话', histN: s.chats.length,
-      hist: this.ui.histOpen ? s.chats.map(c => ({ id: c.id, t: c.title, d: `${labelWithWeekday(fromIso(toIso(new Date(c.at))))} · ${c.msgs.length} 条`, on: c.id === s.chatId })) : [],
-      histOpen: this.ui.histOpen,
       msgs: chat.map(m => ({ id: m.id, t: m.t, user: m.role === 'user', warn: !!m.warn, fg: m.err ? C.n400 : C.n100 })),
       sendOp: this.ui.text.trim() && !this.ui.busy ? 1 : 0.45
     });
@@ -43,12 +40,8 @@ Page(storePage({
   onBack() { wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/index' }) }); },
   /** 开新对话；之前的对话留在历史里 */
   onNew() { if (!this.ui.busy) newChat(); },
-  onHist() { this.ui.histOpen = !this.ui.histOpen; this.render(); },
-  onOpenChat(e: WechatMiniprogram.TouchEvent) { this.ui.histOpen = false; openChat(e.currentTarget.dataset.id); },
-  onDelChat(e: WechatMiniprogram.TouchEvent) {
-    const id = e.currentTarget.dataset.id as string;
-    wx.showModal({ title: '删除这次对话？', content: '只删手机里的这段记录。', confirmText: '删除', confirmColor: '#e5484d', success: r => { if (r.confirm) { removeChat(id); this.render(); } } });
-  },
+  /** 历史对话单独一页，选了哪次就回到这里接着聊 */
+  onHist() { if (!this.ui.busy) wx.navigateTo({ url: '/pages/chat-history/index' }); },
   onInput(e: WechatMiniprogram.Input) { this.ui.text = e.detail.value; this.setData({ text: e.detail.value, sendOp: e.detail.value.trim() && !this.ui.busy ? 1 : 0.45 }); },
   onSug(e: WechatMiniprogram.TouchEvent) { this.send(e.currentTarget.dataset.q); },
   onSend() { this.send(this.ui.text); },

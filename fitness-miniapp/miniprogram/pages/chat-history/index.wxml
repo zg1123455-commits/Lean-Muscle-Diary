@@ -1,0 +1,25 @@
+<view class="page" bindtap="onTapBg">
+  <nav-bar title="历史对话" back="{{true}}"/>
+  <view class="top">
+    <input class="search" bindinput="onSearch" placeholder="搜索对话内容" placeholder-class="ph" confirm-type="search"/>
+    <view class="new" bindtap="onNew" hover-class="press-light" hover-stay-time="100">+ 新对话</view>
+  </view>
+  <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="list">
+    <view class="list-in">
+      <text wx:if="{{empty}}" class="empty">{{emptyT}}</text>
+      <view wx:for="{{groups}}" wx:for-item="g" wx:key="g" class="grp">
+        <text class="grp-t">{{g.g}}</text>
+        <view wx:for="{{g.rows}}" wx:key="id" class="row {{item.on ? 'on' : ''}}" data-id="{{item.id}}" bindtap="onOpen" hover-class="row-press" hover-stay-time="100">
+          <view class="row-main">
+            <view class="row-top"><text class="row-t">{{item.t}}</text><text class="row-tm">{{item.tm}}</text></view>
+            <text class="row-last">{{item.last}}</text>
+            <text class="row-n">{{item.n}}<text wx:if="{{item.on}}"> · 正在看</text></text>
+          </view>
+          <view class="del {{item.del ? 'sure' : ''}}" data-id="{{item.id}}" catchtap="onDel">{{item.del ? '确认删除' : '删除'}}</view>
+        </view>
+      </view>
+      <text wx:if="{{total}}" class="foot">对话只存在这台手机里，最多保留 30 次</text>
+    </view>
+  </scroll-view>
+  <toast/>
+</view>

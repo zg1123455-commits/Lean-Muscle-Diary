@@ -3,10 +3,10 @@
   <view class="page-body body">
     <view class="intro">
       <view class="intro-top"><text class="intro-t">{{summary}}</text><view class="intro-btn" bindtap="onTemplate" hover-class="press-light" hover-stay-time="100">换模板</view></view>
-      <text class="intro-d">训练日 = 每次练哪几个动作；下面的一周安排决定哪天练哪个训练日。</text>
+      <text class="intro-d">训练日 = 每次练哪几个动作；一周安排决定哪天练哪个训练日。</text>
     </view>
 
-    <view class="sec"><text class="sec-t">① 一周怎么练</text><text class="sec-d">点某一天，选练哪个训练日或休息</text></view>
+    <view class="sec"><text class="sec-t">① 一周怎么练</text><text class="sec-d">点某一天，选这天练什么</text></view>
     <view class="week">
       <view wx:for="{{week}}" wx:key="wd" class="wk {{item.rest ? 'rest' : ''}}" data-wd="{{item.wd}}" bindtap="onWeekday" hover-class="wk-press" hover-stay-time="100">
         <text class="wk-l">{{item.short}}</text>
@@ -15,23 +15,76 @@
     </view>
     <view wx:if="{{recOn}}" class="use-rec" bindtap="onUseRec">{{recTxt}} ›</view>
 
-    <view class="sec"><text class="sec-t">② 每个训练日练什么</text><text class="sec-d">点动作可以改组数次数</text></view>
-    <view wx:for="{{days}}" wx:for-item="d" wx:key="i" class="card">
-      <view class="c-head">
-        <view class="c-name"><text class="c-day">{{d.day}}</text><text wx:if="{{d.sub}}" class="c-sub">{{d.sub}}</text></view>
-        <view class="c-edit" data-i="{{d.i}}" bindtap="onDayMenu" hover-class="press-light" hover-stay-time="100">编辑</view>
+    <view class="sec"><text class="sec-t">② 每个训练日练什么</text><text class="sec-d">点开看动作，点动作改组数次数</text></view>
+    <view wx:for="{{days}}" wx:for-item="d" wx:key="i" class="card {{d.open ? 'open' : ''}}">
+      <view class="c-head" data-i="{{d.i}}" bindtap="onToggle">
+        <view class="c-main">
+          <view class="c-name"><text class="c-day">{{d.day}}</text><text wx:if="{{d.sub}}" class="c-sub">{{d.sub}}</text></view>
+          <text class="c-when" style="color:{{d.whenFg}}">{{d.when}}</text>
+          <text wx:if="{{!d.open}}" class="c-brief">{{d.brief}}</text>
+        </view>
+        <view class="c-edit" data-i="{{d.i}}" catchtap="onDayEdit" hover-class="press-light" hover-stay-time="100">编辑</view>
+        <view class="c-chev" style="transform:{{d.chev}}"><svg-icon name="caretRight" color="#a6abb1" size="14"/></view>
       </view>
-      <text class="c-when" style="color:{{d.whenFg}}">{{d.when}}</text>
-      <view wx:for="{{d.list}}" wx:for-item="e" wx:key="k" class="pe" data-di="{{d.i}}" data-ei="{{e.k}}" bindtap="onEdit" hover-class="press-light" hover-stay-time="100">
-        <text class="pe-i">{{e.k + 1}}</text>
-        <text class="pe-n">{{e.n}}</text>
-        <text class="pe-v">{{e.v}}</text>
-        <text class="pe-tag" style="color:{{e.tagFg}}">{{e.tag}}</text>
-      </view>
-      <view class="pd-add" data-di="{{d.i}}" bindtap="onAdd" hover-class="pd-add-press" hover-stay-time="100">+ 加动作</view>
+      <block wx:if="{{d.open}}">
+        <view wx:for="{{d.list}}" wx:for-item="e" wx:key="k" class="pe" data-di="{{d.i}}" data-ei="{{e.k}}" bindtap="onEdit" hover-class="press-light" hover-stay-time="100">
+          <text class="pe-i">{{e.k + 1}}</text>
+          <text class="pe-n">{{e.n}}</text>
+          <text class="pe-v">{{e.v}}</text>
+          <text class="pe-tag" style="color:{{e.tagFg}}">{{e.tag}}</text>
+        </view>
+        <view class="pd-add" data-di="{{d.i}}" bindtap="onAdd" hover-class="pd-add-press" hover-stay-time="100">+ 加动作</view>
+      </block>
     </view>
     <view wx:if="{{canAdd}}" class="pd-add day-add" bindtap="onAddDay" hover-class="pd-add-press" hover-stay-time="100">+ 新增训练日</view>
   </view>
+
+  <view wx:if="{{sheet.kind}}" class="sheet-wrap">
+    <view class="sheet-mask" bindtap="onSheetHide"></view>
+    <view class="sheet sheet-scroll" catchtap="noop">
+      <text class="sheet-title">{{sheet.title}}</text>
+
+      <block wx:if="{{sheet.kind === 'tpl'}}">
+        <view wx:for="{{sheet.tpls}}" wx:key="k" class="opt {{item.on ? 'on' : ''}}" data-k="{{item.k}}" bindtap="onPickTpl" hover-class="opt-press" hover-stay-time="100">
+          <view class="opt-top">
+            <text class="opt-t">{{item.name}}</text>
+            <text wx:if="{{item.rec}}" class="badge">默认 · 推荐</text>
+            <text wx:if="{{item.cur}}" class="badge cur">正在用</text>
+          </view>
+          <text class="opt-d">{{item.desc}}</text>
+          <text class="opt-d">训练日：{{item.days}}</text>
+        </view>
+        <text class="note">换了以后，现在的训练日和动作会被替换，每周安排改成推荐安排；已有的训练记录不受影响。</text>
+        <view class="btn-primary {{sheet.canApply ? '' : 'off'}}" bindtap="onApplyTpl" hover-class="press" hover-stay-time="100">{{sheet.canApply ? '换成这个' : '已经在用这个'}}</view>
+      </block>
+
+      <block wx:elif="{{sheet.kind === 'wd'}}">
+        <view wx:for="{{sheet.opts}}" wx:key="i" class="opt {{item.on ? 'on' : ''}}" data-i="{{item.i}}" bindtap="onPickWd" hover-class="opt-press" hover-stay-time="100">
+          <view class="opt-top"><text class="opt-t">{{item.t}}</text><text wx:if="{{item.on}}" class="badge cur">当前</text></view>
+          <text class="opt-d">{{item.d}}</text>
+        </view>
+        <view wx:if="{{sheet.canNew}}" class="pd-add" bindtap="onNewForWd" hover-class="pd-add-press" hover-stay-time="100">+ 自己新建一个训练日，排到这天</view>
+      </block>
+
+      <block wx:else>
+        <view class="field">
+          <text class="field-l">名称</text>
+          <input class="field-in" value="{{sheet.name}}" bindinput="onName" maxlength="{{sheet.nameMax}}" placeholder="比如「推」「上肢A」「手臂」" placeholder-class="ph" cursor-spacing="120" focus="{{sheet.di < 0}}"/>
+        </view>
+        <view class="field">
+          <text class="field-l">说明（可不填）</text>
+          <input class="field-in" value="{{sheet.sub}}" bindinput="onSub" maxlength="20" placeholder="练哪些部位，比如「胸 / 肩 / 三头」" placeholder-class="ph" cursor-spacing="80"/>
+        </view>
+        <view wx:if="{{sheet.di >= 0}}" class="acts">
+          <view wx:if="{{sheet.canCopy}}" class="btn-outline act" bindtap="onCopyDay" hover-class="press-light" hover-stay-time="100">复制一份</view>
+          <view wx:if="{{sheet.canDel}}" class="btn-outline act {{sheet.del ? 'danger' : ''}}" bindtap="onDelDay" hover-class="press-light" hover-stay-time="100">{{sheet.del ? '确认删除' : '删除'}}</view>
+        </view>
+        <text wx:if="{{sheet.del}}" class="note danger-t">删除后，一周里练它的日子改成依次练剩下的训练日。已有的训练记录不受影响。</text>
+        <view class="btn-primary" bindtap="onSaveDay" hover-class="press" hover-stay-time="100">{{sheet.di >= 0 ? '保存' : '添加'}}</view>
+      </block>
+    </view>
+  </view>
+
   <exercise-sheet show="{{exSheet.show}}" di="{{exSheet.di}}" ei="{{exSheet.ei}}" context="plan" bind:close="onSheetClose"/>
   <toast/>
 </view>

@@ -94,7 +94,7 @@ export function swapExercise(name: string, weight: number): void {
   setState(s => ({ plan: s.plan.map((d, i) => (i !== s.dayIdx ? d : { ...d, ex: d.ex.map((e, k) => (k === s.wEx ? { ...e, name, last: [weight, []] as [number, number[]] } : e)) })) }));
 }
 
-// ── 训练日（推 / 拉 / 腿…）：增删、改名、移动、复制、换模板
+// ── 训练日（推 / 拉 / 腿…）：增删、改名、复制、换模板
 
 /**
  * 训练日的顺序或个数变了：每周安排的对应关系按 remap（旧序号 → 新序号，-1 = 删了）换算，
@@ -143,15 +143,6 @@ export function removeDay(di: number): boolean {
   if (s.plan.length <= 1) return false;
   applyDays(s.plan.filter((_, i) => i !== di), i => (i === di ? -1 : i > di ? i - 1 : i));
   return true;
-}
-
-/** 训练日前移 / 后移 */
-export function moveDay(di: number, delta: number): void {
-  const s = getState(), j = di + delta;
-  if (j < 0 || j >= s.plan.length) return;
-  const plan = [...s.plan];
-  [plan[di], plan[j]] = [plan[j], plan[di]];
-  applyDays(plan, i => (i === di ? j : i === j ? di : i));
 }
 
 /** 换成模板：训练日整体替换，每周安排改成推荐安排；已有的训练记录不受影响 */

@@ -1,0 +1,22 @@
+.top { flex: none; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-6) var(--space-3); }
+.search { flex: 1; min-width: 0; height: 40px; padding: 0 var(--space-4); border: 1px solid var(--color-divider); border-radius: 20px; background: var(--color-surface); color: var(--color-text); font-size: 14px; }
+.ph { color: #75798c; }
+.new { flex: none; height: 40px; padding: 0 var(--space-3); display: flex; align-items: center; color: var(--color-accent-200); font-size: 14px; }
+.list { flex: 1; height: 0; }
+.list-in { display: flex; flex-direction: column; gap: var(--space-4); padding: 0 var(--space-6) 40px; }
+.empty { padding: var(--space-8) 0; text-align: center; font-size: 13px; color: var(--color-neutral-500); }
+.grp { display: flex; flex-direction: column; gap: var(--space-2); }
+.grp-t { font-size: 12px; color: var(--color-neutral-500); }
+.row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-surface); }
+.row.on { box-shadow: inset 0 0 0 1px var(--color-accent); }
+.row-press { filter: brightness(1.15); }
+.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.row-top { display: flex; align-items: baseline; gap: var(--space-2); }
+.row-t { flex: 1; min-width: 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-tm { flex: none; font-size: 11px; color: var(--color-neutral-500); }
+.row-last { font-size: 12px; color: var(--color-neutral-400); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-n { font-size: 11px; color: var(--color-neutral-600); }
+.row.on .row-n { color: var(--color-accent-300); }
+.del { flex: none; padding: var(--space-2) 0 var(--space-2) var(--space-2); font-size: 12px; color: var(--color-neutral-500); }
+.del.sure { color: #e5484d; }
+.foot { padding-top: var(--space-2); text-align: center; font-size: 11px; color: var(--color-neutral-600); }

@@ -2,15 +2,8 @@
   <nav-bar title="问 AI 教练" back="{{true}}"/>
   <view class="top">
     <view class="top-l"><text class="top-title">{{title}}</text><text class="top-t">仅供参考，不是医疗建议 · {{quota}}</text></view>
-    <view class="clear" bindtap="onHist" hover-class="clear-press" hover-stay-time="100">历史 {{histN}}</view>
+    <view class="clear" bindtap="onHist" hover-class="clear-press" hover-stay-time="100">历史对话<text wx:if="{{histN}}"> {{histN}}</text></view>
     <view wx:if="{{has}}" class="clear new" bindtap="onNew" hover-class="clear-press" hover-stay-time="100">+ 新对话</view>
-  </view>
-  <view wx:if="{{histOpen}}" class="hist">
-    <text wx:if="{{!hist.length}}" class="hist-empty">还没有历史对话</text>
-    <view wx:for="{{hist}}" wx:key="id" class="hist-row {{item.on ? 'on' : ''}}">
-      <view class="hist-txt" data-id="{{item.id}}" bindtap="onOpenChat"><text class="hist-t">{{item.t}}</text><text class="hist-d">{{item.d}}</text></view>
-      <text class="hist-del" data-id="{{item.id}}" bindtap="onDelChat">删除</text>
-    </view>
   </view>
   <scroll-view scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{scrollTo}}" scroll-with-animation class="list">
     <view class="list-in">
