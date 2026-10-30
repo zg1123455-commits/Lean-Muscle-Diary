@@ -146,3 +146,42 @@ test('训练日增删移动：每周安排跟着换算，今天要练的训练�
   assert.deepEqual(s.sched.days, [0, 1, 3, 4]);
   assert.equal(s.pick, null);
 });
+
+test('食物库估算：认出食物和份量，算出蛋白质、热量、脂肪、碳水、膳食纤维；认不出的回到内置简表', () => {
+  const n = load('utils/nutrition.js');
+  const foods = [
+    { code: 'rice', name: '米饭', category: '主食', aliases: ['白米饭'], per100: { kcal: 130, protein: 2.4, fat: 0.2, carb: 28.6, fiber: 0.3 }, units: [{ u: '碗', g: 200 }] },
+    { code: 'chicken-breast', name: '鸡胸肉', category: '肉类', aliases: ['鸡胸'], per100: { kcal: 165, protein: 31, fat: 3.6, carb: 0, fiber: 0 }, units: [{ u: '块', g: 150 }] }
+  ];
+  assert.equal(n.gramsOf(foods[0], null), 200);
+  assert.equal(n.gramsOf(foods[0], { q: 2, u: '碗' }), 400);
+  assert.equal(n.gramsOf(foods[1], { q: 120, u: '克' }), 120);
+  assert.equal(n.gramsOf(foods[1], { q: 150, u: '' }), 150);
+  assert.equal(n.gramsOf(foods[0], { q: 2, u: '两' }), 100);
+  const r = n.localEstimate('米饭一碗，鸡胸肉150克', foods);
+  assert.equal(r.p, Math.round(2.4 * 2 + 31 * 1.5));
+  assert.equal(r.kcal, Math.round((260 + 247.5) / 10) * 10);
+  assert.equal(r.fiber, 1);
+  // 鸡蛋不在食物库里：用内置简表，混合时不带脂肪等
+  const mixed = n.localEstimate('鸡胸150克 两个鸡蛋', foods);
+  assert.equal(mixed.p, Math.round(46.5 + 12));
+  assert.equal(mixed.fat, undefined);
+  assert.deepEqual(n.macrosOf({ fat: '12.4', carb: -1, fiber: 'x' }), { fat: 12 });
+});
+
+test('饮食报表：每天合计、日均只算有记录的日子、达标天数、营养素占比、吃得最多', () => {
+  const { dietReport } = load('utils/diet-report.js');
+  const meals = [
+    { clientId: 'a', date: '2026-10-13', slot: '午餐', text: '米饭1碗、鸡胸肉150克', protein: 50, kcal: 500, source: '', fat: 6, carb: 60, fiber: 1 },
+    { clientId: 'b', date: '2026-10-13', slot: '晚餐', text: '鸡胸 200g', protein: 60, kcal: 330, source: '' },
+    { clientId: 'c', date: '2026-10-15', slot: '早餐', text: '燕麦', protein: 10, kcal: 300, source: '', fat: 5, carb: 50, fiber: 8 },
+    { clientId: 'd', date: '2026-10-01', slot: '早餐', text: '不在范围', protein: 99, kcal: 999, source: '' }
+  ];
+  const r = dietReport(meals, '2026-10-12', '2026-10-15', 100, [{ name: '鸡胸肉', aliases: ['鸡胸'] }]);
+  assert.equal(r.days.length, 4);
+  assert.equal(r.logged, 2);
+  assert.deepEqual(r.avg, { kcal: 565, p: 60, fiber: 5 });
+  assert.equal(r.hit, 1);
+  assert.equal(r.macro.p + r.macro.fat + r.macro.carb, 100);
+  assert.deepEqual(r.top[0], ['鸡胸肉', 2]);
+});

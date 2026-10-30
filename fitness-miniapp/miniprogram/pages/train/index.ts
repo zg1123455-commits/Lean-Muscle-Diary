@@ -7,6 +7,7 @@ import { records } from '../../store/records';
 import { swapExercise } from '../../store/plan';
 import type { AppState, WorkSet } from '../../store/state';
 import { aiName, aiReady, askAi, parseJson } from '../../services/ai';
+import { findIn } from '../../services/catalog';
 import { DEFAULT_FEATURES, FEELS, TIPS, TIPS_DEF } from '../../utils/constants';
 import { C, accentAlpha, textAlpha } from '../../utils/colors';
 import { thisMonday } from '../../utils/date';
@@ -108,7 +109,7 @@ function buildView(s: AppState, ui: TrainUi) {
     };
   });
 
-  const rest = restView(s), undoOn = !!s.undo;
+  const rest = restView(s), undoOn = !!s.undo, info = findIn('exercise', e.name);
   return {
     navTitle: `${plan.day} · 训练中`,
     pos: `第 ${s.wEx + 1} / ${ex.length} 个动作`, posChev: ui.listOpen ? 'rotate(180deg)' : 'none', progPct: Math.round(ex.reduce((a, x, i) => a + Math.min((s.wSets[i] || []).length, setsOf(s, x, name)), 0) / tot * 100),
@@ -121,7 +122,8 @@ function buildView(s: AppState, ui: TrainUi) {
       { k: 'add', l: '加一个动作', sub: '' }, { k: 'gloss', l: '常见说法', sub: '组、次、力竭…' }
     ],
     chips,
-    tipOpen: ui.tipOpen, tipImage: (tipImages() as Record<string, string>)[e.name] || '', tips: (TIPS[e.name] || TIPS_DEF).map((t, i) => ({ n: i + 1, t })),
+    tipOpen: ui.tipOpen, tipImage: (info && info.images[0]) || tipImages()[e.name] || '', tipCode: info ? info.code : '',
+    tips: (info && info.tips.length ? info.tips : TIPS[e.name] || TIPS_DEF).map((t, i) => ({ n: i + 1, t })),
     // 热身
     wuPending, wuHead: wuNext ? `热身 ${Math.min(wuDone.length + 1, wuList.length)} / ${wuList.length}${wuNext[2] ? ' · 空杆' : ''} · 不计入成绩` : '',
     wuNow: wuNext ? `${wuNext[2] ? '20 kg' : oneDecimal(wuNext[0]) + ' kg'} × ${wuNext[1]}` : '',
@@ -225,6 +227,7 @@ Page(storePage({
     if (k === 'gloss') setSheet(this, { glossary: true }, SHEETS);
   },
   onCloseTip() { this.setUi({ tipOpen: false }); },
+  onTipMore(e: WechatMiniprogram.TouchEvent) { wx.navigateTo({ url: `/pages/exercise/index?code=${e.currentTarget.dataset.code}` }); },
   onExSheetClose() { setSheet(this, { 'exSheet.show': false }, SHEETS); },
   onExSheetChange() { this.resetInput(); },
   onGlossaryClose() { setSheet(this, { glossary: false }, SHEETS); },

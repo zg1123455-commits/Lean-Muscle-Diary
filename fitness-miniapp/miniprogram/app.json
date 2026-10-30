@@ -21,7 +21,12 @@
     "pages/ai-service/index",
     "pages/doc/index",
     "pages/camera/index",
-    "pages/feedback/index"
+    "pages/feedback/index",
+    "pages/exercises/index",
+    "pages/exercise/index",
+    "pages/foods/index",
+    "pages/meal-album/index",
+    "pages/diet-report/index"
   ],
   "tabBar": {
     "custom": true,

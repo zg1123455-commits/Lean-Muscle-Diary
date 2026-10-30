@@ -73,3 +73,8 @@
 .rec-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
 .rec-slot { height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid; border-radius: var(--radius-md); font-size: 13px; transition: all .2s; }
 .rec-card .rec { background: var(--color-bg); }
+.sum-fiber { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); font-size: 12px; color: var(--color-neutral-400); }
+.fiber-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(233,233,237,.08); overflow: hidden; }
+.fiber-fill { height: 100%; border-radius: 2px; background: #99d973; }
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.tool { height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--color-divider); border-radius: var(--radius-md); font-size: 13px; color: var(--color-neutral-200); line-height: normal; }

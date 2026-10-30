@@ -117,8 +117,11 @@ function syncRecords(s: AppState) {
     p.meals.forEach(m => { if (!now.has(String(m.id))) { const cid = mealClientId(m); records.removeMeal(cid); queue.deleteMeal(cid); } });
     s.meals.forEach(m => {
       const o = before.get(String(m.id));
-      if (m.p == null || (o && o.p === m.p && o.kcal === m.kcal && o.text === m.text)) return;
-      const dto: MealRecord = { clientId: mealClientId(m), date: s.day, slot: m.slot, text: String(m.text).slice(0, 200), protein: clampInt(m.p, 0, 500), kcal: clampInt(m.kcal, 0, 10000), source: String(m.by || '').slice(0, 64) };
+      if (m.p == null || (o && o.p === m.p && o.kcal === m.kcal && o.text === m.text && o.fiber === m.fiber)) return;
+      const dto: MealRecord = {
+        clientId: mealClientId(m), date: s.day, slot: m.slot, text: String(m.text).slice(0, 200), protein: clampInt(m.p, 0, 500), kcal: clampInt(m.kcal, 0, 10000), source: String(m.by || '').slice(0, 64),
+        fat: m.fat == null ? null : clampInt(m.fat, 0, 500), carb: m.carb == null ? null : clampInt(m.carb, 0, 1000), fiber: m.fiber == null ? null : clampInt(m.fiber, 0, 200)
+      };
       records.upsertMeal(dto);
       queue.saveMeal(dto);
     });

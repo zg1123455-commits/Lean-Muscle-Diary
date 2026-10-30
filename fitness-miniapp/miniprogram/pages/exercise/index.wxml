@@ -1,0 +1,33 @@
+<view class="page">
+  <nav-bar title="{{ok ? x.name : '动作'}}" back="{{true}}"/>
+  <view wx:if="{{ok}}" class="page-body body">
+    <view class="pics" bindtap="onPreview">
+      <image wx:for="{{x.images}}" wx:key="*this" class="pic" style="opacity:{{index === frame ? 1 : 0}}" src="{{item}}" mode="aspectFit"/>
+      <view wx:if="{{x.images.length > 1}}" class="dots"><view wx:for="{{x.images}}" wx:key="*this" class="dot {{index === frame ? 'on' : ''}}"></view></view>
+    </view>
+    <view class="head">
+      <text class="name">{{x.name}}</text>
+      <text class="meta">{{x.category}} · {{x.equipL}} · {{x.level}}</text>
+      <text wx:if="{{x.aliasT}}" class="meta">也叫：{{x.aliasT}}</text>
+    </view>
+    <view class="card">
+      <view class="kv"><text class="k">主要练</text><text class="v">{{x.primaryT}}</text></view>
+      <view wx:if="{{x.secondaryT}}" class="kv"><text class="k">辅助</text><text class="v">{{x.secondaryT}}</text></view>
+      <view class="kv"><text class="k">建议</text><text class="v">{{x.range}}</text></view>
+    </view>
+    <text class="sec">怎么做</text>
+    <view wx:for="{{x.steps}}" wx:key="*this" class="step"><text class="n">{{index + 1}}</text><text class="t">{{item}}</text></view>
+    <block wx:if="{{x.tips.length}}">
+      <text class="sec">要点</text>
+      <view wx:for="{{x.tips}}" wx:key="*this" class="tip"><text class="dot-t">·</text><text class="t">{{item}}</text></view>
+    </block>
+    <block wx:if="{{swaps.length}}">
+      <text class="sec">器械被占时可以换成</text>
+      <text class="swaps">{{swaps}}</text>
+    </block>
+    <view class="btn-primary add" bindtap="onAdd" hover-class="press" hover-stay-time="100">加到训练计划</view>
+    <text class="src">动作说明参考 exercises-dataset（MIT 许可）改写；示意图来自 free-exercise-db（公共领域）。哪里感到疼痛就停下，不适合时请咨询医生。</text>
+  </view>
+  <view wx:else class="page-body body"><text class="empty">没找到这个动作，联网后再试试</text></view>
+  <toast/>
+</view>

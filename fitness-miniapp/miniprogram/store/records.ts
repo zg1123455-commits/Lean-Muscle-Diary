@@ -9,7 +9,7 @@ import { oneDecimal, signed, thousands } from '../utils/format';
 export interface SetRecord { w: number; r: number; f: string }
 export interface ExerciseRecord { name: string; lo: number; hi: number; big: boolean; sets: SetRecord[] }
 export interface WorkoutRecord { id?: string; clientId: string; date: string; dayName: string; planIndex: number; kcal: number; durationMin: number; exercises: ExerciseRecord[] }
-export interface MealRecord { id?: string; clientId: string; date: string; slot: string; text: string; protein: number; kcal: number; source: string }
+export interface MealRecord { id?: string; clientId: string; date: string; slot: string; text: string; protein: number; kcal: number; source: string; fat?: number | null; carb?: number | null; fiber?: number | null }
 export interface BodyRecord {
   date: string; weight: number | null; bf: number | null; steps: number | null; sleep: number | null; cardio: number | null;
   waist: number | null; chest: number | null; arm: number | null; neck: number | null; hip: number | null;

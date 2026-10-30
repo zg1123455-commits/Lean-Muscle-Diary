@@ -5,8 +5,11 @@ import { aiName, aiReady, askAi, parseJson } from '../../services/ai';
 import { C } from '../../utils/colors';
 import { persistImage, pickImages } from '../../utils/device';
 import { MEAL_ITEMS_ASK } from '../../utils/prompts';
+import { macrosOf, sumEstimates } from '../../utils/nutrition';
+import type { Estimate } from '../../utils/nutrition';
 
-type Item = [string, string, number, number];
+/** [食物, 份量, 蛋白质, 热量, 脂肪 / 碳水 / 膳食纤维] */
+type Item = [string, string, number, number, Pick<Estimate, 'fat' | 'carb' | 'fiber'>];
 const STEPS = ['认出每道菜', '按碗盘估算份量', '算蛋白质和热量'];
 
 Component({
@@ -55,7 +58,7 @@ Component({
         if (!aiReady()) throw new Error('no ai');
         const t = await askAi({ scene: 'meal_photo', messages: [{ role: 'user', content: [{ type: 'text', text: '识别照片里的饭菜。' + MEAL_ITEMS_ASK }, { type: 'image', path: img }] }] });
         const j = parseJson<{ items: any[] }>(t);
-        items = (j.items || []).map(x => [String(x.name), String(x.portion || ''), Math.round(+x.protein || 0), Math.round(+x.kcal || 0)] as Item);
+        items = (j.items || []).map(x => [String(x.name), String(x.portion || ''), Math.round(+x.protein || 0), Math.round(+x.kcal || 0), macrosOf(x)] as Item);
         if (!items.length) throw new Error('empty');
         by = '拍照识别 · ' + aiName();
       } catch (e) {
@@ -87,11 +90,11 @@ Component({
       this.render();
     },
     onSave() {
-      const { items, by, mealSlot: slot } = this.data;
+      const { items, by, mealSlot: slot, img } = this.data;
       if (!items.length) return;
-      const { P, K } = this.data.v;
+      const { P, K } = this.data.v, { fat, carb, fiber } = sumEstimates(items.map(x => ({ p: x[2], kcal: x[3], ...x[4] })));
       this.close();
-      addMeal(items.map(x => x[0] + x[1]).join(' '), P, K, by, slot);
+      addMeal(items.map(x => x[0] + x[1]).join(' '), P, K, by, slot, { fat, carb, fiber, photo: img });
     },
     onRetry() { this.close(); this.open(); },
     close() {

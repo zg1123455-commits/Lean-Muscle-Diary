@@ -30,6 +30,7 @@ function buildView(s: AppState, busy: boolean) {
   const p = s.profile, T = dailyTargets(s), g = s.game, u = s.user, F = { ...DEFAULT_FEATURES, ...s.feat, ...s.remoteFeat };
   const rows: [string, string, string, string?][] = [
     ['plan', '训练计划', s.plan.map(d => d.day).join(' / ') + ' · ' + [...s.sched.days].sort((a, b) => a - b).map(d => WD[d].slice(1)).join('、')],
+    ['exercises', '动作库', '常用动作 · 步骤和示意图'],
     ['health', '体检报告', s.health ? '已上传 · 计划已调整' : '选填 · 让计划更贴合', s.health ? C.accent300 : undefined],
     ['remind', '提醒与日历', g.paused ? '休息中' : (g.tRem ? g.tTime + ' · 开' : '提醒已关') + (g.calAt ? ' · 已加日历' : '')],
     ['features', '功能开关', `可选功能开了 ${FEATS.filter(([k]) => F[k]).length} / ${FEATS.length}`],

@@ -8,7 +8,11 @@ import type { SessionItem } from './records';
 /** 一组：重量、次数、感受 */
 export interface WorkSet { w: number; r: number; f?: string }
 /** 一餐（今天） */
-export interface Meal { id: number | string; slot: string; text: string; p: number | null; kcal: number | null; by: string }
+export interface Meal {
+  id: number | string; slot: string; text: string; p: number | null; kcal: number | null; by: string;
+  /** 脂肪、碳水、膳食纤维 g（没估算时不带） */
+  fat?: number | null; carb?: number | null; fiber?: number | null;
+}
 /** 今天的身体数据（null = 没记） */
 export interface Body {
   water: number; weight: number | null; bf: number | null; steps: number | null; sleep: number | null; cardio: number | null;

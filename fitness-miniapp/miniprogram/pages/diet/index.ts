@@ -1,4 +1,5 @@
-// 饮食：今天的蛋白质和热量、拍照记餐、照搬昨天、手动输入（AI 估算）、按餐分组的记录、AI 推荐下一餐
+// 饮食：今天的蛋白质、热量和膳食纤维，拍照记餐、照搬昨天、手动输入（AI 估算）、从食物库选，按餐分组的记录、AI 推荐下一餐；
+// 入口：食物库、饮食相册、饮食报表
 import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
 import { addMeal, mealCheer, notify } from '../../store/actions';
@@ -10,7 +11,11 @@ import { C } from '../../utils/colors';
 import { haptic, persistImage, pickImages } from '../../utils/device';
 import { startVoice, stopVoice } from '../../services/voice';
 import { thousands } from '../../utils/format';
-import { dailyTargets, localEstimate, mealTotals, nextSlot } from '../../utils/nutrition';
+import { dailyTargets, FIBER_GOAL, localEstimate, macrosOf, mealTotals, nextSlot } from '../../utils/nutrition';
+import type { Estimate } from '../../utils/nutrition';
+import { cachedCatalog } from '../../services/catalog';
+import { mealClientId } from '../../services/record-sync';
+import { removeMealPhoto, updateMealPhoto } from '../../utils/meal-photos';
 import { MEAL_REC_SYS, MEAL_TEXT_SYS } from '../../utils/prompts';
 import { setSheet } from '../../utils/tab-bar';
 import { currentPlan } from '../../utils/training';
@@ -30,7 +35,7 @@ function buildView(s: AppState, ui: DietUi) {
       slot, sumK: ms.length ? k + ' kcal' : '',
       meals: ms.map(m => {
         const warn = /失败|示例/.test(m.by || '');
-        return { id: String(m.id), text: m.text, p: m.p == null ? '…' : String(m.p), meta: (m.kcal == null ? '估算中' : m.kcal + ' kcal') + (warn ? ' · ' + (/失败/.test(m.by) ? '识别失败，数值为示例' : '示例结果') : '') };
+        return { id: String(m.id), text: m.text, p: m.p == null ? '…' : String(m.p), meta: (m.kcal == null ? '估算中' : m.kcal + ' kcal') + (m.fiber ? ` · 纤维 ${m.fiber} g` : '') + (warn ? ' · ' + (/失败/.test(m.by) ? '识别失败，数值为示例' : '示例结果') : '') };
       })
     };
   }).filter(g => g.meals.length);
@@ -38,6 +43,7 @@ function buildView(s: AppState, ui: DietUi) {
     fAi,
     p: String(t.p), pT: `/ ${T.p} g`, pPct: Math.min(100, Math.round(t.p / T.p * 100)), pLeft: t.p >= T.p ? '今天蛋白质够了' : '还差 ' + (T.p - t.p) + ' g',
     k: thousands(t.kcal), kT: `/ ${thousands(T.kcal)} kcal`,
+    fiber: t.fiber, fiberT: FIBER_GOAL, fiberPct: Math.min(100, Math.round(t.fiber / FIBER_GOAL * 100)),
     photoTitle: `拍${nx}`, sameTitle: '照搬昨天' + nx, sameSub: fav[1],
     groups, empty: !groups.length, emptyText: '今天还没记。拍一张照就行，会自动归到' + nx + '。',
     // 手动输入弹层
@@ -104,19 +110,18 @@ Page(storePage({
     const text = String(this.data.sayText || '').trim(), slot = nextSlot(getState());
     if (!text || this.data.sayBusy) return;
     this.setData({ sayBusy: true });
-    let items: { slot: string; name: string; p: number; kcal: number }[] = [], by = 'AI 估算 · 记一句';
+    let items: ({ slot: string; name: string } & Estimate)[] = [], by = 'AI 估算 · 记一句';
     try {
-      const t = await askAi({ scene: 'meal_voice', messages: [{ role: 'user', content: `用户说：「${text}」\n把吃的东西拆成一条条记录，按中国常见份量估算。餐次只能是 早餐/午餐/晚餐/加餐，没说是哪餐就用「${slot}」。只输出 JSON 数组：[{"slot":"餐次","name":"吃了什么含份量","protein":克,"kcal":千卡}]` }] });
+      const t = await askAi({ scene: 'meal_voice', messages: [{ role: 'user', content: `用户说：「${text}」\n把吃的东西拆成一条条记录，按中国常见份量估算。餐次只能是 早餐/午餐/晚餐/加餐，没说是哪餐就用「${slot}」。只输出 JSON 数组：[{"slot":"餐次","name":"吃了什么含份量","protein":克,"kcal":千卡,"fat":脂肪克,"carb":碳水克,"fiber":膳食纤维克}]` }] });
       items = parseJson<any[]>(t, 'array').filter(x => x && x.name).slice(0, 8).map(x => ({
-        slot: MEAL_SLOTS.includes(x.slot) ? x.slot : slot, name: String(x.name).slice(0, 40), p: Math.max(0, Math.round(Number(x.protein) || 0)), kcal: Math.max(0, Math.round(Number(x.kcal) || 0))
+        slot: MEAL_SLOTS.includes(x.slot) ? x.slot : slot, name: String(x.name).slice(0, 40), p: Math.max(0, Math.round(Number(x.protein) || 0)), kcal: Math.max(0, Math.round(Number(x.kcal) || 0)), ...macrosOf(x)
       }));
       if (!items.length) throw new Error('empty');
     } catch (e) {
-      const r = localEstimate(text);
-      items = [{ slot, name: text.slice(0, 40), p: r.p, kcal: r.kcal }];
+      items = [{ slot, name: text.slice(0, 40), ...localEstimate(text, cachedCatalog('food')) }];
       by = aiReady() ? 'AI 失败 · 本地估算' : '本地估算';
     }
-    items.forEach(x => addMeal(x.name, x.p, x.kcal, by, x.slot));
+    items.forEach(({ name, p, kcal, slot: sl, ...macros }) => addMeal(name, p, kcal, by, sl, macros));
     this.setData({ sayBusy: false });
     setSheet(this, { sayOpen: false }, SHEETS);
     notify('记好了', items.length > 1 ? `拆成 ${items.length} 条` : `${items[0].name} · ${items[0].p} g 蛋白质`);
@@ -125,9 +130,13 @@ Page(storePage({
     setState({ mealSlot: nextSlot(getState()), recs: null });
     this.openSheet();
   },
+  onFoods() { wx.navigateTo({ url: `/pages/foods/index?slot=${encodeURIComponent(nextSlot(getState()))}` }); },
+  onAlbum() { wx.navigateTo({ url: '/pages/meal-album/index' }); },
+  onReport() { wx.navigateTo({ url: '/pages/diet-report/index' }); },
   onDeleteMeal(e: WechatMiniprogram.TouchEvent) {
-    const id = e.currentTarget.dataset.id as string;
-    setState(s => ({ meals: s.meals.filter(m => String(m.id) !== id) }));
+    const id = e.currentTarget.dataset.id as string, m = getState().meals.find(x => String(x.id) === id);
+    if (m) removeMealPhoto(mealClientId(m));
+    setState(s => ({ meals: s.meals.filter(x => String(x.id) !== id) }));
   },
 
   // ── 手动输入弹层
@@ -145,17 +154,19 @@ Page(storePage({
     this.ui.busy = true;
     this.setData({ text: '' });
     setSheet(this, { mealSheet: false }, SHEETS);
-    let r: { p: number; kcal: number }, by = 'AI 估算';
+    let r: Estimate, by = 'AI 估算';
     try {
       const t = await askAi({ scene: 'meal_text', system: MEAL_TEXT_SYS, messages: [{ role: 'user', content: text }] });
       const j = parseJson<{ protein: number; kcal: number }>(t);
-      r = { p: Math.round(j.protein), kcal: Math.round(j.kcal) };
+      r = { p: Math.round(j.protein), kcal: Math.round(j.kcal), ...macrosOf(j) };
       if (isNaN(r.p) || isNaN(r.kcal)) throw new Error('bad');
     } catch (e) {
-      r = localEstimate(text);
+      r = localEstimate(text, cachedCatalog('food'));
       by = aiReady() ? 'AI 失败 · 本地估算' : '本地估算';
     }
     setState(st => ({ meals: st.meals.map(m => (m.id === id ? { ...m, ...r, by } : m)) }));
+    const done = getState().meals.find(m => m.id === id);
+    if (done) updateMealPhoto(mealClientId(done), done);
     this.ui.busy = false;
     this.render();
     mealCheer(slot, r.p, getState().meals.reduce((a, m) => a + (m.p || 0), 0));
@@ -167,10 +178,10 @@ Page(storePage({
       this.ui.photoBusy = true;
       this.render();
       try {
-        const t = await askAi({ scene: 'meal_photo', messages: [{ role: 'user', content: [{ type: 'text', text: '识别照片里的饭菜，按中国常见份量估算。只输出JSON：{"name":"菜名和份量","protein":克,"kcal":千卡}' }, { type: 'image', path }] }] });
+        const t = await askAi({ scene: 'meal_photo', messages: [{ role: 'user', content: [{ type: 'text', text: '识别照片里的饭菜，按中国常见份量估算。只输出JSON：{"name":"菜名和份量","protein":克,"kcal":千卡,"fat":脂肪克,"carb":碳水克,"fiber":膳食纤维克}' }, { type: 'image', path }] }] });
         const j = parseJson<{ name: string; protein: number; kcal: number }>(t);
         setSheet(this, { mealSheet: false }, SHEETS);
-        addMeal(j.name, Math.round(j.protein), Math.round(j.kcal), '拍照识别 · AI');
+        addMeal(j.name, Math.round(j.protein), Math.round(j.kcal), '拍照识别 · AI', getState().mealSlot, { ...macrosOf(j), photo: path });
       } catch (e) {
         notify('没认出来', aiReady() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');
       }

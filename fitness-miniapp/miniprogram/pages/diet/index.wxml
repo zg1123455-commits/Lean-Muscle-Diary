@@ -7,6 +7,7 @@
       <view class="sum-num"><text class="sum-v">{{p}}</text><text class="sum-t">{{pT}}</text></view>
       <view class="sum-bar"><view class="sum-fill" style="width:{{pPct}}%"></view></view>
       <view class="sum-foot"><text>{{pLeft}}</text><text>热量 {{k}} {{kT}}</text></view>
+      <view class="sum-fiber"><text>膳食纤维 {{fiber}} / {{fiberT}} g</text><view class="fiber-bar"><view class="fiber-fill" style="width:{{fiberPct}}%"></view></view></view>
     </view>
 
     <!-- 快捷记录 -->
@@ -23,6 +24,13 @@
         <svg-icon name="mic" color="{{iconAccent}}" size="22"/>
         <view class="q-txt"><text class="q-t">说一句</text><text class="q-d">按住说，或打字</text></view>
       </view>
+    </view>
+
+    <!-- 食物库、饮食相册、饮食报表 -->
+    <view class="tools">
+      <view class="tool" bindtap="onFoods" hover-class="press-scale" hover-stay-time="100"><svg-icon name="bowl" color="{{iconAccent}}" size="18"/><text>从食物库选</text></view>
+      <view class="tool" bindtap="onAlbum" hover-class="press-scale" hover-stay-time="100"><svg-icon name="image" color="{{iconAccent}}" size="18"/><text>饮食相册</text></view>
+      <view class="tool" bindtap="onReport" hover-class="press-scale" hover-stay-time="100"><svg-icon name="chart" color="{{iconAccent}}" size="18"/><text>饮食报表</text></view>
     </view>
 
     <!-- AI 推荐：选早 / 午 / 晚 / 加餐，按今天还差的蛋白质和热量推荐 3 个，点「吃这个」直接记 -->

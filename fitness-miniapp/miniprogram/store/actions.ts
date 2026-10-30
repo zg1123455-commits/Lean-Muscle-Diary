@@ -4,6 +4,8 @@ import { dailyTargets } from '../utils/nutrition';
 import { REC_DAYS } from '../utils/constants';
 import { todayIso } from '../utils/date';
 import { dayCalc } from '../utils/training';
+import { addMealPhoto } from '../utils/meal-photos';
+import { mealClientId } from '../services/record-sync';
 import { getState, setState } from './index';
 import { emptySets } from './state';
 import type { AppState, Celebrate, Game, Meal } from './state';
@@ -43,10 +45,12 @@ export function addWater(delta: number, goal: number): void {
 }
 
 /** 记一餐（已有估算结果），然后放庆祝动画 */
-export function addMeal(text: string, p: number, kcal: number, by: string, slot = getState().mealSlot): void {
+/** 记一餐。extra：脂肪、碳水、膳食纤维；photo = 拍的照片（存进饮食相册，只在手机里） */
+export function addMeal(text: string, p: number, kcal: number, by: string, slot = getState().mealSlot, extra: Pick<Meal, 'fat' | 'carb' | 'fiber'> & { photo?: string } = {}): void {
   const s = getState(), id = s.mealId, before = s.meals.reduce((a, m) => a + (m.p || 0), 0);
-  const meal: Meal = { id, slot, text, p, kcal, by };
+  const { photo, ...macros } = extra, meal: Meal = { id, slot, text, p, kcal, by, ...macros };
   setState(st => ({ meals: [...st.meals, meal], mealId: id + 1 }));
+  if (photo) addMealPhoto(mealClientId(meal), s.day, meal, photo);
   mealCheer(slot, p, before + p);
 }
 

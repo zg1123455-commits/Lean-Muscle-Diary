@@ -1,0 +1,28 @@
+<view class="page">
+  <nav-bar title="饮食相册" back="{{true}}"/>
+  <view class="page-body body">
+    <text class="note">拍照记餐时的照片存在这里，只保存在这台手机上。共 {{count}} 张。</text>
+    <view wx:for="{{groups}}" wx:for-item="g" wx:key="d" class="group">
+      <text class="g-l">{{g.l}}</text>
+      <view class="grid">
+        <view wx:for="{{g.items}}" wx:key="id" class="cell" data-id="{{item.id}}" bindtap="onOpen">
+          <image class="pic" src="{{item.path}}" mode="aspectFill" lazy-load/>
+          <text class="tag">{{item.slot}}</text>
+        </view>
+      </view>
+    </view>
+    <text wx:if="{{!count}}" class="empty">还没有照片。在饮食页拍一餐，照片会自动放进来。</text>
+  </view>
+
+  <view wx:if="{{cur}}" class="mask" bindtap="onClose"></view>
+  <view wx:if="{{cur}}" class="sheet">
+    <image class="big" src="{{cur.path}}" mode="aspectFill" bindtap="onBig"/>
+    <text class="s-slot">{{cur.date}} · {{cur.slot}}</text>
+    <text class="s-text">{{cur.text}}</text>
+    <text wx:if="{{cur.meta}}" class="s-meta">{{cur.meta}}</text>
+    <view class="s-btns">
+      <view class="s-del" bindtap="onDelete">删除照片</view>
+      <view class="s-ok" bindtap="onClose">关闭</view>
+    </view>
+  </view>
+</view>

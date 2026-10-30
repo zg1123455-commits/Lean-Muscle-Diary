@@ -1,0 +1,29 @@
+<view class="page">
+  <nav-bar title="饮食报表" back="{{true}}"/>
+  <view class="page-body body">
+    <view class="chips"><view wx:for="{{v.ranges}}" wx:key="i" class="chip" style="border-color:{{item.bd}};color:{{item.fg}};background:{{item.bg}}" data-i="{{item.i}}" bindtap="onRange">{{item.l}}</view></view>
+    <text wx:if="{{v.empty}}" class="empty">这段时间还没有饮食记录。</text>
+    <block wx:else>
+      <view class="card">
+        <view class="c-head"><text class="c-t">{{v.chartT}}</text><text class="c-goal">{{v.goalTxt}}</text></view>
+        <view class="chart">
+          <view class="goal" style="bottom:{{v.goalPos}}%"></view>
+          <view wx:for="{{v.bars}}" wx:key="d" class="bar-col"><view class="bar {{item.on ? 'on' : ''}}" style="height:{{item.h}}%"></view></view>
+        </view>
+        <view class="labels"><text wx:for="{{v.bars}}" wx:key="d" class="lbl">{{item.lbl}}</text></view>
+        <view class="chips"><view wx:for="{{v.metrics}}" wx:key="i" class="chip sm" style="border-color:{{item.bd}};color:{{item.fg}};background:{{item.bg}}" data-i="{{item.i}}" bindtap="onMetric">{{item.l}}</view></view>
+      </view>
+      <view class="stats"><view wx:for="{{v.stats}}" wx:key="l" class="stat"><text class="s-v">{{item.val}}</text><text class="s-l">{{item.l}}</text></view></view>
+      <view wx:if="{{v.macro}}" class="card">
+        <text class="c-t">热量来自哪里</text>
+        <view class="macro"><view wx:for="{{v.macro}}" wx:key="l" class="m-seg" style="flex:{{item.pct}};background:{{item.c}}"></view></view>
+        <view class="m-legend"><text wx:for="{{v.macro}}" wx:key="l" class="m-l"><text style="color:{{item.c}}">●</text> {{item.l}} {{item.pct}}%</text></view>
+        <text class="hint">只统计记了脂肪和碳水的餐（从食物库选、AI 估算的会带）</text>
+      </view>
+      <view wx:if="{{v.top.length}}" class="card">
+        <text class="c-t">吃得最多</text>
+        <view wx:for="{{v.top}}" wx:key="i" class="top"><text class="t-i">{{item.i}}</text><text class="t-n">{{item.name}}</text><text class="t-c">{{item.cnt}}</text></view>
+      </view>
+    </block>
+  </view>
+</view>

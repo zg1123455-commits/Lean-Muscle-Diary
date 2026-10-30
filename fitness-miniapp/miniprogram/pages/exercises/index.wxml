@@ -1,0 +1,19 @@
+<view class="page">
+  <nav-bar title="动作库" back="{{true}}"/>
+  <view class="page-body body">
+    <input class="search" value="{{q}}" bindinput="onQ" placeholder="搜动作，比如 卧推、深蹲" placeholder-class="ph" confirm-type="search"/>
+    <scroll-view class="parts" scroll-x enhanced show-scrollbar="{{false}}">
+      <view wx:for="{{parts}}" wx:key="p" class="part" style="border-color:{{item.bd}};color:{{item.fg}};background:{{item.bg}}" data-p="{{item.p}}" bindtap="onPart">{{item.p}}</view>
+    </scroll-view>
+    <view wx:for="{{list}}" wx:key="code" class="ex divider-fade" data-code="{{item.code}}" bindtap="onOpen" hover-class="press-light" hover-stay-time="100">
+      <image wx:if="{{item.img}}" class="thumb" src="{{item.img}}" mode="aspectFill" lazy-load/>
+      <view wx:else class="thumb"></view>
+      <view class="ex-txt">
+        <text class="ex-n">{{item.name}}<text wx:if="{{item.big}}" class="ex-big"> · 大动作</text></text>
+        <text class="ex-s">{{item.sub}}</text>
+      </view>
+      <text class="go">›</text>
+    </view>
+    <text wx:if="{{empty}}" class="empty">{{empty}}</text>
+  </view>
+</view>

@@ -1,0 +1,27 @@
+.body { padding: var(--space-4) var(--space-6) var(--space-8); gap: var(--space-4); }
+.chips { display: flex; gap: var(--space-2); }
+.chip { height: 32px; padding: 0 var(--space-4); display: flex; align-items: center; border: 1px solid; border-radius: 16px; font-size: 13px; line-height: normal; }
+.chip.sm { height: 28px; font-size: 12px; }
+.card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-surface); }
+.c-head { display: flex; justify-content: space-between; align-items: baseline; }
+.c-t { font-size: 15px; font-weight: 500; }
+.c-goal { font-size: 12px; color: var(--color-neutral-500); }
+.chart { position: relative; height: 140px; display: flex; align-items: flex-end; gap: 2px; }
+.goal { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(233,233,237,.35); }
+.bar-col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.bar { width: 100%; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--color-neutral-700); transition: height .3s; }
+.bar.on { background: var(--color-accent); }
+.labels { display: flex; gap: 2px; }
+.lbl { flex: 1; text-align: center; font-size: 10px; color: var(--color-neutral-500); white-space: nowrap; overflow: visible; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.stat { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface); }
+.s-v { font-size: 16px; font-weight: 500; }
+.s-l { font-size: 11px; color: var(--color-neutral-500); }
+.macro { display: flex; height: 12px; border-radius: 6px; overflow: hidden; }
+.m-legend { display: flex; gap: var(--space-4); font-size: 12px; color: var(--color-neutral-300); }
+.hint { font-size: 11px; color: var(--color-neutral-600); }
+.top { display: flex; align-items: center; gap: var(--space-3); font-size: 14px; }
+.t-i { width: 18px; color: var(--color-accent-300); }
+.t-n { flex: 1; }
+.t-c { font-size: 12px; color: var(--color-neutral-500); }
+.empty { padding: var(--space-8) 0; text-align: center; font-size: 13px; color: var(--color-neutral-500); }

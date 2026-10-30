@@ -4,10 +4,19 @@ import { notify } from '../../store/actions';
 import { getState } from '../../store/index';
 import { addExercise, moveExercise, removeExercise, updateExercise } from '../../store/plan';
 import { LIB, RANGES } from '../../utils/constants';
+import { cachedCatalog, findIn, searchCatalog } from '../../services/catalog';
 import { C, chipColors } from '../../utils/colors';
 import { isRequired, rangeIndexOf } from '../../utils/training';
 import { EQUIP_KEYS, EQUIPS, equipOf } from '../../utils/equipment';
 import type { Equip } from '../../utils/equipment';
+
+/** 候选动作：动作库里按输入的名字搜（还没加载动作库时用内置的几个） */
+function libNames(q: string): string[] {
+  const all = cachedCatalog('exercise');
+  if (!all.length) return LIB;
+  const hit = searchCatalog('exercise', q);
+  return (hit.length ? hit : all).map(x => x.name);
+}
 
 Component({
   options: { styleIsolation: 'apply-shared' },
@@ -37,7 +46,7 @@ Component({
       this.setData({
         v: {
           title: train ? (add ? '添加动作' : '调整动作') : (add ? `给${day.day}日加动作` : `调整 · ${day.day}日`),
-          lib: add ? LIB.filter(n => !day.ex.some(e => e.name === n)).map(n => ({ n, ...chipColors(form.name === n, C.n400) })) : [],
+          lib: add ? libNames(form.name).filter(n => !day.ex.some(e => e.name === n)).slice(0, 12).map(n => ({ n, ...chipColors(form.name === n, C.n400) })) : [],
           ranges: RANGES.map(([l, , , big], i) => ({ i, l: `${l} 下`, sub: big ? '大动作' : '小动作', ...chipColors(form.rg === i, C.n400) })),
           equips: EQUIP_KEYS.map(k => ({ k, l: EQUIPS[k].l, ...chipColors(eq === k, C.n400) })),
           equipAuto: !form.equip && !!form.name.trim(),
@@ -49,7 +58,12 @@ Component({
     },
     onName(e: WechatMiniprogram.Input) { this.setData({ 'form.name': e.detail.value }); this.render(); },
     onEquip(e: WechatMiniprogram.TouchEvent) { this.setData({ 'form.equip': e.currentTarget.dataset.k }); this.render(); },
-    onLib(e: WechatMiniprogram.TouchEvent) { this.setData({ 'form.name': e.currentTarget.dataset.n }); this.render(); },
+    /** 选动作库里的动作：器械和次数区间按动作库带出来 */
+    onLib(e: WechatMiniprogram.TouchEvent) {
+      const n = e.currentTarget.dataset.n as string, x = findIn('exercise', n);
+      this.setData({ 'form.name': n, ...(x ? { 'form.equip': x.equip, 'form.rg': x.big ? 0 : 1 } : {}) });
+      this.render();
+    },
     onRange(e: WechatMiniprogram.TouchEvent) { this.setData({ 'form.rg': e.currentTarget.dataset.i }); this.render(); },
     onReq(e: WechatMiniprogram.TouchEvent) { this.setData({ 'form.req': e.currentTarget.dataset.val }); this.render(); },
     onMinus() { this.setData({ 'form.n': Math.max(1, this.data.form.n - 1) }); },

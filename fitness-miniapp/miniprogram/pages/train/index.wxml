@@ -38,6 +38,7 @@
               <view wx:else class="tip-empty"><image class="tip-ic" src="/assets/slot.svg"/><text class="tip-cap">动作示意图由后台配置</text></view>
             </view>
             <view wx:for="{{tips}}" wx:key="n" class="tip-row"><text class="tip-n">{{item.n}}</text><text>{{item.t}}</text></view>
+            <view wx:if="{{tipCode}}" class="tip-more" data-code="{{tipCode}}" bindtap="onTipMore">完整步骤和示意图 ›</view>
           </view>
         </view>
 

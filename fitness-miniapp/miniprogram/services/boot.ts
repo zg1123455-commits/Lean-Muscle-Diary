@@ -15,6 +15,7 @@ import { haptic, persistImage } from '../utils/device';
 import * as auth from './auth';
 import { DEEPSEEK_MODELS, setDailyFree } from './ai';
 import { config } from './config';
+import { loadCatalog } from './catalog';
 import { cacheRecords, loadCachedRecords, onRecordsChanged, resetBaseline, startRecordSync } from './record-sync';
 import * as queue from './sync-queue';
 
@@ -187,7 +188,11 @@ export async function afterConsent(record: boolean): Promise<void> {
   } catch (e) {
     console.warn('启动配置获取失败，先用本地默认', e);
   }
-  if (getState().user.logged) await loadRecords();
+  if (getState().user.logged) {
+    loadCatalog('exercise');
+    loadCatalog('food');
+    await loadRecords();
+  }
 }
 
 /** 先把本机没发出去的发完，再以服务端记录为准刷新 */
@@ -202,7 +207,7 @@ export async function loadRecords(): Promise<void> {
     setState(st => {
       const known = new Set(today.map(m => m.clientId));
       const local = st.meals.filter(m => !known.has(typeof m.id === 'string' ? m.id : `${wx.getStorageSync('fit-dev')}-m${m.id}`));
-      const patch: Partial<AppState> = { ...derived(st), meals: [...today.map(m => ({ id: m.clientId, slot: m.slot, text: m.text, p: m.protein, kcal: m.kcal, by: m.source || '' })), ...local] };
+      const patch: Partial<AppState> = { ...derived(st), meals: [...today.map(m => ({ id: m.clientId, slot: m.slot, text: m.text, p: m.protein, kcal: m.kcal, by: m.source || '', fat: m.fat ?? null, carb: m.carb ?? null, fiber: m.fiber ?? null })), ...local] };
       if (b) {
         const body = { ...st.body };
         BODY_KEYS.forEach(k => { if (b[k] != null) (body as any)[k] = Number(b[k]); });

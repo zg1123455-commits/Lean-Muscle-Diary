@@ -1,0 +1,42 @@
+<view class="page">
+  <nav-bar title="食物库" back="{{true}}"/>
+  <view class="page-body body">
+    <input class="search" value="{{q}}" bindinput="onQ" placeholder="搜食物，比如 鸡胸、米饭" placeholder-class="ph" confirm-type="search"/>
+    <scroll-view class="cats" scroll-x enhanced show-scrollbar="{{false}}">
+      <view wx:for="{{cats}}" wx:key="c" class="cat" style="border-color:{{item.bd}};color:{{item.fg}};background:{{item.bg}}" data-c="{{item.c}}" bindtap="onCat">{{item.c}}</view>
+    </scroll-view>
+    <view wx:for="{{list}}" wx:key="code" class="food divider-fade" data-code="{{item.code}}" bindtap="onOpen" hover-class="press-light" hover-stay-time="100">
+      <view class="food-txt"><text class="food-n">{{item.name}}</text><text class="food-s">{{item.sub}}</text></view>
+      <text class="food-add">{{item.added ? '已选 ✓' : '+'}}</text>
+    </view>
+    <text wx:if="{{empty}}" class="empty">{{empty}}</text>
+    <text class="src">营养数据参考美国农业部 FoodData Central（公共领域），为常见做法的参考值，实际以包装标注为准。</text>
+  </view>
+
+  <!-- 篮子 -->
+  <view wx:if="{{basket.length}}" class="basket">
+    <view class="b-slots"><view wx:for="{{slots}}" wx:key="l" class="b-slot" style="border-color:{{item.bd}};color:{{item.fg}}" data-l="{{item.l}}" bindtap="onSlot">{{item.l}}</view></view>
+    <view class="b-items"><view wx:for="{{basket}}" wx:key="i" class="b-item" data-i="{{item.i}}" bindtap="onRemove">{{item.t}} ×</view></view>
+    <view class="b-foot"><text class="b-total">{{total}}</text><view class="b-save" bindtap="onSave" hover-class="press" hover-stay-time="100">记到{{slot}}</view></view>
+  </view>
+
+  <!-- 选份量 -->
+  <view wx:if="{{sel}}" class="mask" bindtap="onSelClose"></view>
+  <view wx:if="{{sel}}" class="sheet">
+    <view class="s-head"><text class="s-name">{{sel.name}}</text><text class="s-cat">{{sel.cat}}<block wx:if="{{sel.alias}}"> · 也叫 {{sel.alias}}</block></text></view>
+    <text class="s-sec">每 100 克</text>
+    <view class="grid"><view wx:for="{{sel.per100}}" wx:key="l" class="cell"><text class="cell-v">{{item.v}}</text><text class="cell-l">{{item.l}}</text></view></view>
+    <text class="s-sec">吃了多少</text>
+    <view class="units"><view wx:for="{{sel.units}}" wx:key="i" class="unit" style="border-color:{{item.bd}};color:{{item.fg}};background:{{item.bg}}" data-i="{{item.i}}" bindtap="onUnit">{{item.l}}</view></view>
+    <view class="stepper">
+      <view class="st-btn" data-d="-1" bindtap="onStep">−</view>
+      <input wx:if="{{sel.byGram}}" class="st-in" type="digit" value="{{sel.g}}" bindinput="onGram"/>
+      <text wx:else class="st-v">{{sel.n}} 份 · {{sel.g}} 克</text>
+      <text wx:if="{{sel.byGram}}" class="st-u">克</text>
+      <view class="st-btn" data-d="1" bindtap="onStep">+</view>
+    </view>
+    <view class="grid"><view wx:for="{{sel.mine}}" wx:key="l" class="cell on"><text class="cell-v">{{item.v}}</text><text class="cell-l">{{item.l}}</text></view></view>
+    <view class="btn-primary" bindtap="onPut" hover-class="press" hover-stay-time="100">加进这一餐</view>
+  </view>
+  <toast/>
+</view>
