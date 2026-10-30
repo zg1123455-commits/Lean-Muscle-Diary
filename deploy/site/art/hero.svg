@@ -1,0 +1,22 @@
+<svg sc-camel-view-box="0 0 400 500" style="display:block; width:100%; height:100%" aria-label="卧推架和杠铃的手绘线稿">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--color-bg)">
+    <path d="M28,432 C110,429 220,435 372,430" stroke-width="2.5"/>
+    <path d="M104,432 L106,148 M120,432 L121,148 M104,148 C108,143 117,143 121,148" stroke-width="3"/>
+    <path d="M280,432 L281,148 M296,432 L295,148 M281,148 C285,143 292,143 295,148" stroke-width="3"/>
+    <path d="M121,214 L138,214 L138,198 M280,214 L263,214 L263,198" stroke-width="3"/>
+    <path d="M18,205 C120,203 280,207 382,205" stroke-width="5"/>
+    <rect x="44" y="146" width="20" height="118" rx="6" stroke-width="3"/>
+    <rect x="66" y="166" width="16" height="78" rx="5" stroke-width="3"/>
+    <rect x="336" y="146" width="20" height="118" rx="6" stroke-width="3"/>
+    <rect x="318" y="166" width="16" height="78" rx="5" stroke-width="3"/>
+    <path d="M86,198 L86,212 M314,198 L314,212" stroke-width="4"/>
+    <path d="M132,318 C180,314 240,316 286,318 C292,319 292,338 286,339 C240,341 180,341 132,339 C126,338 126,319 132,318 Z" stroke-width="3"/>
+    <path d="M152,340 L148,430 M268,340 L272,430 M128,430 L168,430 M252,430 L292,430" stroke-width="3"/>
+    <path d="M318,412 L360,412 M322,400 L322,424 M356,400 L356,424 M312,404 L312,420 M366,404 L366,420" stroke-width="3"/>
+  </g>
+  <path d="M232,96 C268,94 318,96 352,99" fill="none" stroke-width="16" stroke-linecap="round" style="stroke:color-mix(in oklch, var(--color-accent) 55%, transparent)"/>
+  <text x="240" y="106" style="font-family:'Long Cang', cursive; font-size:38px; fill:var(--color-bg)">45 kg</text>
+  <path d="M330,118 C352,132 356,146 350,158 M342,150 L350,160 L360,150" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--color-accent-700)"/>
+  <text x="34" y="96" style="font-family:'Long Cang', cursive; font-size:30px; fill:var(--color-bg)">× 6 × 3</text>
+  <text x="34" y="128" style="font-family:'Long Cang', cursive; font-size:24px; fill:var(--color-neutral-600)">先热身两组</text>
+</svg>

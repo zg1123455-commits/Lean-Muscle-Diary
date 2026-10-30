@@ -1,0 +1,16 @@
+<svg sc-camel-view-box="0 0 400 500" style="display:block; width:100%; height:100%" aria-label="六周卧推重量曲线的手绘图">
+  <text x="36" y="66" style="font-family:'Long Cang', cursive; font-size:36px; fill:var(--color-bg)">卧推 · 6 周</text>
+  <g fill="none" stroke-linecap="round" style="stroke:color-mix(in oklch, var(--color-neutral-500) 45%, transparent)" stroke-width="1.5" stroke-dasharray="4 7">
+    <path d="M64,340 L368,340 M64,260 L368,260 M64,180 L368,180"/>
+  </g>
+  <path d="M64,112 C63,220 65,330 64,420 C150,421 260,419 368,421" fill="none" stroke-width="3" stroke-linecap="round" style="stroke:var(--color-bg)"/>
+  <g style="font-family:'Long Cang', cursive; font-size:22px; fill:var(--color-neutral-600)">
+    <text x="22" y="347">35</text><text x="22" y="267">40</text><text x="22" y="187">45</text>
+    <text x="96" y="452">1</text><text x="146" y="452">2</text><text x="196" y="452">3</text><text x="246" y="452">4</text><text x="296" y="452">5</text><text x="346" y="452">6</text>
+  </g>
+  <path d="M100,340 C118,326 132,310 150,300 C170,288 182,266 200,260 L250,260 C268,248 284,228 300,220 C318,206 334,190 350,180" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--color-bg)"/>
+  <g style="fill:var(--color-bg)"><circle cx="100" cy="340" r="5"/><circle cx="150" cy="300" r="5"/><circle cx="200" cy="260" r="5"/><circle cx="250" cy="260" r="5"/><circle cx="300" cy="220" r="5"/><circle cx="350" cy="180" r="6"/></g>
+  <path d="M332,168 C326,150 352,140 368,152 C384,166 374,198 352,200 C330,202 318,182 334,166" fill="none" stroke-width="3" stroke-linecap="round" style="stroke:var(--color-accent-600)"/>
+  <text x="300" y="132" style="font-family:'Long Cang', cursive; font-size:32px; fill:var(--color-accent-700)">+10kg</text>
+  <text x="196" y="300" style="font-family:'Long Cang', cursive; font-size:20px; fill:var(--color-neutral-600)">卡了一周</text>
+</svg>

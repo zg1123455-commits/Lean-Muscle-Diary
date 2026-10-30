@@ -1,0 +1,13 @@
+<svg sc-camel-view-box="0 0 400 400" style="display:block; width:100%; height:100%" aria-label="训练本上两次卧推次数对比的手绘图">
+  <g style="stroke:color-mix(in oklch, var(--color-neutral-500) 40%, transparent)" stroke-width="1.5"><path d="M24,104 L376,104 M24,176 L376,176 M24,248 L376,248 M24,320 L376,320"/></g>
+  <path d="M84,24 L84,376" stroke-width="1.5" style="stroke:color-mix(in oklch, oklch(0.65 0.2 25) 50%, transparent)"/>
+  <text x="100" y="86" style="font-family:'Long Cang', cursive; font-size:38px; fill:var(--color-bg)">卧推 45kg</text>
+  <g style="font-family:'Long Cang', cursive; font-size:24px; fill:var(--color-neutral-600)"><text x="30" y="160">上次</text><text x="30" y="232">今天</text></g>
+  <g style="font-family:'Long Cang', cursive; font-size:44px; fill:var(--color-neutral-600)"><text x="110" y="162">6</text><text x="170" y="162">6</text><text x="230" y="162">5</text></g>
+  <g style="font-family:'Long Cang', cursive; font-size:44px; fill:var(--color-bg)"><text x="110" y="234">6</text><text x="170" y="234">6</text><text x="230" y="234">6</text></g>
+  <path d="M222,196 C214,208 220,238 238,240 C258,242 266,212 252,198 C242,188 226,190 218,200" fill="none" stroke-width="3" stroke-linecap="round" style="stroke:var(--color-accent-600)"/>
+  <text x="282" y="226" style="font-family:'Long Cang', cursive; font-size:40px; fill:var(--color-accent-700)">+1</text>
+  <path d="M300,140 L312,154 L334,124" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--color-neutral-600)"/>
+  <path d="M120,296 C190,292 270,294 348,298" fill="none" stroke-width="14" stroke-linecap="round" style="stroke:color-mix(in oklch, var(--color-accent) 50%, transparent)"/>
+  <text x="112" y="304" style="font-family:'Long Cang', cursive; font-size:28px; fill:var(--color-bg)">下次试试 47.5</text>
+</svg>

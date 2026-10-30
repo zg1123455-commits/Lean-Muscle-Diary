@@ -1,0 +1,18 @@
+<svg sc-camel-view-box="0 0 400 500" style="display:block; width:100%; height:100%" aria-label="一盘饭的俯视手绘图">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--color-bg)">
+    <path d="M200,62 C292,60 356,128 354,214 C352,302 286,364 200,364 C112,364 46,300 46,212 C46,126 112,64 200,62 Z" stroke-width="3"/>
+    <path d="M200,92 C274,92 324,146 324,212 C324,282 270,334 200,334 C130,334 76,280 76,212 C76,146 128,92 200,92 Z" stroke-width="1.5" stroke-dasharray="3 8" style="stroke:var(--color-neutral-500)"/>
+    <path d="M112,196 C104,170 126,144 154,148 C166,124 206,128 210,152 C232,156 236,186 222,200 C214,222 186,228 166,220 C144,232 116,222 112,196 Z" stroke-width="2.5"/>
+    <g stroke-width="2" style="stroke:var(--color-neutral-500)"><path d="M138,180 l6,-2 M160,166 l5,3 M186,170 l6,-1 M150,200 l5,2 M176,192 l6,-2 M200,186 l4,4 M168,210 l6,0 M124,190 l4,4"/></g>
+    <path d="M236,170 C262,160 296,168 304,186 C300,196 268,194 242,186 Z M232,198 C260,192 296,200 302,218 C296,228 264,226 238,216 Z M230,228 C258,224 292,232 298,250 C290,260 258,256 234,246 Z" stroke-width="2.5"/>
+    <path d="M250,174 l-4,10 M270,172 l-4,12 M248,204 l-4,10 M268,204 l-4,12 M246,234 l-4,10 M266,236 l-4,12" stroke-width="1.8" style="stroke:var(--color-neutral-600)"/>
+    <path d="M148,268 C150,276 164,284 182,280 C196,288 214,282 214,266 C226,254 214,236 198,240 C190,226 168,226 162,240 C146,238 138,256 148,268 Z" stroke-width="2.5" style="fill:color-mix(in oklch, var(--color-accent) 45%, transparent)"/>
+    <path d="M174,280 L170,304 M194,282 L196,306" stroke-width="2.5"/>
+    <path d="M240,292 C238,276 252,264 270,266 C290,268 300,284 296,298 C290,314 270,320 254,314 C244,310 240,302 240,292 Z" stroke-width="2.5"/>
+    <circle cx="268" cy="292" r="11" stroke-width="2.5" style="fill:color-mix(in oklch, oklch(0.85 0.14 85) 70%, transparent)"/>
+  </g>
+  <path d="M40,436 C120,432 220,434 316,438" fill="none" stroke-width="16" stroke-linecap="round" style="stroke:color-mix(in oklch, var(--color-accent) 50%, transparent)"/>
+  <text x="44" y="446" style="font-family:'Long Cang', cursive; font-size:32px; fill:var(--color-bg)">蛋白质 130 / 130g</text>
+  <path d="M330,428 L342,442 L366,410" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--color-accent-700)"/>
+  <g style="font-family:'Long Cang', cursive; font-size:20px; fill:var(--color-neutral-600)"><text x="64" y="128">米饭</text><text x="300" y="150">鸡胸 200g</text><text x="88" y="336">西蓝花</text><text x="292" y="340">蛋 ×2</text></g>
+</svg>
