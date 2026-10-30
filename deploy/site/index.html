@@ -5,39 +5,50 @@
 <link rel="icon" href="/logo.png">
 <script src="r/res.js"></script>
 <style>
+@property --p { syntax: '<number>'; inherits: true; initial-value: 1; }
 @media (max-width: 760px) {
+  [data-m="trail"], [data-m="grain"], [data-m="phone"], [data-m="mouse-tip"] { display: none !important; }
+
   header { padding: 12px 16px !important; gap: 12px !important; }
   header a span { white-space: nowrap; }
   header nav a:not([data-mag]) { display: none !important; }
   header nav a[data-mag] { height: 34px !important; padding: 0 14px !important; font-size: 13px; }
 
-  [data-m="hero-text"] { left: 20px !important; right: 20px !important; width: auto !important; justify-content: flex-start !important; padding-top: 84px !important; }
-  [data-m="hero-text"] h1 { font-size: clamp(44px, 14vw, 64px) !important; }
-  [data-m="hero-text"] h1 + div { margin-left: 40vw !important; }
-  [data-m="hero-text"] p { margin-top: 2vh !important; font-size: 15px !important; line-height: 1.7 !important; }
-  [data-m="hero-text"] > div:last-child { margin-top: 1.5vh !important; }
-  [data-m="hero-photo"] { top: auto !important; bottom: 4vh; right: 16px !important; width: min(40vw, 24vh) !important; padding: 7px 7px 30px !important;
-    transform: translate(calc(var(--h, 0) * 90vw), calc(var(--h, 0) * -30vh)) rotate(calc(4deg + var(--h, 0) * 30deg)) !important; }
+  #stage, [data-pin] { height: auto !important; }
+  #stage > div { position: relative !important; height: auto !important; overflow: visible !important; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; padding: 0 16px 24px; }
+  [data-m="hero-text"] { position: relative !important; left: auto !important; top: auto !important; bottom: auto !important; width: auto !important; grid-column: 1 / -1;
+    padding-top: 92px !important; transform: none !important; opacity: 1 !important; }
+  [data-m="hero-text"] h1 { font-size: clamp(40px, 14.2vw, 64px) !important; line-height: 1.08 !important; }
+  [data-m="hero-text"] h1 + div { margin: 8px 0 0 22vw !important; }
+  [data-m="hero-text"] h1 + div span { font-size: 22px !important; }
+  [data-m="hero-text"] p { margin-top: 16px !important; font-size: 15px !important; line-height: 1.75 !important; }
+  [data-m="hero-feats"] { margin-top: 18px !important; }
+  [data-m="hero-cta"] { margin-top: 24px !important; }
+  [data-m="hero-photo"], [data-m="hero-note"] { position: relative !important; right: auto !important; top: auto !important; width: auto !important; grid-row: 2; align-self: start; }
+  [data-m="hero-photo"] { grid-column: 2; margin-top: 40px; padding: 7px 7px 30px !important; }
   [data-m="hero-photo"] > span { font-size: 15px !important; left: 10px !important; bottom: 6px !important; }
   [data-m="hero-photo"] > div:first-child { width: 64px !important; height: 20px !important; top: -10px !important; }
-  [data-m="hero-note"] { top: auto !important; bottom: 7vh; right: auto !important; left: 18px; width: min(56vw, 230px) !important; padding: 12px 12px 14px !important; font-size: 16px !important; line-height: 24px !important;
-    background-image: repeating-linear-gradient(transparent 0 23px, color-mix(in oklch, var(--color-neutral-500) 40%, transparent) 23px 24px) !important; }
+  [data-m="hero-note"] { grid-column: 1; margin-top: 64px; padding: 10px 10px 12px !important; font-size: 14px !important; line-height: 22px !important;
+    background-color: var(--color-neutral-100) !important; background-image: repeating-linear-gradient(transparent 0 21px, color-mix(in oklch, var(--color-neutral-500) 40%, transparent) 21px 22px) !important; }
 
-  [data-chap] { left: 16px !important; right: 16px; width: auto !important; top: 76px !important;
-    transform: translate(calc(var(--x, 0) * -16vw), calc((1 - var(--e, 0)) * 18vh - var(--x, 0) * 8vh)) rotate(calc(var(--rot, 0deg) + (1 - var(--e, 0)) * 6deg - var(--x, 0) * 6deg)) !important; }
-  [data-chap] > div { padding: 18px 18px 16px !important; background-image: repeating-linear-gradient(transparent 0 25px, color-mix(in oklch, var(--color-neutral-600) 26%, transparent) 25px 26px) !important; }
-  [data-chap] > div > div:nth-child(2) > span:first-child { font-size: 44px !important; }
-  [data-chap] > div > div:nth-child(3) { margin-top: 6px !important; font-size: 26px !important; }
-  [data-chap] p { margin-top: 8px !important; font-size: 14px !important; line-height: 26px !important; }
-  [data-chap] > div > div:last-child { margin-top: 6px !important; font-size: 20px !important; }
-  [data-m="phone"] { left: 50% !important; top: auto !important; bottom: 2vh; transform-origin: 50% 100%;
-    transform: translateX(-50%) translateY(calc((1 - var(--h, 0)) * 92vh)) scale(0.4) !important; }
-  [data-m="phone-tip"] { display: none !important; }
+  [data-chap] { position: relative !important; left: auto !important; top: auto !important; width: auto !important; grid-column: 1 / -1; margin-top: 72px;
+    opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+  [data-chap] > div:first-child { z-index: 2; transform: rotate(var(--rot, 0deg)); padding: 18px 18px 16px !important;
+    background-image: repeating-linear-gradient(transparent 0 25px, color-mix(in oklch, var(--color-neutral-600) 26%, transparent) 25px 26px) !important; }
+  [data-chap] > div:first-child > div:nth-child(2) > span:first-child { font-size: 44px !important; }
+  [data-chap] > div:first-child > div:nth-child(3) { margin-top: 6px !important; font-size: 30px !important; }
+  [data-chap] p { display: none; }
+  [data-chap] > div:first-child > div:last-child { margin-top: 8px !important; font-size: 21px !important; }
+  [data-m="shot"] { display: block !important; position: relative; z-index: 1; width: 58%; margin: -20px 6% 0 auto; transform: rotate(calc(var(--rot, 0deg) * -1.5)); }
+  [data-chap]:nth-child(odd) [data-m="shot"] { margin: -20px auto 0 6%; }
+  [data-m="shot"] img { display: block; width: 100%; height: auto; border-radius: 28px; box-shadow: var(--shadow-lg); outline: 1px solid var(--color-divider); }
 
-  #method > div { grid-template-columns: 1fr !important; align-content: center; gap: 18px !important; padding-top: 64px !important; }
-  #method > div > div:first-child { gap: 10px !important; }
+  [data-pin] > div { position: relative !important; height: auto !important; overflow: visible !important; padding: 96px 20px 72px !important; }
+  [data-pin]:not(#method) p { font-size: 27px !important; line-height: 1.45 !important; }
+  #method > div { grid-template-columns: 1fr !important; gap: 24px !important; padding-top: 48px !important; }
+  #method > div > div:first-child { gap: 12px !important; }
   #method h2 { font-size: 34px !important; }
-  #method p { font-size: 14px !important; line-height: 1.65 !important; }
+  #method p { font-size: 14px !important; line-height: 1.7 !important; }
   #method > div > div:first-child > span:last-child { font-size: 24px !important; }
   [data-m="ol-book"] { width: 100% !important; padding: 18px 16px 20px 46px !important;
     background-image: linear-gradient(90deg, transparent 32px, color-mix(in oklch, oklch(0.65 0.2 25) 50%, transparent) 32px 33px, transparent 33px), repeating-linear-gradient(transparent 0 35px, color-mix(in oklch, var(--color-neutral-500) 40%, transparent) 35px 36px) !important; }
@@ -46,13 +57,44 @@
   [data-m="ol-book"] > div > span:last-child { font-size: 18px !important; }
   [data-m="ol-book"] > div:first-child { width: 60px !important; height: 20px !important; top: -10px !important; }
 
+  section[data-enter], #faq { padding-top: 72px !important; padding-bottom: 72px !important; }
+  section[data-enter] > div:first-child { margin-bottom: 36px !important; }
+  [data-m="wall"] { grid-template-columns: 1fr 1fr !important; gap: 28px 16px !important; }
+  [data-m="wall"] > div { margin-top: 0 !important; padding: 7px 7px 34px !important; }
+  [data-m="wall"] > div:last-child { grid-column: 1 / -1; justify-self: center; width: 56%; }
+  [data-m="wall"] > div > span { font-size: 15px !important; left: 10px !important; bottom: 8px !important; }
+  [data-protein] { min-height: 0 !important; gap: 20px !important; }
+  [data-protein] h2 { font-size: 30px !important; }
+  [data-protein] > div:nth-of-type(1) { gap: 4px 14px !important; }
+  [data-protein] > div:nth-of-type(1) > span:nth-child(1), [data-protein] > div:nth-of-type(1) > span:nth-child(3) { font-size: 80px !important; }
+  [data-protein] > div:nth-of-type(1) > span:nth-child(2) { font-size: 48px !important; }
   #faq > div:last-child { grid-column: auto !important; }
+  section[data-enter] [data-tilt] { min-height: 0 !important; gap: 8px !important; padding: 24px 20px 20px !important; }
+  section[data-enter] [data-tilt] > div:nth-of-type(2) > span:first-child { font-size: 64px !important; }
+  section[data-enter] [data-tilt] > div:nth-of-type(3) > div { height: 34px !important; font-size: 14px !important; }
+  #download { min-height: 0 !important; gap: 40px !important; }
+  #download > div:last-child { width: 44% !important; }
+  footer > span:first-child { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+
+  [data-lite] :is([data-m="hero-text"] > *, [data-m="hero-photo"], [data-m="hero-note"], [data-chap] > div:first-child, [data-m="shot"], section h2, [data-enter], [data-pin]):not([data-enter], [data-pin]) { opacity: 0; translate: 0 36px;
+    transition: opacity .7s ease var(--d, 0s), translate .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s); }
+  [data-lite] :is([data-m="hero-text"] > *, [data-m="hero-photo"], [data-m="hero-note"], [data-chap] > div:first-child, [data-m="shot"], section h2, [data-enter], [data-pin])[data-in]:not([data-enter], [data-pin]) { opacity: 1; translate: none; }
+  [data-m="hero-text"] > :nth-child(2) { --d: .08s; }
+  [data-m="hero-text"] > :nth-child(3) { --d: .2s; }
+  [data-m="hero-text"] > :nth-child(4) { --d: .28s; }
+  [data-m="hero-text"] > :nth-child(5) { --d: .36s; }
+  [data-m="hero-text"] > :nth-child(6) { --d: .44s; }
+  [data-m="hero-note"] { --d: .5s; }
+  [data-m="hero-photo"] { --d: .62s; }
+  [data-m="shot"] { --d: .15s; }
+  [data-lite] [data-m="shot"]:not([data-in]) { translate: 0 80px; }
+  [data-lite] :is([data-enter], [data-pin]):not([data-in]) { --p: 0; }
+  [data-lite] :is([data-enter], [data-pin]) { transition: --p 1.4s cubic-bezier(.2, .7, .2, 1); }
+  [data-lite] [data-pin]:not(#method) { transition: --p 2.8s linear; }
 }
-@media (max-width: 760px) and (max-height: 700px) {
-  [data-m="phone"] { transform: translateX(-50%) translateY(calc((1 - var(--h, 0)) * 92vh)) scale(0.34) !important; }
-  [data-m="hero-photo"] { width: 20vh !important; bottom: 3vh; }
-  [data-m="hero-note"] { bottom: 5vh; width: min(52vw, 210px) !important; padding: 8px 10px 10px !important; font-size: 14px !important; line-height: 21px !important;
-    background-image: repeating-linear-gradient(transparent 0 20px, color-mix(in oklch, var(--color-neutral-500) 40%, transparent) 20px 21px) !important; }
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  [data-lite] * { transition: none !important; }
+  [data-lite] :is([data-m="hero-text"] > *, [data-m="hero-photo"], [data-m="hero-note"], [data-chap] > div:first-child, [data-m="shot"], section h2, [data-enter], [data-pin]) { opacity: 1 !important; translate: none !important; --p: 1 !important; }
 }
 </style>
 <meta charset="utf-8">
@@ -5987,8 +6029,8 @@ a{color:var(--color-neutral-200);text-decoration:none}a:hover{color:var(--color-
 </helmet>
 <div ref="{{ rootRef }}" style="position:relative; background:var(--color-bg); color:var(--color-text); font-family:var(--font-body), 'PingFang SC', 'Noto Sans SC', sans-serif; overflow-x:clip">
 
-  <canvas ref="{{ canvasRef }}" style="position:fixed; inset:0; width:100vw; height:100vh; z-index:70; pointer-events:none"></canvas>
-  <div ref="{{ grainRef }}" style="position:fixed; inset:0; z-index:71; pointer-events:none; opacity:0.07; mix-blend-mode:overlay"></div>
+  <canvas data-m="trail" ref="{{ canvasRef }}" style="position:fixed; inset:0; width:100vw; height:100vh; z-index:70; pointer-events:none"></canvas>
+  <div data-m="grain" ref="{{ grainRef }}" style="position:fixed; inset:0; z-index:71; pointer-events:none; opacity:0.07; mix-blend-mode:overlay"></div>
 
   <header style="position:fixed; top:0; left:0; right:0; z-index:80; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:14px clamp(20px,4vw,56px); background:linear-gradient(var(--color-bg) 40%, transparent)">
     <a href="#top" style="display:flex; align-items:center; gap:10px; color:var(--color-text)">
@@ -6009,19 +6051,20 @@ a{color:var(--color-neutral-200);text-decoration:none}a:hover{color:var(--color-
     <div style="position:sticky; top:0; height:100vh; overflow:hidden">
 
       <div data-m="hero-text" style="position:absolute; left:clamp(20px,5vw,72px); top:0; bottom:0; width:min(52vw, 760px); display:flex; flex-direction:column; justify-content:center; padding-top:64px; box-sizing:border-box; transform:translateX(calc(var(--h, 0) * -40vw)) rotate(calc(var(--h, 0) * -6deg)); opacity:calc(1 - var(--h, 0) * 1.6); pointer-events:none">
-        <span style="font-family:'Long Cang', cursive; font-size:clamp(22px,2vw,30px); color:var(--color-accent); transform:rotate(-3deg); transform-origin:left; margin-bottom:2vh">第 1 页 · 10 月 29 日</span>
-        <h1 style="margin:0; font-weight:500; font-size:clamp(60px, min(9.5vw, 17vh), 168px); line-height:1.02; letter-spacing:-0.04em">
-          <span style="display:block">别凭感觉，</span>
-          <span style="position:relative; display:inline-block">记下来。
+        <span style="display:inline-flex; align-self:flex-start; align-items:center; gap:8px; height:30px; padding:0 14px; margin-bottom:3vh; border:1px solid color-mix(in oklch, var(--color-accent) 45%, transparent); border-radius:15px; font-size:13px; letter-spacing:0.06em; color:var(--color-accent)"><i class="ph ph-barbell" style="font-size:16px"></i>微信小程序 · 力量训练记录本</span>
+        <h1 style="margin:0; font-weight:500; font-size:clamp(56px, min(8vw, 15vh), 144px); line-height:1.02; letter-spacing:-0.04em">
+          <span style="display:block">记下每一组，</span>
+          <span style="position:relative; display:inline-block">练出薄肌。
             <svg sc-camel-view-box="0 0 300 120" sc-camel-preserve-aspect-ratio="none" style="position:absolute; left:-6%; top:-12%; width:104%; height:128%; overflow:visible"><path d="M24,74 C8,34 118,6 210,12 C292,18 304,70 252,96 C190,124 58,118 22,88 C6,72 30,38 86,28" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
           </span>
         </h1>
         <div style="display:flex; align-items:flex-start; gap:10px; margin:1vh 0 0 clamp(120px,22vw,360px); transform:rotate(-2deg)">
           <svg sc-camel-view-box="0 0 80 50" style="width:64px; height:40px; flex:none; overflow:visible"><path d="M74,46 C56,40 30,30 12,10 M10,26 L10,8 L28,10" fill="none" stroke="var(--color-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-          <span style="font-family:'Long Cang', cursive; font-size:clamp(22px,2vw,30px); line-height:1.2; color:var(--color-accent)">这才是重点</span>
+          <span style="font-family:'Long Cang', cursive; font-size:clamp(22px,2vw,30px); line-height:1.2; color:var(--color-accent)">别凭感觉，记下来</span>
         </div>
-        <p style="margin:3vh 0 0; max-width:26em; font-size:clamp(15px,1.25vw,18px); line-height:1.75; color:var(--color-neutral-300)">薄肌日记是一本放在微信里的训练本。按计划练，两下记一组，下一次比这一次多一点。有一定肌肉量、体脂又降下来的样子，就是这么一页一页记出来的。</p>
-        <div style="display:flex; align-items:center; gap:10px; margin-top:3vh; font-size:13px; color:var(--color-neutral-400)"><i class="ph ph-arrow-down" style="font-size:18px; color:var(--color-accent)"></i>往下翻</div>
+        <p style="margin:3vh 0 0; max-width:26em; font-size:clamp(15px,1.25vw,18px); line-height:1.75; color:var(--color-neutral-300)">不知道今天练什么？记不住上次做了多少？薄肌日记是放在微信里的训练本：按计划练，两下记一组，进步曲线和 AI 教练告诉你下次该加多少。</p>
+        <div data-m="hero-feats" style="display:flex; flex-wrap:wrap; gap:8px 10px; margin-top:3vh; max-width:34em"><span style="display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:1px solid var(--color-divider); border-radius:16px; background:color-mix(in oklch, var(--color-surface) 70%, transparent); font-size:13px; color:var(--color-neutral-200)"><i class="ph ph-calendar-check" style="font-size:16px; color:var(--color-accent)"></i>每日训练计划</span><span style="display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:1px solid var(--color-divider); border-radius:16px; background:color-mix(in oklch, var(--color-surface) 70%, transparent); font-size:13px; color:var(--color-neutral-200)"><i class="ph ph-hand-tap" style="font-size:16px; color:var(--color-accent)"></i>两下记一组</span><span style="display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:1px solid var(--color-divider); border-radius:16px; background:color-mix(in oklch, var(--color-surface) 70%, transparent); font-size:13px; color:var(--color-neutral-200)"><i class="ph ph-chart-line-up" style="font-size:16px; color:var(--color-accent)"></i>进步曲线</span><span style="display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:1px solid var(--color-divider); border-radius:16px; background:color-mix(in oklch, var(--color-surface) 70%, transparent); font-size:13px; color:var(--color-neutral-200)"><i class="ph ph-sparkle" style="font-size:16px; color:var(--color-accent)"></i>AI 教练</span><span style="display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:1px solid var(--color-divider); border-radius:16px; background:color-mix(in oklch, var(--color-surface) 70%, transparent); font-size:13px; color:var(--color-neutral-200)"><i class="ph ph-egg" style="font-size:16px; color:var(--color-accent)"></i>蛋白质估算</span></div>
+        <div data-m="hero-cta" style="display:flex; align-items:center; gap:22px; margin-top:3.5vh"><a href="#download" data-mag="" style="pointer-events:auto; display:inline-flex; align-items:center; gap:8px; height:48px; padding:0 22px; border-radius:24px; background:var(--color-accent); color:var(--color-bg); font-size:16px; font-weight:500"><i class="ph ph-qr-code" style="font-size:20px"></i>微信扫码使用</a><span style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--color-neutral-400)"><i class="ph ph-arrow-down" style="font-size:18px; color:var(--color-accent)"></i>往下翻</span></div>
       </div>
 
       <div data-m="hero-photo" style="position:absolute; right:clamp(24px,7vw,120px); top:15vh; width:min(26vw, 340px); padding:12px 12px 44px; box-sizing:border-box; background:var(--color-neutral-100); box-shadow:var(--shadow-lg); transform:translate(calc(var(--mx, 0) * -14px + var(--h, 0) * 50vw), calc(var(--my, 0) * -10px - var(--h, 0) * 30vh)) rotate(calc(4deg + var(--h, 0) * 30deg))">
@@ -6071,6 +6114,7 @@ a{color:var(--color-neutral-200);text-decoration:none}a:hover{color:var(--color-
             <p style="margin:16px 0 0; font-size:clamp(15px,1.15vw,17px); line-height:36px; color:var(--color-neutral-200)">{{ c.body }}</p>
             <div style="margin-top:14px; font-family:'Long Cang', cursive; font-size:clamp(22px,1.8vw,28px); color:var(--color-accent); transform:rotate(-2deg); transform-origin:left">— {{ c.note }}</div>
           </div>
+          <div data-m="shot" style="display:none"><img src="shots/{{ c.num }}.webp" alt="{{ c.title }}" loading="lazy" width="540" height="1174"></div>
         </div>
       </sc-for>
 
@@ -6159,7 +6203,7 @@ a{color:var(--color-neutral-200);text-decoration:none}a:hover{color:var(--color-
       <h2 style="margin:0; font-size:clamp(36px,4.2vw,68px); font-weight:500; line-height:1.1; letter-spacing:-0.03em">练的人，练的日子。</h2>
       <span style="font-family:'Long Cang', cursive; font-size:28px; color:var(--color-accent); transform:rotate(-2deg)">训练本里的几页</span>
     </div>
-    <div style="position:relative; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:clamp(24px,4vw,64px); align-items:start">
+    <div data-m="wall" style="position:relative; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:clamp(24px,4vw,64px); align-items:start">
       <sc-for list="{{ photos }}" as="ph" hint-placeholder-count="3">
         <div style="padding:12px 12px 52px; background:var(--color-neutral-100); box-shadow:var(--shadow-lg); margin-top:{{ ph.mt }}; transform:translateY(calc((1 - var(--p, 1)) * {{ ph.dy }})) rotate(calc({{ ph.rot }} + var(--mx, 0) * {{ ph.sw }})); position:relative">
           <div style="width:100%; aspect-ratio:{{ ph.ar }}; color:var(--color-neutral-700)"><div style="display:{{ ph.a1 }}; width:100%; height:100%; background-color:var(--color-neutral-100); background-image:radial-gradient(color-mix(in oklch, var(--color-neutral-500) 30%, transparent) 1px, transparent 1.2px); background-size:18px 18px"><svg sc-camel-view-box="0 0 400 500" style="display:block; width:100%; height:100%" aria-label="六周卧推重量曲线的手绘图">
@@ -6222,7 +6266,7 @@ a{color:var(--color-neutral-200);text-decoration:none}a:hover{color:var(--color-
       <span style="position:relative; font-size:clamp(110px,15vw,250px); color:var(--color-accent)"><span data-pg="">130</span><span style="font-size:0.32em; margin-left:8px">g</span>
         <svg sc-camel-view-box="0 0 300 20" sc-camel-preserve-aspect-ratio="none" style="position:absolute; left:0; bottom:-6%; width:100%; height:18px; overflow:visible"><path d="M4,12 C60,4 120,16 180,8 C230,2 270,12 296,6" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
       </span>
-      <span style="font-size:28px; color:var(--color-accent); transform:rotate(-4deg); align-self:flex-start; margin-top:3vh">← 左右动一动鼠标</span>
+      <span data-m="mouse-tip" style="font-size:28px; color:var(--color-accent); transform:rotate(-4deg); align-self:flex-start; margin-top:3vh">← 左右动一动鼠标</span>
     </div>
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px 28px; font-size:14px; color:var(--color-neutral-300)">
       <span style="display:flex; align-items:center; gap:8px"><i class="ph ph-egg" style="font-size:22px; color:var(--color-accent)"></i>鸡蛋</span>
@@ -6301,22 +6345,25 @@ class Component extends DCLogic {
   JUMPS = [['今日首页'], ['训练录入'], ['历史与进步曲线'], ['AI 对话', 'AI 分析报告'], ['首次隐私授权', '功能开关', '个人资料与目标']];
   OL = [['10/06', '40 × 6', '', '今天：40 公斤，6 次'], ['10/09', '40 × 7', '+1 次', '重量加不上？多做一次'], ['10/13', '40 × 8', '+1 次', '再多一次，也算'], ['10/16', '42.5 × 6', '+2.5', '次数够了，加 2.5'], ['10/20', '45 × 6', '+2.5', '一个月，+5 公斤']];
   componentDidMount() {
-    if (this.frameRef.current) this.frameRef.current.src = (window.__resources && window.__resources.proto) || './proto-embed.html';
+    this.mq = matchMedia('(max-width: 760px)'); this.lite = this.mq.matches;
+    this.onMq = () => location.reload(); this.mq.addEventListener('change', this.onMq);
+    if (this.frameRef.current && !this.lite) this.frameRef.current.src = (window.__resources && window.__resources.proto) || './proto-embed.html';
     const W = () => innerWidth, H = () => innerHeight;
     this.m = { x: -9999, y: -9999 }; this.s = { ...this.m }; this.trail = [];
-    this.onMove = e => { if (this.m.x < -1000) { this.s.x = e.clientX; this.s.y = e.clientY; } this.m.x = e.clientX; this.m.y = e.clientY; };
+    this.onMove = e => { if (e.pointerType !== 'mouse') return; if (this.m.x < -1000) { this.s.x = e.clientX; this.s.y = e.clientY; } this.m.x = e.clientX; this.m.y = e.clientY; };
     window.addEventListener('pointermove', this.onMove);
     const g = document.createElement('canvas'); g.width = g.height = 160; const gx = g.getContext('2d'), gd = gx.createImageData(160, 160);
     for (let i = 0; i < gd.data.length; i += 4) { const v = Math.random() * 255; gd.data[i] = gd.data[i + 1] = gd.data[i + 2] = v; gd.data[i + 3] = 255; }
     gx.putImageData(gd, 0, 0); if (this.grainRef.current) this.grainRef.current.style.backgroundImage = `url(${g.toDataURL()})`;
     const cv = this.canvasRef.current, ctx = cv.getContext('2d');
-    const size = () => { const d = devicePixelRatio || 1; cv.width = W() * d; cv.height = H() * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    const size = () => { if (this.lite) return; const d = devicePixelRatio || 1; cv.width = W() * d; cv.height = H() * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
     size(); this.onResize = size; window.addEventListener('resize', size);
     const root = this.rootRef.current;
     const lime = getComputedStyle(root).getPropertyValue('--color-accent').trim() || '#c6f432';
     const cl = v => Math.max(0, Math.min(1, v)), ease = t => 1 - Math.pow(1 - t, 3);
     let n = 0;
     const loop = () => {
+      if (this.lite) return;
       this.raf = requestAnimationFrame(loop);
       if (++n % 40 === 0) this.fit();
       const still = this.props.reduceMotion, vw = W(), vh = H(), now = performance.now();
@@ -6374,8 +6421,24 @@ class Component extends DCLogic {
       }
     };
     loop();
+    if (this.lite) this.reveal(root);
   }
-  componentWillUnmount() { cancelAnimationFrame(this.raf); window.removeEventListener('pointermove', this.onMove); window.removeEventListener('resize', this.onResize); }
+  reveal(root) {
+    root.setAttribute('data-lite', '');
+    const show = el => {
+      el.setAttribute('data-in', '');
+      if (el.id === 'method') { let s = 0; this.olTimer = setInterval(() => { s += 1; this.setState({ ol: s }); if (s >= 4) clearInterval(this.olTimer); }, 700); }
+      if (el.hasAttribute('data-protein')) this.countUp(el);
+    };
+    this.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { show(e.target); this.io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    root.querySelectorAll('[data-m="hero-text"] > *, [data-m="hero-photo"], [data-m="hero-note"], [data-chap] > div:first-child, [data-m="shot"], section h2, [data-enter], [data-pin]').forEach(el => this.io.observe(el));
+  }
+  countUp(el) {
+    const xs = el.querySelectorAll('[data-kg],[data-pg]'), t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 1400), v = Math.round(100 + 30 * (1 - Math.pow(1 - k, 3))); xs.forEach(x => x.textContent = v); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); clearInterval(this.olTimer); if (this.io) this.io.disconnect(); this.mq.removeEventListener('change', this.onMq); window.removeEventListener('pointermove', this.onMove); window.removeEventListener('resize', this.onResize); }
   frameDoc() { try { return this.frameRef.current && this.frameRef.current.contentDocument; } catch (e) { return null; } }
   fit() {
     const f = this.frameRef.current, d = this.frameDoc(); if (!f || !d || !d.body) return;
