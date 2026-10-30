@@ -1,5 +1,6 @@
 // 我的：登录 / 头像昵称、公告栏、目标与身体数据（弹层修改）、训练计划 / 体检 / 提醒 / 功能开关 / 积分 / 数据与账号 / AI 服务入口
 import { getState, setState } from '../../store/index';
+import { records } from '../../store/records';
 import { storePage, update } from '../../store/connect';
 import { notify, setNumber } from '../../store/actions';
 import type { AppState } from '../../store/state';
@@ -31,6 +32,7 @@ function buildView(s: AppState, busy: boolean) {
   const rows: [string, string, string, string?][] = [
     ['plan', '训练计划', s.plan.map(d => d.day).join(' / ') + ' · ' + [...s.sched.days].sort((a, b) => a - b).map(d => WD[d].slice(1)).join('、')],
     ['exercises', '动作库', '常用动作 · 步骤和示意图'],
+    ...(F.diary ? [['diary', '手记', records.diary.length ? `${records.diary.length} 条 · 最近 ${records.diary[0].date.slice(5).replace('-', '/')}` : '随手记 · AI 帮你整理'] as [string, string, string]] : []),
     ['health', '体检报告', s.health ? '已上传 · 计划已调整' : '选填 · 让计划更贴合', s.health ? C.accent300 : undefined],
     ['remind', '提醒与日历', g.paused ? '休息中' : (g.tRem ? g.tTime + ' · 开' : '提醒已关') + (g.calAt ? ' · 已加日历' : '')],
     ['features', '功能开关', `可选功能开了 ${FEATS.filter(([k]) => F[k]).length} / ${FEATS.length}`],

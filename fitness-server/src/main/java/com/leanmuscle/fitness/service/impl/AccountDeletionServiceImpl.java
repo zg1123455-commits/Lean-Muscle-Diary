@@ -31,6 +31,7 @@ public class AccountDeletionServiceImpl implements AccountDeletionService {
     private final AiChatService aiChatService;
     private final PrivacyService privacyService;
     private final FeedbackService feedbackService;
+    private final DiaryService diaryService;
 
     /** 每天 03:30 执行；多实例时用 Redis 锁保证只有一个实例在跑 */
     @Override
@@ -57,6 +58,7 @@ public class AccountDeletionServiceImpl implements AccountDeletionService {
         fileService.deleteByUser(id);
         aiChatService.deleteLogsByUser(id);
         feedbackService.deleteByUser(id);
+        diaryService.deleteByUser(id);
         privacyService.anonymizeUser(id);
         // 匿名化：updateById 会跳过 null 字段，所以用 UpdateWrapper 显式置空
         appUserMapper.update(null, new LambdaUpdateWrapper<AppUser>().eq(AppUser::getId, id)

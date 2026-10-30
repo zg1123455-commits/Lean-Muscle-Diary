@@ -86,7 +86,7 @@ function buildView(s: AppState, ui: HomeUi) {
     rings,
     sub: `${d.sub} · ${d.ex.length} 个动作 · ${all} 组`,
     btn: s.wFin ? '查看今天的训练' : done ? '继续训练' : info.rest ? `今天也想练 · 提前练${d.day}` : '开始训练',
-    fDiet: F.diet, fGame: F.game, fQuick: F.quick, fChat: F.chat,
+    fDiet: F.diet, fGame: F.game, fQuick: F.quick, fChat: F.chat, fDiary: F.diary && !simple,
     protein: String(totals.p), proteinT: `/ ${T.p} g 蛋白质`, proteinPct: Math.min(100, Math.round(totals.p / T.p * 100)),
     weekText: `${nDone} / ${nPlan}`, week,
     streak: g.paused ? `休息周 · 不影响连续周数 · 保护卡 ${g.cards} 张` : `连续 ${g.weeks} 周按计划完成 · 保护卡 ${g.cards} 张` + (cards ? ` · 再 ${cards} 周送 1 张` : ''),
@@ -169,6 +169,7 @@ Page(storePage({
     if (intent === 'pain') setSheet(this, { pain: true }, SHEETS);
   },
   onPain() { setSheet(this, { pain: true }, SHEETS); },
+  onDiary() { wx.navigateTo({ url: '/pages/diary/index?new=1' }); },
   onPainClose() { setSheet(this, { pain: false }, SHEETS); },
 
   // ── 每周测量

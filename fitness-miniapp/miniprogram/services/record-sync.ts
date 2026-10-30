@@ -41,7 +41,7 @@ export function cacheRecords(): void {
   if (cacheTimer != null) clearTimeout(cacheTimer);
   cacheTimer = setTimeout(() => {
     cacheTimer = null;
-    try { wx.setStorageSync(CACHE_KEY, { workouts: records.workouts, meals: records.meals, body: records.body }); } catch (e) { /* 存储满了，下次登录从服务端拉 */ }
+    try { wx.setStorageSync(CACHE_KEY, { workouts: records.workouts, meals: records.meals, body: records.body, diary: records.diary }); } catch (e) { /* 存储满了，下次登录从服务端拉 */ }
   }, 500) as unknown as number;
 }
 

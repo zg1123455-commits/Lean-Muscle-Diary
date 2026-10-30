@@ -3,6 +3,7 @@
 // - 页面在 onLoad 里 subscribe，onUnload 里取消；页面隐藏时不重算，回到前台再刷新
 import { emptySets, initialState, PERSIST_KEYS } from './state';
 import type { AppState } from './state';
+import { FEATS } from '../utils/constants';
 
 const STORAGE_KEY = 'fitness-state';
 const LEGACY_KEY = 'fit-app-v2';
@@ -28,6 +29,9 @@ function load(): AppState {
       // 嵌套对象逐项合并，避免旧数据缺字段
       (['game', 'sched', 'profile', 'api', 'body', 'supp', 'feat'] as const).forEach(k => { (s as any)[k] = { ...(d as any)[k], ...((saved as any)[k] || {}) }; });
       if (!Array.isArray(s.game.pain)) s.game.pain = [];
+      // 精简模式（可选功能全关）的用户：新版本加的可选功能也默认关，保持精简
+      const sf = (saved as any).feat;
+      if (sf && Object.keys(sf).length && Object.values(sf).every(v => v === false)) FEATS.forEach(([k]) => { if (!(k in sf)) s.feat[k] = false; });
       if (!Array.isArray(s.wSets) || s.wSets.length < 12) s.wSets = emptySets();
     }
   } catch (e) {

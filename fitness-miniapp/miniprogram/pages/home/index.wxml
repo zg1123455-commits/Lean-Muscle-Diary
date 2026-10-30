@@ -103,6 +103,10 @@
       <text class="pain-entry-t">身体哪里不舒服？</text>
       <text class="pain-entry-d">标记后相关动作自动暂停 ›</text>
     </view>
+    <view wx:if="{{fDiary}}" class="pain-entry" bindtap="onDiary" hover-class="entry-press" hover-stay-time="100">
+      <text class="pain-entry-t">写一句手记</text>
+      <text class="pain-entry-d">练得怎么样、哪里酸 ›</text>
+    </view>
 
     <!-- 每周测量 -->
     <view wx:if="{{weeklyOn}}" class="weekly" bindtap="onWeekly" hover-class="entry-press" hover-stay-time="100">

@@ -31,7 +31,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class AiChatServiceImpl implements AiChatService {
     /** 需要过内容安全检测的场景（用户自由输入的文字） */
-    private static final Set<String> CHECK_SCENES = Set.of("chat", "meal_text", "meal_voice");
+    private static final Set<String> CHECK_SCENES = Set.of("chat", "meal_text", "meal_voice", "diary_tidy");
     /** 读体检报告：图片用途为 health，需要健康信息授权，读完删除原图 */
     private static final String HEALTH_SCENE = "health_read";
     private static final Set<String> ROLES = Set.of("user", "assistant", "system");

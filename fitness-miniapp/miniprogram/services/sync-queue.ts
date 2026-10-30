@@ -3,14 +3,16 @@
 // 服务端按客户端 ID 幂等，重复发送不会重复记录。
 import { api, getSession, ApiError } from './request';
 
-import type { BodyRecord as BodyDayDto, MealRecord as MealDto, WorkoutRecord as WorkoutDto } from '../store/records';
+import type { BodyRecord as BodyDayDto, DiaryRecord as DiaryDto, MealRecord as MealDto, WorkoutRecord as WorkoutDto } from '../store/records';
 
 type Op =
   | { k: 'workout'; key: string; body: WorkoutDto }
   | { k: 'workoutDel'; key: string; cid: string }
   | { k: 'meal'; key: string; body: MealDto }
   | { k: 'mealDel'; key: string; cid: string }
-  | { k: 'body'; key: string; body: BodyDayDto };
+  | { k: 'body'; key: string; body: BodyDayDto }
+  | { k: 'diary'; key: string; body: DiaryDto }
+  | { k: 'diaryDel'; key: string; cid: string };
 
 const QKEY = 'fit-queue';
 let queue: Op[] = (() => { try { return wx.getStorageSync(QKEY) || []; } catch (e) { return []; } })();
@@ -30,6 +32,8 @@ export const deleteWorkout = (cid: string) => enqueue({ k: 'workoutDel', key: 'w
 export const saveMeal = (m: MealDto) => enqueue({ k: 'meal', key: 'm:' + m.clientId, body: m });
 export const deleteMeal = (cid: string) => enqueue({ k: 'mealDel', key: 'm:' + cid, cid });
 export const saveBody = (b: BodyDayDto) => enqueue({ k: 'body', key: 'b:' + b.date, body: b });
+export const saveDiary = (d: DiaryDto) => enqueue({ k: 'diary', key: 'd:' + d.clientId, body: d });
+export const deleteDiary = (cid: string) => enqueue({ k: 'diaryDel', key: 'd:' + cid, cid });
 
 async function send(op: Op) {
   switch (op.k) {
@@ -38,6 +42,8 @@ async function send(op: Op) {
     case 'meal': return api('POST', '/api/meals', op.body);
     case 'mealDel': return api('DELETE', '/api/meals/' + encodeURIComponent(op.cid));
     case 'body': return api('PUT', '/api/body', op.body);
+    case 'diary': return api('POST', '/api/diary', op.body);
+    case 'diaryDel': return api('DELETE', '/api/diary/' + encodeURIComponent(op.cid));
   }
 }
 
@@ -61,13 +67,14 @@ export function flush(): Promise<void> {
   return flushing;
 }
 
-/** 拉取全部记录（训练、身体 400 天；饮食 35 天，用于「常吃」和报告） */
+/** 拉取全部记录（训练、身体、手记 400 天；饮食 35 天，用于「常吃」和报告） */
 export async function loadAll() {
   await flush();
-  const [workouts, meals, body] = await Promise.all([
+  const [workouts, meals, body, diary] = await Promise.all([
     api<WorkoutDto[]>('GET', '/api/workouts?days=400'),
     api<MealDto[]>('GET', '/api/meals?days=35'),
-    api<BodyDayDto[]>('GET', '/api/body?days=400')
+    api<BodyDayDto[]>('GET', '/api/body?days=400'),
+    api<DiaryDto[]>('GET', '/api/diary?days=400').catch(() => undefined) // 旧版后端没有手记接口时不影响其他记录
   ]);
-  return { workouts, meals, body };
+  return { workouts, meals, body, diary };
 }

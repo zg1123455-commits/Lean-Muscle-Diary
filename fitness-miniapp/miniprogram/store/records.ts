@@ -9,6 +9,8 @@ import { oneDecimal, signed, thousands } from '../utils/format';
 export interface SetRecord { w: number; r: number; f: string }
 export interface ExerciseRecord { name: string; lo: number; hi: number; big: boolean; sets: SetRecord[] }
 export interface WorkoutRecord { id?: string; clientId: string; date: string; dayName: string; planIndex: number; kcal: number; durationMin: number; exercises: ExerciseRecord[] }
+/** 一条手记：心情 0–4；tags / summary / advice 是 AI 整理的结果 */
+export interface DiaryRecord { clientId: string; date: string; text: string; mood: number | null; tags: string[]; summary: string | null; advice: string | null }
 export interface MealRecord { id?: string; clientId: string; date: string; slot: string; text: string; protein: number; kcal: number; source: string; fat?: number | null; carb?: number | null; fiber?: number | null }
 export interface BodyRecord {
   date: string; weight: number | null; bf: number | null; steps: number | null; sleep: number | null; cardio: number | null;
@@ -41,6 +43,8 @@ class RecordStore {
   workouts: WorkoutRecord[] = [];
   meals: MealRecord[] = [];
   body: BodyRecord[] = [];
+  /** 手记（新的在前） */
+  diary: DiaryRecord[] = [];
   /** 本机缓存或服务端的记录已经就绪（新装还没拉到记录前不做周结算） */
   ready = false;
   /** 第一条记录的日期 */
@@ -130,7 +134,8 @@ class RecordStore {
   workoutByClientId(cid: string): WorkoutRecord | null { return this.workouts.find(w => w.clientId === cid) || null; }
 
   // ── 写入（每次都重算派生数据）
-  setAll(r: { workouts?: WorkoutRecord[]; meals?: MealRecord[]; body?: BodyRecord[] }) {
+  setAll(r: { workouts?: WorkoutRecord[]; meals?: MealRecord[]; body?: BodyRecord[]; diary?: DiaryRecord[] }) {
+    if (r.diary) this.diary = r.diary.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     if (r.workouts) this.workouts = r.workouts.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     if (r.meals) this.meals = r.meals.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     if (r.body) this.body = r.body.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -140,6 +145,8 @@ class RecordStore {
   removeWorkout(cid: string) { this.setAll({ workouts: this.workouts.filter(x => x.clientId !== cid) }); }
   upsertMeal(m: MealRecord) { this.setAll({ meals: [...this.meals.filter(x => x.clientId !== m.clientId), m] }); }
   removeMeal(cid: string) { this.setAll({ meals: this.meals.filter(x => x.clientId !== cid) }); }
+  upsertDiary(d: DiaryRecord) { this.setAll({ diary: [d, ...this.diary.filter(x => x.clientId !== d.clientId)] }); }
+  removeDiary(cid: string) { this.setAll({ diary: this.diary.filter(x => x.clientId !== cid) }); }
   upsertBody(b: BodyRecord) { this.setAll({ body: [...this.body.filter(x => x.date !== b.date), b] }); }
 
   // ── 派生数据

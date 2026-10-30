@@ -1,0 +1,36 @@
+<view class="page">
+  <nav-bar title="手记" back="{{true}}"/>
+  <view class="page-body body">
+    <view class="btn-primary" bindtap="onNew" hover-class="press" hover-stay-time="100">+ 写一条</view>
+    <scroll-view class="tags" scroll-x enhanced show-scrollbar="{{false}}">
+      <view wx:for="{{tags}}" wx:key="t" class="tag" style="border-color:{{item.bd}};color:{{item.fg}};background:{{item.bg}}" data-t="{{item.t}}" bindtap="onTag">{{item.l}}</view>
+    </scroll-view>
+    <text wx:if="{{empty}}" class="empty">{{empty}}</text>
+    <view wx:for="{{groups}}" wx:for-item="g" wx:key="m" class="group">
+      <text class="g-l">{{g.l}}</text>
+      <view wx:for="{{g.items}}" wx:key="id" class="card">
+        <view class="c-head"><text class="c-day">{{item.day}}</text><text class="c-mood">{{item.mood}}</text></view>
+        <text class="c-text" data-id="{{item.id}}" bindtap="onEdit">{{item.text}}</text>
+        <view wx:if="{{item.tags.length}}" class="c-tags"><text wx:for="{{item.tags}}" wx:for-item="t" wx:key="*this" class="c-tag">{{t}}</text></view>
+        <view wx:if="{{item.summary}}" class="ai">
+          <text class="ai-s">{{item.summary}}</text>
+          <text wx:if="{{item.advice}}" class="ai-a">建议：{{item.advice}}</text>
+        </view>
+        <view class="c-foot">
+          <text wx:if="{{item.canTidy}}" class="c-tidy" data-id="{{item.id}}" bindtap="onTidy">{{item.busy ? 'AI 正在整理…' : '✦ AI 整理'}}</text>
+          <text class="c-del" data-id="{{item.id}}" bindtap="onDelete">删除</text>
+        </view>
+      </view>
+    </view>
+    <text class="priv">手记保存在手机里并同步到我们的服务器；点「AI 整理」时只把这一条正文发给 AI 服务商。注销账号时删除。</text>
+  </view>
+
+  <view wx:if="{{editing}}" class="mask" bindtap="onCancel"></view>
+  <view wx:if="{{editing}}" class="sheet">
+    <text class="s-t">{{editing.isNew ? '写一条手记' : '改手记'}}</text>
+    <textarea class="ta" value="{{editing.text}}" bindinput="onText" maxlength="{{max}}" focus="{{editing.isNew}}" placeholder="今天卧推状态不错，左肩有点酸；昨晚只睡了 5 小时…" placeholder-class="ph" show-confirm-bar="{{false}}" cursor-spacing="120"/>
+    <view class="moods"><text class="m-l">心情</text><view wx:for="{{moods}}" wx:key="i" class="mood {{item.on ? 'on' : ''}}" data-i="{{item.i}}" bindtap="onMood">{{item.e}}</view></view>
+    <view class="s-btns"><view class="s-cancel" bindtap="onCancel">取消</view><view class="s-save" bindtap="onSave">保存</view></view>
+  </view>
+  <toast/>
+</view>
