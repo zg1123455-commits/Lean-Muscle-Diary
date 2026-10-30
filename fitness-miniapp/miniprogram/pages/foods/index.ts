@@ -65,7 +65,7 @@ Page({
     const n = nutrientsOf(c.f, c.g);
     this.setData({
       sel: {
-        name: c.f.name, cat: c.f.category, alias: (c.f.aliases || []).join('、'),
+        name: c.f.name, sub: c.f.category + ((c.f.aliases || []).length ? ` · 也叫 ${c.f.aliases.join('、')}` : ''),
         per100: NUTRIENTS.map(([k, l, u]) => ({ l, v: `${c.f.per100[k]} ${u}` })),
         units: [...c.f.units.map((x, i) => ({ i, l: `${x.u}（${x.g} 克）`, ...chipColors(c.unit === i, C.n400) })), { i: -1, l: '按克', ...chipColors(c.unit < 0, C.n400) }],
         byGram: c.unit < 0, n: oneDecimal(c.n), g: Math.round(c.g),

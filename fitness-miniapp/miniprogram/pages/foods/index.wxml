@@ -23,7 +23,7 @@
   <!-- 选份量 -->
   <view wx:if="{{sel}}" class="mask" bindtap="onSelClose"></view>
   <view wx:if="{{sel}}" class="sheet">
-    <view class="s-head"><text class="s-name">{{sel.name}}</text><text class="s-cat">{{sel.cat}}<block wx:if="{{sel.alias}}"> · 也叫 {{sel.alias}}</block></text></view>
+    <view class="s-head"><text class="s-name">{{sel.name}}</text><text class="s-cat">{{sel.sub}}</text></view>
     <text class="s-sec">每 100 克</text>
     <view class="grid"><view wx:for="{{sel.per100}}" wx:key="l" class="cell"><text class="cell-v">{{item.v}}</text><text class="cell-l">{{item.l}}</text></view></view>
     <text class="s-sec">吃了多少</text>
