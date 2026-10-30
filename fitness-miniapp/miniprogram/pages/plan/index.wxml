@@ -1,35 +1,34 @@
 <view class="page">
   <nav-bar title="训练计划" back="{{true}}"/>
   <view class="page-body body">
-    <view class="head"><text class="head-t">每周安排</text><text class="head-s">{{schedTxt}}</text></view>
+    <view class="intro">
+      <view class="intro-top"><text class="intro-t">{{summary}}</text><view class="intro-btn" bindtap="onTemplate" hover-class="press-light" hover-stay-time="100">换模板</view></view>
+      <text class="intro-d">训练日 = 每次练哪几个动作；下面的一周安排决定哪天练哪个训练日。</text>
+    </view>
+
+    <view class="sec"><text class="sec-t">① 一周怎么练</text><text class="sec-d">点某一天，选练哪个训练日或休息</text></view>
     <view class="week">
-      <view wx:for="{{week}}" wx:key="wd" class="wk" data-wd="{{item.wd}}" bindtap="onWeekday" hover-class="press-light" hover-stay-time="100">
-        <text class="wk-l">{{item.l}}</text>
-        <text class="wk-v" style="color:{{item.fg}};border-color:{{item.bd}}">{{item.v}}</text>
-        <view class="chev"><svg-icon name="caretRight" color="{{chevColor}}" size="12"/></view>
+      <view wx:for="{{week}}" wx:key="wd" class="wk {{item.rest ? 'rest' : ''}}" data-wd="{{item.wd}}" bindtap="onWeekday" hover-class="wk-press" hover-stay-time="100">
+        <text class="wk-l">{{item.short}}</text>
+        <text class="wk-v">{{item.v}}</text>
       </view>
     </view>
-    <view wx:if="{{recOn}}" class="use-rec" bindtap="onUseRec">{{recTxt}}</view>
+    <view wx:if="{{recOn}}" class="use-rec" bindtap="onUseRec">{{recTxt}} ›</view>
 
-    <view class="head head-gap"><text class="head-t">训练日</text><text class="head-link" bindtap="onTemplate">换一套模板 ›</text></view>
-    <view wx:for="{{days}}" wx:for-item="d" wx:key="i" class="pd divider-fade">
-      <view class="pd-head">
-        <view class="pd-main" data-i="{{d.i}}" bindtap="onToggle">
-          <text class="pd-day">{{d.day}}</text>
-          <text class="pd-sub">{{d.sub}} · {{d.cnt}}</text>
-          <view class="chev" style="transform:{{d.chev}}"><svg-icon name="caretRight" color="{{chevColor}}" size="12"/></view>
-        </view>
-        <view class="pd-more" data-i="{{d.i}}" bindtap="onDayMenu" hover-class="press-light" hover-stay-time="100"><svg-icon name="dots" color="#e4e7f5" size="18"/></view>
+    <view class="sec"><text class="sec-t">② 每个训练日练什么</text><text class="sec-d">点动作可以改组数次数</text></view>
+    <view wx:for="{{days}}" wx:for-item="d" wx:key="i" class="card">
+      <view class="c-head">
+        <view class="c-name"><text class="c-day">{{d.day}}</text><text wx:if="{{d.sub}}" class="c-sub">{{d.sub}}</text></view>
+        <view class="c-edit" data-i="{{d.i}}" bindtap="onDayMenu" hover-class="press-light" hover-stay-time="100">编辑</view>
       </view>
-      <view wx:if="{{d.open}}" class="pd-list">
-        <view wx:for="{{d.list}}" wx:for-item="e" wx:key="k" class="pe" data-di="{{d.i}}" data-ei="{{e.k}}" bindtap="onEdit" hover-class="press-light" hover-stay-time="100">
-          <text class="pe-tag" style="color:{{e.tagFg}}">{{e.tag}}</text>
-          <text class="pe-n">{{e.n}}</text>
-          <text class="pe-v">{{e.v}}</text>
-          <text class="pe-edit">改</text>
-        </view>
-        <view class="pd-add" data-di="{{d.i}}" bindtap="onAdd" hover-class="pd-add-press" hover-stay-time="100">+ 添加动作</view>
+      <text class="c-when" style="color:{{d.whenFg}}">{{d.when}}</text>
+      <view wx:for="{{d.list}}" wx:for-item="e" wx:key="k" class="pe" data-di="{{d.i}}" data-ei="{{e.k}}" bindtap="onEdit" hover-class="press-light" hover-stay-time="100">
+        <text class="pe-i">{{e.k + 1}}</text>
+        <text class="pe-n">{{e.n}}</text>
+        <text class="pe-v">{{e.v}}</text>
+        <text class="pe-tag" style="color:{{e.tagFg}}">{{e.tag}}</text>
       </view>
+      <view class="pd-add" data-di="{{d.i}}" bindtap="onAdd" hover-class="pd-add-press" hover-stay-time="100">+ 加动作</view>
     </view>
     <view wx:if="{{canAdd}}" class="pd-add day-add" bindtap="onAddDay" hover-class="pd-add-press" hover-stay-time="100">+ 新增训练日</view>
   </view>

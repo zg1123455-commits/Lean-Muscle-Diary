@@ -54,7 +54,7 @@ async function builtin(req: AiRequest): Promise<string> {
   const used = quotaUsed();
   if (used >= dailyFree) throw new Error(`今天的 ${dailyFree} 次免费额度用完了，明天 0 点恢复`);
   const msgs: { role: string; content: string | { type: string; text?: string; fileId?: string }[] }[] = [];
-  if (req.context) msgs.push({ role: 'system', content: req.context.slice(0, 1500) });
+  if (req.context) msgs.push({ role: 'system', content: req.context.slice(0, 3000) });
   for (const m of req.messages) {
     if (typeof m.content === 'string') { msgs.push({ role: m.role, content: m.content }); continue; }
     const parts: { type: string; text?: string; fileId?: string }[] = [];

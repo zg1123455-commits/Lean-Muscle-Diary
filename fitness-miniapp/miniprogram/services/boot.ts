@@ -277,7 +277,7 @@ export async function pullCloud(): Promise<boolean> {
   if (!snap || !snap.data || getState().onboarded) return false;
   const j = JSON.parse(snap.data);
   RECORD_KEYS.forEach(k => delete j[k]);
-  delete j.health; delete j.chat; // 旧版本快照里可能有
+  delete j.health; delete j.chat; delete j.chats; // 旧版本快照里可能有
   j.api = { ...j.api, key: getState().api.key };
   setState(st => ({ ...j, ...derived({ ...st, ...j }) }));
   return true;

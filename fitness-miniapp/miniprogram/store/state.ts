@@ -33,6 +33,8 @@ export interface Game {
 /** thinking：是否开启模型的思考模式（回答更周全，但更慢、更耗 token），内置和自带 Key 都生效 */
 export interface ApiConfig { mode: 'builtin' | 'own'; url: string; key: string; model: string; thinking?: boolean }
 export interface ChatMessage { id: number; role: 'user' | 'ai'; t: string; warn?: boolean; err?: boolean }
+/** 一次对话：标题（第一句问题）、最后对话的时间、消息（只存手机） */
+export interface ChatSession { id: string; title: string; at: number; msgs: ChatMessage[] }
 /** 休息计时：结束时间、总秒数、是否已振动提醒 */
 export interface RestTimer { end: number; total: number; buzz?: boolean }
 export interface Toast { id: number; t: string; l: string }
@@ -119,7 +121,9 @@ export interface AppState {
   health: { name: string; at: string; adj: Record<number, 'ok' | 'no'>; items: [string, string, string][]; tips: [string, string][] } | null;
 
   // ── AI 对话
-  chat: ChatMessage[];
+  /** AI 对话（新的在前）；chatId = 正在看的那次，空 = 新对话 */
+  chats: ChatSession[];
+  chatId: string;
   chatAgreed: boolean;
 
   // ── 临时（不保存）
@@ -135,7 +139,7 @@ export const PERSIST_KEYS: (keyof AppState)[] = [
   'day', 'body', 'bodyBase', 'supp', 'qc', 'meals', 'mealId', 'mealSlot', 'recs', 'recBy', 'ck', 'ckDays',
   'plan', 'sched', 'dayIdx', 'pick', 'wEx', 'wSets', 'wFin', 'wAI', 'wu', 'wuSkip', 'nxDec', 'prog', 'progAI', 'rej', 'rirSeen',
   'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'report', 'rRange', 'rFrom', 'rTo',
-  'game', 'health', 'chat', 'chatAgreed'
+  'game', 'health', 'chats', 'chatId', 'chatAgreed'
 ];
 
 /** 记录类字段（不进云端偏好快照，记录走正式接口） */
@@ -176,7 +180,7 @@ export function initialState(): AppState {
       pain: [], painLvl: 0, prot: false, rules: false
     },
     health: null,
-    chat: [], chatAgreed: false,
+    chats: [], chatId: '', chatAgreed: false,
 
     offline: false, toast: null, celebrate: null, undo: null
   };

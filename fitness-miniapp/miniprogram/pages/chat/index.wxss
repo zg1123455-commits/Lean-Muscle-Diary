@@ -31,3 +31,14 @@
 .gate-btns { display: flex; gap: var(--space-3); }
 .gate-back { flex: none; height: 52px; padding: 0 var(--space-6); color: var(--color-neutral-300); }
 .gate-ok { flex: 1; }
+.top-l { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.top-title { font-size: 14px; color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.new { margin-left: var(--space-2); color: var(--color-accent-200); }
+.hist { max-height: 50vh; overflow-y: auto; margin: 0 var(--space-6); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-divider); }
+.hist-empty { display: block; padding: var(--space-4) 0; font-size: 13px; color: var(--color-neutral-500); }
+.hist-row { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; }
+.hist-row.on .hist-t { color: var(--color-accent-200); }
+.hist-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hist-t { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-d { font-size: 12px; color: var(--color-neutral-500); }
+.hist-del { font-size: 12px; color: var(--color-neutral-500); padding: var(--space-2); }

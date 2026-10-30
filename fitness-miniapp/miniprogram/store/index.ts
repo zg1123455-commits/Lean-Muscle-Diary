@@ -29,6 +29,14 @@ function load(): AppState {
       // 嵌套对象逐项合并，避免旧数据缺字段
       (['game', 'sched', 'profile', 'api', 'body', 'supp', 'feat'] as const).forEach(k => { (s as any)[k] = { ...(d as any)[k], ...((saved as any)[k] || {}) }; });
       if (!Array.isArray(s.game.pain)) s.game.pain = [];
+      // 旧版本只有一次对话（chat）：放进历史对话
+      const old = (saved as any).chat;
+      if (Array.isArray(old) && old.length && !(saved as any).chats) {
+        const first = old.find((m: any) => m.role === 'user');
+        s.chats = [{ id: 'c' + old[0].id, title: first ? String(first.t).slice(0, 20) : '之前的对话', at: old[old.length - 1].id, msgs: old }];
+        s.chatId = s.chats[0].id;
+      }
+      delete (s as any).chat;
       // 精简模式（可选功能全关）的用户：新版本加的可选功能也默认关，保持精简
       const sf = (saved as any).feat;
       if (sf && Object.keys(sf).length && Object.values(sf).every(v => v === false)) FEATS.forEach(([k]) => { if (!(k in sf)) s.feat[k] = false; });

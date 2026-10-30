@@ -1,15 +1,23 @@
 <view class="page">
   <nav-bar title="问 AI 教练" back="{{true}}"/>
   <view class="top">
-    <text class="top-t">AI 回答仅供参考，不是医疗建议 · {{quota}}</text>
-    <view wx:if="{{has}}" class="clear" bindtap="onClear" hover-class="clear-press" hover-stay-time="100">清空</view>
+    <view class="top-l"><text class="top-title">{{title}}</text><text class="top-t">仅供参考，不是医疗建议 · {{quota}}</text></view>
+    <view class="clear" bindtap="onHist" hover-class="clear-press" hover-stay-time="100">历史 {{histN}}</view>
+    <view wx:if="{{has}}" class="clear new" bindtap="onNew" hover-class="clear-press" hover-stay-time="100">+ 新对话</view>
+  </view>
+  <view wx:if="{{histOpen}}" class="hist">
+    <text wx:if="{{!hist.length}}" class="hist-empty">还没有历史对话</text>
+    <view wx:for="{{hist}}" wx:key="id" class="hist-row {{item.on ? 'on' : ''}}">
+      <view class="hist-txt" data-id="{{item.id}}" bindtap="onOpenChat"><text class="hist-t">{{item.t}}</text><text class="hist-d">{{item.d}}</text></view>
+      <text class="hist-del" data-id="{{item.id}}" bindtap="onDelChat">删除</text>
+    </view>
   </view>
   <scroll-view scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{scrollTo}}" scroll-with-animation class="list">
     <view class="list-in">
       <block wx:if="{{empty}}">
         <view class="hello">
           <text class="hello-t">有什么想问的？</text>
-          <text class="hello-d">我能看到你的目标、今天的计划和最近的训练记录，回答会结合这些。</text>
+          <text class="hello-d">我会参考你的目标、今天的计划和饮食，以及最近 4 周的训练、2 周的饮食和身体记录来回答。</text>
         </view>
         <view class="sugs">
           <view wx:for="{{sugs}}" wx:key="*this" class="sug" data-q="{{item}}" bindtap="onSug" hover-class="sug-press" hover-stay-time="100">{{item}}</view>
