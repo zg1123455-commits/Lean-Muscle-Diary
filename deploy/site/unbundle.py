@@ -101,6 +101,27 @@ LOGIC = [
      '  componentWillUnmount() { cancelAnimationFrame(this.raf); clearInterval(this.olTimer); if (this.io) this.io.disconnect(); this.mq.removeEventListener(\'change\', this.onMq);'.replace('REVEAL', REVEAL)),
 ]
 
+# 第 05 章和常见问题按小程序现在的实际做法改写（导出稿里还是早期「只存本地」的说法），和《隐私保护指引》保持一致
+CHAP5_OLD = "['05', 'LOCAL', '-1.5deg', '只存在你的手机里', '训练、饮食、体态照片默认存在本地，照片不上传。只在你使用 AI 时发送必要字段。不做广告、排行榜和第三方追踪。', '你的身体数据，是你自己的']"
+CHAP5 = ('05', 'DATA', '-1.5deg', '你的数据，你做主',
+         '训练、饮食、身体数据和饮食照片加密传输，保存到我们的服务器；体检指标、AI 对话和身体照片只留在你的手机里。随时可以导出数据或注销账号。',
+         '不做广告、排行榜和第三方追踪')
+FAQ = [
+    ('薄肌要练什么特别的动作吗？', '不需要。持续做力量训练，逐步增加重量或次数，吃够蛋白质，按自己偏瘦还是偏胖调整总热量。薄肌日记帮你把这几件事记清楚。'),
+    ('数据存在哪里？', '训练、饮食、身体数据保存在手机里，并经加密传输同步到我们的服务器；拍照记餐的饮食照片也会上传，用于识别食物。体检报告读出的指标、AI 对话记录和身体照片只保存在手机里，不上传。'
+     '在「我的 → 数据与账号」可以导出 Excel 表格或备份文件，也可以注销账号，注销 7 天后删除服务器上的数据。'),
+    ('AI 会看到我的哪些数据？', '只有你使用 AI 功能时，才把这一次需要的内容发给 AI 服务商（DeepSeek）：你输入的文字或选的饮食、体检报告照片，'
+     '以及基本资料和相关的训练、饮食、身体数据摘要。不发送微信身份标识、头像和昵称。填了自己的 API Key 时，请求从手机直接发给 DeepSeek，不经过我们的服务器。'),
+    ('不用 AI 可以吗？', '可以。在「我的 → 功能开关」里关掉 AI 分析报告、AI 对话和 AI 建议，训练加重等建议会改用本地规则给出；计划、记录和进步曲线都不受影响。'),
+    ('没有健身房能用吗？', '可以。引体向上、俯卧撑、臂屈伸等自重动作都能记，进步按多做几次来算；动作和器械可以在计划里按自己的条件改。'),
+    ('训练时哪里疼怎么办？', '在「今天」首页点「身体哪里不舒服？」，选部位和程度，相关动作自动暂停，好了在首页取消标记即可；标记剧痛或麻木时，当天训练全部暂停，并提醒你先就医。本产品不做医疗诊断。'),
+    ('有广告或排行榜吗？', '没有。不做广告和排行榜，也不接第三方统计和追踪。'),
+]
+
+
+def js_list(rows, indent='      '):
+    return (',\n').join(indent + '[' + ', '.join("'%s'" % x for x in r) + ']' for r in rows)
+
 
 def polish(t):
     # 页脚：备案号、隐私政策、用户协议
@@ -125,6 +146,9 @@ def polish(t):
         show = ', '.join("a%d: '%s'" % (k + 1, 'block' if k == i else 'none') for k in range(3))
         t = swap(t, "{ id: '%s', " % n, "{ id: '%s', %s, " % (n, show))
     t = swap(t, '>换成你自己的照片</span>', '>训练本里的几页</span>')
+    t = swap(t, CHAP5_OLD, js_list([CHAP5]).strip())
+    a = t.index('    const faqData = [\n'); b = t.index('\n    ];', a)
+    t = t[:a] + '    const faqData = [\n' + js_list(FAQ) + t[b:]
     for start, mark in MARKS:
         tag = start[:start.index(' ')]
         t = swap(t, start, start.replace(tag + ' ', '%s data-m="%s" ' % (tag, mark), 1))
