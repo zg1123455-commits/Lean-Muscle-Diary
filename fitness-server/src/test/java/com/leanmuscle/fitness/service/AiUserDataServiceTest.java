@@ -28,7 +28,7 @@ class AiUserDataServiceTest {
         LocalDate d = LocalDate.now();
         when(workouts.list(eq(1L), anyInt())).thenReturn(List.of(new WorkoutDTO("1", "c1", d, "推", 0, 300, 50,
                 List.of(new WorkoutDTO.Exercise("卧推", 6, 10, true, List.of(new WorkoutDTO.SetItem(40, 8, "ok"), new WorkoutDTO.SetItem(42.5, 6, "hard")))))));
-        when(meals.list(eq(1L), anyInt())).thenReturn(List.of(new MealDTO("1", "m1", d, "午餐", "鸡胸饭", 40, 650, "AI 估算")));
+        when(meals.list(eq(1L), anyInt())).thenReturn(List.of(new MealDTO("1", "m1", d, "午餐", "鸡胸饭", 40, 650, "AI 估算", null, null, null)));
         BodyDayDTO b = new BodyDayDTO();
         b.setDate(d);
         b.setWeight(70.5);

@@ -18,6 +18,7 @@ public enum AdminPermission {
     FLAG_WRITE("flag:write", "修改功能开关"),
     NOTICE_WRITE("notice:write", "发布公告"),
     FEEDBACK_WRITE("feedback:write", "查看和处理意见反馈"),
+    CATALOG_WRITE("catalog:write", "维护动作库、食物库"),
     FILE_READ("file:read", "查看用户上传文件"),
     FILE_WRITE("file:write", "删除文件"),
     AUDIT_READ("audit:read", "查看审计日志"),

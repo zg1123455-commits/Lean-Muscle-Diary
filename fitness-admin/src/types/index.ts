@@ -39,6 +39,11 @@ export interface Notice { id: string; title: string; content: string; pinned: bo
 export interface Feedback { id: string; userId: string; content: string; contact: string | null; opLog: string[]; appVersion: string | null; status: number; remark: string | null; createdAt: string }
 export interface NoticeForm { id?: string; title: string; content: string; pinned: boolean; enabled: boolean; startAt: string | null; endAt: string | null }
 
+/** 资料库（动作库 / 食物库）条目；data 结构见后端 CatalogKind */
+export type CatalogKind = 'exercise' | 'food';
+export interface CatalogItem { id: string; code: string; name: string; category: string; data: Record<string, any>; enabled: boolean; sort: number; updatedAt: string }
+export interface CatalogForm { id?: string; code: string; name: string; category: string; data: Record<string, any>; enabled: boolean; sort: number }
+
 export interface FileMeta { id: string; userId: string; purpose: string; contentType: string; size: number; createdAt: string }
 
 export interface AuditLog { id: string; adminId: string | null; adminName: string | null; action: string; target: string | null; detail: string | null; success: boolean; ip: string | null; traceId: string | null; createdAt: string }

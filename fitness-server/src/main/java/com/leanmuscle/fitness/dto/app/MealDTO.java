@@ -34,4 +34,13 @@ public class MealDTO {
     /** 来源（本地估算 / AI 估算 / 拍照识别…） */
     @Size(max = 64)
     private String source;
+    /** 脂肪 g（没估算时为空） */
+    @Min(0) @Max(500)
+    private Integer fat;
+    /** 碳水 g */
+    @Min(0) @Max(1000)
+    private Integer carb;
+    /** 膳食纤维 g */
+    @Min(0) @Max(200)
+    private Integer fiber;
 }

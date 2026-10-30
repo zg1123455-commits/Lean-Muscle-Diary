@@ -30,6 +30,7 @@ public class MealServiceImpl implements MealService {
             exist.setProtein(dto.getProtein());
             exist.setKcal(dto.getKcal());
             exist.setSource(dto.getSource());
+            copyMacros(dto, exist);
             mealMapper.updateById(exist);
             return String.valueOf(exist.getId());
         }
@@ -42,6 +43,7 @@ public class MealServiceImpl implements MealService {
         m.setProtein(dto.getProtein());
         m.setKcal(dto.getKcal());
         m.setSource(dto.getSource());
+        copyMacros(dto, m);
         try {
             mealMapper.insert(m);
         } catch (DuplicateKeyException e) {
@@ -59,7 +61,7 @@ public class MealServiceImpl implements MealService {
     public List<MealDTO> list(long userId, int days) {
         return mealMapper.selectList(new LambdaQueryWrapper<Meal>().eq(Meal::getUserId, userId).ge(Meal::getMealDate, DateUtils.startOfLastDays(days))
                         .orderByAsc(Meal::getMealDate).orderByAsc(Meal::getId).last("limit 2000"))
-                .stream().map(m -> new MealDTO(String.valueOf(m.getId()), m.getClientId(), m.getMealDate(), m.getSlot(), m.getText(), m.getProtein(), m.getKcal(), m.getSource())).toList();
+                .stream().map(m -> new MealDTO(String.valueOf(m.getId()), m.getClientId(), m.getMealDate(), m.getSlot(), m.getText(), m.getProtein(), m.getKcal(), m.getSource(), m.getFat(), m.getCarb(), m.getFiber())).toList();
     }
 
     @Override
@@ -78,5 +80,12 @@ public class MealServiceImpl implements MealService {
 
     private Meal findByClientId(long userId, String clientId) {
         return mealMapper.selectOne(new LambdaQueryWrapper<Meal>().eq(Meal::getUserId, userId).eq(Meal::getClientId, clientId));
+    }
+
+    /** 脂肪、碳水、膳食纤维（旧版小程序不传，保持为空） */
+    private static void copyMacros(MealDTO dto, Meal m) {
+        m.setFat(dto.getFat());
+        m.setCarb(dto.getCarb());
+        m.setFiber(dto.getFiber());
     }
 }

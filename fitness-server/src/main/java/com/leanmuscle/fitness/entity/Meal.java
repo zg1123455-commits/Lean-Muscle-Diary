@@ -26,4 +26,10 @@ public class Meal extends BaseEntity {
     private Integer kcal;
     /** 来源 */
     private String source;
+    /** 脂肪 g */
+    private Integer fat;
+    /** 碳水 g */
+    private Integer carb;
+    /** 膳食纤维 g */
+    private Integer fiber;
 }

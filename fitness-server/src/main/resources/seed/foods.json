@@ -1,0 +1,2625 @@
+[
+ {
+  "code": "rice",
+  "name": "米饭",
+  "category": "主食",
+  "aliases": [
+   "白米饭"
+  ],
+  "per100": {
+   "kcal": 130,
+   "protein": 2.4,
+   "fat": 0.2,
+   "carb": 28.6,
+   "fiber": 0.3
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 200.0
+   },
+   {
+    "u": "两",
+    "g": 50.0
+   }
+  ],
+  "usda": 168880
+ },
+ {
+  "code": "brown-rice",
+  "name": "糙米饭",
+  "category": "主食",
+  "aliases": [
+   "糙米"
+  ],
+  "per100": {
+   "kcal": 112,
+   "protein": 2.3,
+   "fat": 0.8,
+   "carb": 23.5,
+   "fiber": 1.8
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 200.0
+   }
+  ],
+  "usda": 168875
+ },
+ {
+  "code": "glutinous-rice",
+  "name": "糯米饭",
+  "category": "主食",
+  "aliases": [
+   "糯米"
+  ],
+  "per100": {
+   "kcal": 97,
+   "protein": 2.0,
+   "fat": 0.2,
+   "carb": 21.1,
+   "fiber": 1.0
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 200.0
+   }
+  ],
+  "usda": 169711
+ },
+ {
+  "code": "oats",
+  "name": "燕麦片",
+  "category": "主食",
+  "aliases": [
+   "燕麦",
+   "麦片",
+   "即食燕麦"
+  ],
+  "per100": {
+   "kcal": 379,
+   "protein": 13.2,
+   "fat": 6.5,
+   "carb": 67.7,
+   "fiber": 10.1
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 40.0
+   },
+   {
+    "u": "勺",
+    "g": 10.0
+   }
+  ],
+  "usda": 173904
+ },
+ {
+  "code": "oatmeal",
+  "name": "燕麦粥",
+  "category": "主食",
+  "aliases": [],
+  "per100": {
+   "kcal": 71,
+   "protein": 2.5,
+   "fat": 1.5,
+   "carb": 12.0,
+   "fiber": 1.7
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 250.0
+   }
+  ],
+  "usda": 173905
+ },
+ {
+  "code": "millet",
+  "name": "小米",
+  "category": "主食",
+  "aliases": [
+   "小米粥"
+  ],
+  "per100": {
+   "kcal": 119,
+   "protein": 3.5,
+   "fat": 1.0,
+   "carb": 23.7,
+   "fiber": 1.3
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 200.0
+   }
+  ],
+  "usda": 168871
+ },
+ {
+  "code": "quinoa",
+  "name": "藜麦",
+  "category": "主食",
+  "aliases": [],
+  "per100": {
+   "kcal": 120,
+   "protein": 4.4,
+   "fat": 1.9,
+   "carb": 21.3,
+   "fiber": 2.8
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 150.0
+   }
+  ],
+  "usda": 168917
+ },
+ {
+  "code": "noodles",
+  "name": "面条",
+  "category": "主食",
+  "aliases": [
+   "挂面",
+   "汤面",
+   "拉面"
+  ],
+  "per100": {
+   "kcal": 158,
+   "protein": 5.8,
+   "fat": 0.9,
+   "carb": 30.9,
+   "fiber": 1.8
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 300.0
+   },
+   {
+    "u": "两",
+    "g": 100.0
+   }
+  ],
+  "usda": 169737
+ },
+ {
+  "code": "egg-noodles",
+  "name": "鸡蛋面",
+  "category": "主食",
+  "aliases": [],
+  "per100": {
+   "kcal": 138,
+   "protein": 4.5,
+   "fat": 2.1,
+   "carb": 25.2,
+   "fiber": 1.2
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 300.0
+   }
+  ],
+  "usda": 169732
+ },
+ {
+  "code": "rice-noodles",
+  "name": "米粉",
+  "category": "主食",
+  "aliases": [
+   "米线",
+   "河粉"
+  ],
+  "per100": {
+   "kcal": 108,
+   "protein": 1.8,
+   "fat": 0.2,
+   "carb": 24.0,
+   "fiber": 1.0
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 300.0
+   }
+  ],
+  "usda": 168914
+ },
+ {
+  "code": "white-bread",
+  "name": "白面包",
+  "category": "主食",
+  "aliases": [
+   "吐司",
+   "面包"
+  ],
+  "per100": {
+   "kcal": 266,
+   "protein": 8.8,
+   "fat": 3.3,
+   "carb": 49.4,
+   "fiber": 2.7
+  },
+  "units": [
+   {
+    "u": "片",
+    "g": 30.0
+   }
+  ],
+  "usda": 174924
+ },
+ {
+  "code": "wholewheat-bread",
+  "name": "全麦面包",
+  "category": "主食",
+  "aliases": [
+   "全麦吐司"
+  ],
+  "per100": {
+   "kcal": 252,
+   "protein": 12.4,
+   "fat": 3.5,
+   "carb": 42.7,
+   "fiber": 6.0
+  },
+  "units": [
+   {
+    "u": "片",
+    "g": 30.0
+   }
+  ],
+  "usda": 172688
+ },
+ {
+  "code": "sweet-potato",
+  "name": "红薯",
+  "category": "主食",
+  "aliases": [
+   "地瓜",
+   "番薯"
+  ],
+  "per100": {
+   "kcal": 90,
+   "protein": 2.0,
+   "fat": 0.1,
+   "carb": 20.7,
+   "fiber": 3.3
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 200.0
+   }
+  ],
+  "usda": 168483
+ },
+ {
+  "code": "potato",
+  "name": "土豆",
+  "category": "主食",
+  "aliases": [
+   "马铃薯",
+   "洋芋"
+  ],
+  "per100": {
+   "kcal": 86,
+   "protein": 1.7,
+   "fat": 0.1,
+   "carb": 20.0,
+   "fiber": 1.8
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 150.0
+   }
+  ],
+  "usda": 170440
+ },
+ {
+  "code": "corn",
+  "name": "玉米",
+  "category": "主食",
+  "aliases": [
+   "甜玉米",
+   "玉米粒"
+  ],
+  "per100": {
+   "kcal": 96,
+   "protein": 3.4,
+   "fat": 1.5,
+   "carb": 21.0,
+   "fiber": 2.4
+  },
+  "units": [
+   {
+    "u": "根",
+    "g": 100.0
+   }
+  ],
+  "usda": 169999
+ },
+ {
+  "code": "taro",
+  "name": "芋头",
+  "category": "主食",
+  "aliases": [
+   "芋艿"
+  ],
+  "per100": {
+   "kcal": 142,
+   "protein": 0.5,
+   "fat": 0.1,
+   "carb": 34.6,
+   "fiber": 5.1
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 100.0
+   }
+  ],
+  "usda": 168486
+ },
+ {
+  "code": "yam",
+  "name": "山药",
+  "category": "主食",
+  "aliases": [
+   "淮山"
+  ],
+  "per100": {
+   "kcal": 116,
+   "protein": 1.5,
+   "fat": 0.1,
+   "carb": 27.5,
+   "fiber": 3.9
+  },
+  "units": [
+   {
+    "u": "段",
+    "g": 100.0
+   }
+  ],
+  "usda": 170072
+ },
+ {
+  "code": "chicken-breast",
+  "name": "鸡胸肉",
+  "category": "肉类",
+  "aliases": [
+   "鸡胸",
+   "鸡脯肉"
+  ],
+  "per100": {
+   "kcal": 165,
+   "protein": 31.0,
+   "fat": 3.6,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "块",
+    "g": 150.0
+   },
+   {
+    "u": "两",
+    "g": 50.0
+   }
+  ],
+  "usda": 171477
+ },
+ {
+  "code": "chicken-thigh",
+  "name": "鸡腿肉",
+  "category": "肉类",
+  "aliases": [
+   "鸡腿",
+   "去皮鸡腿"
+  ],
+  "per100": {
+   "kcal": 179,
+   "protein": 24.8,
+   "fat": 8.2,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 100.0
+   }
+  ],
+  "usda": 172388
+ },
+ {
+  "code": "lean-beef",
+  "name": "瘦牛肉",
+  "category": "肉类",
+  "aliases": [
+   "牛肉",
+   "牛腱",
+   "牛里脊"
+  ],
+  "per100": {
+   "kcal": 163,
+   "protein": 29.6,
+   "fat": 4.1,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   },
+   {
+    "u": "两",
+    "g": 50.0
+   }
+  ],
+  "usda": 171807
+ },
+ {
+  "code": "ground-beef",
+  "name": "牛肉末",
+  "category": "肉类",
+  "aliases": [
+   "牛肉馅"
+  ],
+  "per100": {
+   "kcal": 230,
+   "protein": 28.4,
+   "fat": 12.0,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 171794
+ },
+ {
+  "code": "pork-tenderloin",
+  "name": "猪里脊",
+  "category": "肉类",
+  "aliases": [
+   "里脊",
+   "瘦猪肉",
+   "猪肉"
+  ],
+  "per100": {
+   "kcal": 143,
+   "protein": 26.2,
+   "fat": 3.5,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   },
+   {
+    "u": "两",
+    "g": 50.0
+   }
+  ],
+  "usda": 168250
+ },
+ {
+  "code": "pork-belly",
+  "name": "五花肉",
+  "category": "肉类",
+  "aliases": [
+   "红烧肉"
+  ],
+  "per100": {
+   "kcal": 518,
+   "protein": 9.3,
+   "fat": 53.0,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 167812
+ },
+ {
+  "code": "pork-ribs",
+  "name": "排骨",
+  "category": "肉类",
+  "aliases": [
+   "猪排骨",
+   "肋排"
+  ],
+  "per100": {
+   "kcal": 397,
+   "protein": 29.1,
+   "fat": 30.3,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "块",
+    "g": 30.0
+   }
+  ],
+  "usda": 167854
+ },
+ {
+  "code": "lamb",
+  "name": "羊肉",
+  "category": "肉类",
+  "aliases": [
+   "瘦羊肉",
+   "羊腿"
+  ],
+  "per100": {
+   "kcal": 180,
+   "protein": 28.2,
+   "fat": 6.7,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 172487
+ },
+ {
+  "code": "duck",
+  "name": "鸭肉",
+  "category": "肉类",
+  "aliases": [],
+  "per100": {
+   "kcal": 201,
+   "protein": 23.5,
+   "fat": 11.2,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 172411
+ },
+ {
+  "code": "turkey-breast",
+  "name": "火鸡胸",
+  "category": "肉类",
+  "aliases": [],
+  "per100": {
+   "kcal": 147,
+   "protein": 30.1,
+   "fat": 2.1,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 171496
+ },
+ {
+  "code": "ham",
+  "name": "火腿片",
+  "category": "肉类",
+  "aliases": [
+   "火腿"
+  ],
+  "per100": {
+   "kcal": 164,
+   "protein": 16.6,
+   "fat": 8.8,
+   "carb": 3.6,
+   "fiber": 1.3
+  },
+  "units": [
+   {
+    "u": "片",
+    "g": 20.0
+   }
+  ],
+  "usda": 173864
+ },
+ {
+  "code": "bacon",
+  "name": "培根",
+  "category": "肉类",
+  "aliases": [],
+  "per100": {
+   "kcal": 548,
+   "protein": 35.7,
+   "fat": 43.3,
+   "carb": 1.4,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "片",
+    "g": 10.0
+   }
+  ],
+  "usda": 167914
+ },
+ {
+  "code": "salmon",
+  "name": "三文鱼",
+  "category": "水产",
+  "aliases": [
+   "鲑鱼"
+  ],
+  "per100": {
+   "kcal": 206,
+   "protein": 22.1,
+   "fat": 12.3,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "块",
+    "g": 100.0
+   }
+  ],
+  "usda": 175168
+ },
+ {
+  "code": "tilapia",
+  "name": "罗非鱼",
+  "category": "水产",
+  "aliases": [],
+  "per100": {
+   "kcal": 128,
+   "protein": 26.1,
+   "fat": 2.6,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 175177
+ },
+ {
+  "code": "cod",
+  "name": "鳕鱼",
+  "category": "水产",
+  "aliases": [],
+  "per100": {
+   "kcal": 105,
+   "protein": 22.8,
+   "fat": 0.9,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "块",
+    "g": 100.0
+   }
+  ],
+  "usda": 171956
+ },
+ {
+  "code": "mackerel",
+  "name": "鲭鱼",
+  "category": "水产",
+  "aliases": [
+   "青花鱼",
+   "鲐鱼"
+  ],
+  "per100": {
+   "kcal": 262,
+   "protein": 23.9,
+   "fat": 17.8,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "条",
+    "g": 150.0
+   }
+  ],
+  "usda": 175120
+ },
+ {
+  "code": "shrimp",
+  "name": "虾仁",
+  "category": "水产",
+  "aliases": [
+   "虾",
+   "大虾",
+   "基围虾"
+  ],
+  "per100": {
+   "kcal": 99,
+   "protein": 24.0,
+   "fat": 0.3,
+   "carb": 0.2,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   },
+   {
+    "u": "只",
+    "g": 10.0
+   }
+  ],
+  "usda": 175180
+ },
+ {
+  "code": "tuna",
+  "name": "金枪鱼罐头",
+  "category": "水产",
+  "aliases": [
+   "金枪鱼",
+   "吞拿鱼"
+  ],
+  "per100": {
+   "kcal": 86,
+   "protein": 19.4,
+   "fat": 1.0,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "罐",
+    "g": 120.0
+   }
+  ],
+  "usda": 173709
+ },
+ {
+  "code": "crab",
+  "name": "螃蟹",
+  "category": "水产",
+  "aliases": [
+   "蟹"
+  ],
+  "per100": {
+   "kcal": 83,
+   "protein": 17.9,
+   "fat": 0.7,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "只",
+    "g": 100.0
+   }
+  ],
+  "usda": 174205
+ },
+ {
+  "code": "squid",
+  "name": "鱿鱼",
+  "category": "水产",
+  "aliases": [],
+  "per100": {
+   "kcal": 92,
+   "protein": 15.6,
+   "fat": 1.4,
+   "carb": 3.1,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 174223
+ },
+ {
+  "code": "clam",
+  "name": "蛤蜊",
+  "category": "水产",
+  "aliases": [
+   "花甲",
+   "蛤"
+  ],
+  "per100": {
+   "kcal": 148,
+   "protein": 25.6,
+   "fat": 1.9,
+   "carb": 5.1,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 171975
+ },
+ {
+  "code": "egg",
+  "name": "鸡蛋",
+  "category": "蛋奶",
+  "aliases": [
+   "蛋",
+   "水煮蛋",
+   "煮鸡蛋"
+  ],
+  "per100": {
+   "kcal": 155,
+   "protein": 12.6,
+   "fat": 10.6,
+   "carb": 1.1,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 50.0
+   }
+  ],
+  "usda": 173424
+ },
+ {
+  "code": "egg-white",
+  "name": "蛋白",
+  "category": "蛋奶",
+  "aliases": [
+   "鸡蛋白",
+   "蛋清"
+  ],
+  "per100": {
+   "kcal": 52,
+   "protein": 10.9,
+   "fat": 0.2,
+   "carb": 0.7,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 33.0
+   }
+  ],
+  "usda": 172183
+ },
+ {
+  "code": "milk",
+  "name": "全脂牛奶",
+  "category": "蛋奶",
+  "aliases": [
+   "牛奶",
+   "纯牛奶"
+  ],
+  "per100": {
+   "kcal": 61,
+   "protein": 3.1,
+   "fat": 3.2,
+   "carb": 4.8,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "盒",
+    "g": 250.0
+   },
+   {
+    "u": "杯",
+    "g": 250.0
+   }
+  ],
+  "usda": 171265
+ },
+ {
+  "code": "milk-lowfat",
+  "name": "低脂牛奶",
+  "category": "蛋奶",
+  "aliases": [],
+  "per100": {
+   "kcal": 42,
+   "protein": 3.4,
+   "fat": 1.0,
+   "carb": 5.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "盒",
+    "g": 250.0
+   },
+   {
+    "u": "杯",
+    "g": 250.0
+   }
+  ],
+  "usda": 170872
+ },
+ {
+  "code": "milk-skim",
+  "name": "脱脂牛奶",
+  "category": "蛋奶",
+  "aliases": [],
+  "per100": {
+   "kcal": 34,
+   "protein": 3.4,
+   "fat": 0.1,
+   "carb": 5.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "盒",
+    "g": 250.0
+   },
+   {
+    "u": "杯",
+    "g": 250.0
+   }
+  ],
+  "usda": 171269
+ },
+ {
+  "code": "yogurt",
+  "name": "无糖酸奶",
+  "category": "蛋奶",
+  "aliases": [
+   "酸奶",
+   "原味酸奶"
+  ],
+  "per100": {
+   "kcal": 63,
+   "protein": 5.2,
+   "fat": 1.6,
+   "carb": 7.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "杯",
+    "g": 200.0
+   }
+  ],
+  "usda": 170886
+ },
+ {
+  "code": "greek-yogurt",
+  "name": "希腊酸奶",
+  "category": "蛋奶",
+  "aliases": [],
+  "per100": {
+   "kcal": 59,
+   "protein": 10.2,
+   "fat": 0.4,
+   "carb": 3.6,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "杯",
+    "g": 150.0
+   }
+  ],
+  "usda": 170894
+ },
+ {
+  "code": "cheese",
+  "name": "奶酪片",
+  "category": "蛋奶",
+  "aliases": [
+   "芝士",
+   "奶酪"
+  ],
+  "per100": {
+   "kcal": 410,
+   "protein": 24.2,
+   "fat": 33.8,
+   "carb": 2.1,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "片",
+    "g": 20.0
+   }
+  ],
+  "usda": 170899
+ },
+ {
+  "code": "whey",
+  "name": "乳清蛋白粉",
+  "category": "蛋奶",
+  "aliases": [
+   "蛋白粉",
+   "乳清"
+  ],
+  "per100": {
+   "kcal": 352,
+   "protein": 78.1,
+   "fat": 1.6,
+   "carb": 6.2,
+   "fiber": 3.1
+  },
+  "units": [
+   {
+    "u": "勺",
+    "g": 30.0
+   }
+  ],
+  "usda": 173180
+ },
+ {
+  "code": "tofu-firm",
+  "name": "北豆腐",
+  "category": "豆制品",
+  "aliases": [
+   "老豆腐",
+   "豆腐"
+  ],
+  "per100": {
+   "kcal": 78,
+   "protein": 9.0,
+   "fat": 4.2,
+   "carb": 2.9,
+   "fiber": 0.9
+  },
+  "units": [
+   {
+    "u": "块",
+    "g": 100.0
+   }
+  ],
+  "usda": 172448
+ },
+ {
+  "code": "tofu-soft",
+  "name": "嫩豆腐",
+  "category": "豆制品",
+  "aliases": [
+   "南豆腐",
+   "内酯豆腐"
+  ],
+  "per100": {
+   "kcal": 61,
+   "protein": 7.2,
+   "fat": 3.7,
+   "carb": 1.2,
+   "fiber": 0.2
+  },
+  "units": [
+   {
+    "u": "盒",
+    "g": 300.0
+   }
+  ],
+  "usda": 172449
+ },
+ {
+  "code": "soymilk",
+  "name": "无糖豆浆",
+  "category": "豆制品",
+  "aliases": [
+   "豆浆"
+  ],
+  "per100": {
+   "kcal": 33,
+   "protein": 2.9,
+   "fat": 1.6,
+   "carb": 1.7,
+   "fiber": 0.5
+  },
+  "units": [
+   {
+    "u": "杯",
+    "g": 250.0
+   }
+  ],
+  "usda": 175215
+ },
+ {
+  "code": "edamame",
+  "name": "毛豆",
+  "category": "豆制品",
+  "aliases": [],
+  "per100": {
+   "kcal": 121,
+   "protein": 11.9,
+   "fat": 5.2,
+   "carb": 8.9,
+   "fiber": 5.2
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 100.0
+   }
+  ],
+  "usda": 168411
+ },
+ {
+  "code": "black-beans",
+  "name": "黑豆",
+  "category": "豆制品",
+  "aliases": [],
+  "per100": {
+   "kcal": 132,
+   "protein": 8.9,
+   "fat": 0.5,
+   "carb": 23.7,
+   "fiber": 8.7
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 150.0
+   }
+  ],
+  "usda": 173735
+ },
+ {
+  "code": "chickpeas",
+  "name": "鹰嘴豆",
+  "category": "豆制品",
+  "aliases": [],
+  "per100": {
+   "kcal": 164,
+   "protein": 8.9,
+   "fat": 2.6,
+   "carb": 27.4,
+   "fiber": 7.6
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 150.0
+   }
+  ],
+  "usda": 173757
+ },
+ {
+  "code": "lentils",
+  "name": "小扁豆",
+  "category": "豆制品",
+  "aliases": [
+   "扁豆"
+  ],
+  "per100": {
+   "kcal": 116,
+   "protein": 9.0,
+   "fat": 0.4,
+   "carb": 20.1,
+   "fiber": 7.9
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 150.0
+   }
+  ],
+  "usda": 172421
+ },
+ {
+  "code": "mung-beans",
+  "name": "绿豆",
+  "category": "豆制品",
+  "aliases": [
+   "绿豆汤"
+  ],
+  "per100": {
+   "kcal": 105,
+   "protein": 7.0,
+   "fat": 0.4,
+   "carb": 19.1,
+   "fiber": 7.6
+  },
+  "units": [
+   {
+    "u": "碗",
+    "g": 150.0
+   }
+  ],
+  "usda": 174257
+ },
+ {
+  "code": "broccoli",
+  "name": "西蓝花",
+  "category": "蔬菜",
+  "aliases": [
+   "西兰花",
+   "绿花菜"
+  ],
+  "per100": {
+   "kcal": 35,
+   "protein": 2.4,
+   "fat": 0.4,
+   "carb": 7.2,
+   "fiber": 3.3
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 150.0
+   }
+  ],
+  "usda": 169967
+ },
+ {
+  "code": "spinach",
+  "name": "菠菜",
+  "category": "蔬菜",
+  "aliases": [],
+  "per100": {
+   "kcal": 23,
+   "protein": 3.0,
+   "fat": 0.3,
+   "carb": 3.8,
+   "fiber": 2.4
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 150.0
+   }
+  ],
+  "usda": 168463
+ },
+ {
+  "code": "bok-choy",
+  "name": "小白菜",
+  "category": "蔬菜",
+  "aliases": [
+   "青菜",
+   "上海青",
+   "油菜"
+  ],
+  "per100": {
+   "kcal": 12,
+   "protein": 1.6,
+   "fat": 0.2,
+   "carb": 1.8,
+   "fiber": 1.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 150.0
+   }
+  ],
+  "usda": 170391
+ },
+ {
+  "code": "napa-cabbage",
+  "name": "大白菜",
+  "category": "蔬菜",
+  "aliases": [
+   "白菜"
+  ],
+  "per100": {
+   "kcal": 14,
+   "protein": 1.5,
+   "fat": 0.2,
+   "carb": 2.4,
+   "fiber": 1.7
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 150.0
+   }
+  ],
+  "usda": 169980
+ },
+ {
+  "code": "tomato",
+  "name": "西红柿",
+  "category": "蔬菜",
+  "aliases": [
+   "番茄"
+  ],
+  "per100": {
+   "kcal": 18,
+   "protein": 0.9,
+   "fat": 0.2,
+   "carb": 3.9,
+   "fiber": 1.2
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 150.0
+   }
+  ],
+  "usda": 170457
+ },
+ {
+  "code": "cucumber",
+  "name": "黄瓜",
+  "category": "蔬菜",
+  "aliases": [],
+  "per100": {
+   "kcal": 15,
+   "protein": 0.7,
+   "fat": 0.1,
+   "carb": 3.6,
+   "fiber": 0.5
+  },
+  "units": [
+   {
+    "u": "根",
+    "g": 200.0
+   }
+  ],
+  "usda": 168409
+ },
+ {
+  "code": "carrot",
+  "name": "胡萝卜",
+  "category": "蔬菜",
+  "aliases": [
+   "红萝卜"
+  ],
+  "per100": {
+   "kcal": 41,
+   "protein": 0.9,
+   "fat": 0.2,
+   "carb": 9.6,
+   "fiber": 2.8
+  },
+  "units": [
+   {
+    "u": "根",
+    "g": 100.0
+   }
+  ],
+  "usda": 170393
+ },
+ {
+  "code": "lettuce",
+  "name": "生菜",
+  "category": "蔬菜",
+  "aliases": [
+   "罗马生菜"
+  ],
+  "per100": {
+   "kcal": 17,
+   "protein": 1.2,
+   "fat": 0.3,
+   "carb": 3.3,
+   "fiber": 2.1
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 169247
+ },
+ {
+  "code": "mushroom",
+  "name": "蘑菇",
+  "category": "蔬菜",
+  "aliases": [
+   "口蘑",
+   "白蘑菇"
+  ],
+  "per100": {
+   "kcal": 22,
+   "protein": 3.1,
+   "fat": 0.3,
+   "carb": 3.3,
+   "fiber": 1.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 169251
+ },
+ {
+  "code": "shiitake",
+  "name": "香菇",
+  "category": "蔬菜",
+  "aliases": [
+   "冬菇"
+  ],
+  "per100": {
+   "kcal": 56,
+   "protein": 1.6,
+   "fat": 0.2,
+   "carb": 14.4,
+   "fiber": 2.1
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 168437
+ },
+ {
+  "code": "green-pepper",
+  "name": "青椒",
+  "category": "蔬菜",
+  "aliases": [
+   "甜椒",
+   "菜椒"
+  ],
+  "per100": {
+   "kcal": 20,
+   "protein": 0.9,
+   "fat": 0.2,
+   "carb": 4.6,
+   "fiber": 1.7
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 120.0
+   }
+  ],
+  "usda": 170427
+ },
+ {
+  "code": "eggplant",
+  "name": "茄子",
+  "category": "蔬菜",
+  "aliases": [],
+  "per100": {
+   "kcal": 35,
+   "protein": 0.8,
+   "fat": 0.2,
+   "carb": 8.7,
+   "fiber": 2.5
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 150.0
+   }
+  ],
+  "usda": 169229
+ },
+ {
+  "code": "celery",
+  "name": "芹菜",
+  "category": "蔬菜",
+  "aliases": [
+   "西芹"
+  ],
+  "per100": {
+   "kcal": 14,
+   "protein": 0.7,
+   "fat": 0.2,
+   "carb": 3.0,
+   "fiber": 1.6
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 169988
+ },
+ {
+  "code": "onion",
+  "name": "洋葱",
+  "category": "蔬菜",
+  "aliases": [],
+  "per100": {
+   "kcal": 40,
+   "protein": 1.1,
+   "fat": 0.1,
+   "carb": 9.3,
+   "fiber": 1.7
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 150.0
+   }
+  ],
+  "usda": 170000
+ },
+ {
+  "code": "cauliflower",
+  "name": "菜花",
+  "category": "蔬菜",
+  "aliases": [
+   "花菜",
+   "花椰菜"
+  ],
+  "per100": {
+   "kcal": 23,
+   "protein": 1.8,
+   "fat": 0.5,
+   "carb": 4.1,
+   "fiber": 2.3
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 150.0
+   }
+  ],
+  "usda": 170397
+ },
+ {
+  "code": "green-beans",
+  "name": "四季豆",
+  "category": "蔬菜",
+  "aliases": [
+   "豆角",
+   "芸豆"
+  ],
+  "per100": {
+   "kcal": 35,
+   "protein": 1.9,
+   "fat": 0.3,
+   "carb": 7.9,
+   "fiber": 3.2
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 150.0
+   }
+  ],
+  "usda": 169141
+ },
+ {
+  "code": "pumpkin",
+  "name": "南瓜",
+  "category": "蔬菜",
+  "aliases": [],
+  "per100": {
+   "kcal": 20,
+   "protein": 0.7,
+   "fat": 0.1,
+   "carb": 4.9,
+   "fiber": 1.1
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 150.0
+   }
+  ],
+  "usda": 168449
+ },
+ {
+  "code": "zucchini",
+  "name": "西葫芦",
+  "category": "蔬菜",
+  "aliases": [],
+  "per100": {
+   "kcal": 15,
+   "protein": 1.1,
+   "fat": 0.4,
+   "carb": 2.7,
+   "fiber": 1.0
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 150.0
+   }
+  ],
+  "usda": 169292
+ },
+ {
+  "code": "lotus-root",
+  "name": "莲藕",
+  "category": "蔬菜",
+  "aliases": [
+   "藕"
+  ],
+  "per100": {
+   "kcal": 66,
+   "protein": 1.6,
+   "fat": 0.1,
+   "carb": 16.0,
+   "fiber": 3.1
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 168430
+ },
+ {
+  "code": "asparagus",
+  "name": "芦笋",
+  "category": "蔬菜",
+  "aliases": [],
+  "per100": {
+   "kcal": 18,
+   "protein": 3.0,
+   "fat": 0.4,
+   "carb": 1.9,
+   "fiber": 1.6
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 169209
+ },
+ {
+  "code": "bean-sprouts",
+  "name": "绿豆芽",
+  "category": "蔬菜",
+  "aliases": [
+   "豆芽"
+  ],
+  "per100": {
+   "kcal": 21,
+   "protein": 2.0,
+   "fat": 0.1,
+   "carb": 4.2,
+   "fiber": 0.8
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 169137
+ },
+ {
+  "code": "kelp",
+  "name": "海带",
+  "category": "蔬菜",
+  "aliases": [
+   "昆布"
+  ],
+  "per100": {
+   "kcal": 43,
+   "protein": 1.7,
+   "fat": 0.6,
+   "carb": 9.6,
+   "fiber": 1.3
+  },
+  "units": [
+   {
+    "u": "份",
+    "g": 100.0
+   }
+  ],
+  "usda": 168457
+ },
+ {
+  "code": "apple",
+  "name": "苹果",
+  "category": "水果",
+  "aliases": [],
+  "per100": {
+   "kcal": 52,
+   "protein": 0.3,
+   "fat": 0.2,
+   "carb": 13.8,
+   "fiber": 2.4
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 200.0
+   }
+  ],
+  "usda": 171688
+ },
+ {
+  "code": "banana",
+  "name": "香蕉",
+  "category": "水果",
+  "aliases": [],
+  "per100": {
+   "kcal": 89,
+   "protein": 1.1,
+   "fat": 0.3,
+   "carb": 22.8,
+   "fiber": 2.6
+  },
+  "units": [
+   {
+    "u": "根",
+    "g": 120.0
+   }
+  ],
+  "usda": 173944
+ },
+ {
+  "code": "orange",
+  "name": "橙子",
+  "category": "水果",
+  "aliases": [
+   "橙",
+   "脐橙"
+  ],
+  "per100": {
+   "kcal": 47,
+   "protein": 0.9,
+   "fat": 0.1,
+   "carb": 11.8,
+   "fiber": 2.4
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 150.0
+   }
+  ],
+  "usda": 169097
+ },
+ {
+  "code": "grapes",
+  "name": "葡萄",
+  "category": "水果",
+  "aliases": [
+   "提子"
+  ],
+  "per100": {
+   "kcal": 69,
+   "protein": 0.7,
+   "fat": 0.2,
+   "carb": 18.1,
+   "fiber": 0.9
+  },
+  "units": [
+   {
+    "u": "串",
+    "g": 150.0
+   }
+  ],
+  "usda": 174683
+ },
+ {
+  "code": "watermelon",
+  "name": "西瓜",
+  "category": "水果",
+  "aliases": [],
+  "per100": {
+   "kcal": 30,
+   "protein": 0.6,
+   "fat": 0.1,
+   "carb": 7.5,
+   "fiber": 0.4
+  },
+  "units": [
+   {
+    "u": "块",
+    "g": 250.0
+   }
+  ],
+  "usda": 167765
+ },
+ {
+  "code": "strawberry",
+  "name": "草莓",
+  "category": "水果",
+  "aliases": [],
+  "per100": {
+   "kcal": 32,
+   "protein": 0.7,
+   "fat": 0.3,
+   "carb": 7.7,
+   "fiber": 2.0
+  },
+  "units": [
+   {
+    "u": "颗",
+    "g": 15.0
+   },
+   {
+    "u": "盒",
+    "g": 250.0
+   }
+  ],
+  "usda": 167762
+ },
+ {
+  "code": "blueberry",
+  "name": "蓝莓",
+  "category": "水果",
+  "aliases": [],
+  "per100": {
+   "kcal": 57,
+   "protein": 0.7,
+   "fat": 0.3,
+   "carb": 14.5,
+   "fiber": 2.4
+  },
+  "units": [
+   {
+    "u": "盒",
+    "g": 125.0
+   }
+  ],
+  "usda": 171711
+ },
+ {
+  "code": "kiwi",
+  "name": "猕猴桃",
+  "category": "水果",
+  "aliases": [
+   "奇异果"
+  ],
+  "per100": {
+   "kcal": 61,
+   "protein": 1.1,
+   "fat": 0.5,
+   "carb": 14.7,
+   "fiber": 3.0
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 75.0
+   }
+  ],
+  "usda": 168153
+ },
+ {
+  "code": "pear",
+  "name": "梨",
+  "category": "水果",
+  "aliases": [
+   "雪梨",
+   "梨子"
+  ],
+  "per100": {
+   "kcal": 57,
+   "protein": 0.4,
+   "fat": 0.1,
+   "carb": 15.2,
+   "fiber": 3.1
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 200.0
+   }
+  ],
+  "usda": 169118
+ },
+ {
+  "code": "peach",
+  "name": "桃子",
+  "category": "水果",
+  "aliases": [
+   "黄桃",
+   "桃"
+  ],
+  "per100": {
+   "kcal": 39,
+   "protein": 0.9,
+   "fat": 0.2,
+   "carb": 9.5,
+   "fiber": 1.5
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 150.0
+   }
+  ],
+  "usda": 169928
+ },
+ {
+  "code": "mango",
+  "name": "芒果",
+  "category": "水果",
+  "aliases": [],
+  "per100": {
+   "kcal": 60,
+   "protein": 0.8,
+   "fat": 0.4,
+   "carb": 15.0,
+   "fiber": 1.6
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 200.0
+   }
+  ],
+  "usda": 169910
+ },
+ {
+  "code": "pineapple",
+  "name": "菠萝",
+  "category": "水果",
+  "aliases": [
+   "凤梨"
+  ],
+  "per100": {
+   "kcal": 50,
+   "protein": 0.5,
+   "fat": 0.1,
+   "carb": 13.1,
+   "fiber": 1.4
+  },
+  "units": [
+   {
+    "u": "块",
+    "g": 100.0
+   }
+  ],
+  "usda": 169124
+ },
+ {
+  "code": "cherry",
+  "name": "樱桃",
+  "category": "水果",
+  "aliases": [
+   "车厘子"
+  ],
+  "per100": {
+   "kcal": 63,
+   "protein": 1.1,
+   "fat": 0.2,
+   "carb": 16.0,
+   "fiber": 2.1
+  },
+  "units": [
+   {
+    "u": "颗",
+    "g": 8.0
+   },
+   {
+    "u": "把",
+    "g": 100.0
+   }
+  ],
+  "usda": 171719
+ },
+ {
+  "code": "grapefruit",
+  "name": "西柚",
+  "category": "水果",
+  "aliases": [
+   "葡萄柚"
+  ],
+  "per100": {
+   "kcal": 42,
+   "protein": 0.8,
+   "fat": 0.1,
+   "carb": 10.7,
+   "fiber": 1.6
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 250.0
+   }
+  ],
+  "usda": 174673
+ },
+ {
+  "code": "avocado",
+  "name": "牛油果",
+  "category": "水果",
+  "aliases": [
+   "鳄梨"
+  ],
+  "per100": {
+   "kcal": 160,
+   "protein": 2.0,
+   "fat": 14.7,
+   "carb": 8.5,
+   "fiber": 6.7
+  },
+  "units": [
+   {
+    "u": "个",
+    "g": 150.0
+   }
+  ],
+  "usda": 171705
+ },
+ {
+  "code": "dates",
+  "name": "椰枣",
+  "category": "水果",
+  "aliases": [],
+  "per100": {
+   "kcal": 277,
+   "protein": 1.8,
+   "fat": 0.1,
+   "carb": 75.0,
+   "fiber": 6.7
+  },
+  "units": [
+   {
+    "u": "颗",
+    "g": 24.0
+   }
+  ],
+  "usda": 168191
+ },
+ {
+  "code": "almonds",
+  "name": "杏仁",
+  "category": "坚果",
+  "aliases": [
+   "巴旦木"
+  ],
+  "per100": {
+   "kcal": 579,
+   "protein": 21.1,
+   "fat": 49.9,
+   "carb": 21.6,
+   "fiber": 12.5
+  },
+  "units": [
+   {
+    "u": "把",
+    "g": 25.0
+   }
+  ],
+  "usda": 170567
+ },
+ {
+  "code": "walnuts",
+  "name": "核桃",
+  "category": "坚果",
+  "aliases": [
+   "核桃仁"
+  ],
+  "per100": {
+   "kcal": 654,
+   "protein": 15.2,
+   "fat": 65.2,
+   "carb": 13.7,
+   "fiber": 6.7
+  },
+  "units": [
+   {
+    "u": "把",
+    "g": 25.0
+   },
+   {
+    "u": "个",
+    "g": 5.0
+   }
+  ],
+  "usda": 170187
+ },
+ {
+  "code": "peanuts",
+  "name": "花生",
+  "category": "坚果",
+  "aliases": [
+   "花生米"
+  ],
+  "per100": {
+   "kcal": 587,
+   "protein": 24.4,
+   "fat": 49.7,
+   "carb": 21.3,
+   "fiber": 8.4
+  },
+  "units": [
+   {
+    "u": "把",
+    "g": 25.0
+   }
+  ],
+  "usda": 173806
+ },
+ {
+  "code": "cashews",
+  "name": "腰果",
+  "category": "坚果",
+  "aliases": [],
+  "per100": {
+   "kcal": 574,
+   "protein": 15.3,
+   "fat": 46.4,
+   "carb": 32.7,
+   "fiber": 3.0
+  },
+  "units": [
+   {
+    "u": "把",
+    "g": 25.0
+   }
+  ],
+  "usda": 170571
+ },
+ {
+  "code": "pistachios",
+  "name": "开心果",
+  "category": "坚果",
+  "aliases": [],
+  "per100": {
+   "kcal": 572,
+   "protein": 21.1,
+   "fat": 45.8,
+   "carb": 28.3,
+   "fiber": 10.3
+  },
+  "units": [
+   {
+    "u": "把",
+    "g": 25.0
+   }
+  ],
+  "usda": 170185
+ },
+ {
+  "code": "sunflower-seeds",
+  "name": "瓜子仁",
+  "category": "坚果",
+  "aliases": [
+   "葵花籽",
+   "瓜子"
+  ],
+  "per100": {
+   "kcal": 582,
+   "protein": 19.3,
+   "fat": 49.8,
+   "carb": 24.1,
+   "fiber": 11.1
+  },
+  "units": [
+   {
+    "u": "把",
+    "g": 25.0
+   }
+  ],
+  "usda": 170563
+ },
+ {
+  "code": "chia",
+  "name": "奇亚籽",
+  "category": "坚果",
+  "aliases": [],
+  "per100": {
+   "kcal": 486,
+   "protein": 16.5,
+   "fat": 30.7,
+   "carb": 42.1,
+   "fiber": 34.4
+  },
+  "units": [
+   {
+    "u": "勺",
+    "g": 10.0
+   }
+  ],
+  "usda": 170554
+ },
+ {
+  "code": "sesame",
+  "name": "芝麻",
+  "category": "坚果",
+  "aliases": [],
+  "per100": {
+   "kcal": 565,
+   "protein": 17.0,
+   "fat": 48.0,
+   "carb": 25.7,
+   "fiber": 14.0
+  },
+  "units": [
+   {
+    "u": "勺",
+    "g": 10.0
+   }
+  ],
+  "usda": 170151
+ },
+ {
+  "code": "peanut-butter",
+  "name": "花生酱",
+  "category": "坚果",
+  "aliases": [],
+  "per100": {
+   "kcal": 598,
+   "protein": 22.2,
+   "fat": 51.4,
+   "carb": 22.3,
+   "fiber": 5.0
+  },
+  "units": [
+   {
+    "u": "勺",
+    "g": 16.0
+   }
+  ],
+  "usda": 172470
+ },
+ {
+  "code": "coffee",
+  "name": "黑咖啡",
+  "category": "饮品",
+  "aliases": [
+   "美式",
+   "咖啡"
+  ],
+  "per100": {
+   "kcal": 1,
+   "protein": 0.1,
+   "fat": 0.0,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "杯",
+    "g": 250.0
+   }
+  ],
+  "usda": 171890
+ },
+ {
+  "code": "tea",
+  "name": "茶",
+  "category": "饮品",
+  "aliases": [
+   "红茶",
+   "绿茶"
+  ],
+  "per100": {
+   "kcal": 1,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carb": 0.3,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "杯",
+    "g": 250.0
+   }
+  ],
+  "usda": 173227
+ },
+ {
+  "code": "orange-juice",
+  "name": "鲜榨橙汁",
+  "category": "饮品",
+  "aliases": [
+   "橙汁",
+   "果汁"
+  ],
+  "per100": {
+   "kcal": 45,
+   "protein": 0.7,
+   "fat": 0.2,
+   "carb": 10.4,
+   "fiber": 0.2
+  },
+  "units": [
+   {
+    "u": "杯",
+    "g": 250.0
+   }
+  ],
+  "usda": 169098
+ },
+ {
+  "code": "cola",
+  "name": "可乐",
+  "category": "饮品",
+  "aliases": [
+   "汽水"
+  ],
+  "per100": {
+   "kcal": 42,
+   "protein": 0.0,
+   "fat": 0.2,
+   "carb": 10.4,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "罐",
+    "g": 330.0
+   }
+  ],
+  "usda": 174852
+ },
+ {
+  "code": "beer",
+  "name": "啤酒",
+  "category": "饮品",
+  "aliases": [],
+  "per100": {
+   "kcal": 43,
+   "protein": 0.5,
+   "fat": 0.0,
+   "carb": 3.5,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "罐",
+    "g": 330.0
+   },
+   {
+    "u": "瓶",
+    "g": 500.0
+   }
+  ],
+  "usda": 168746
+ },
+ {
+  "code": "olive-oil",
+  "name": "橄榄油",
+  "category": "零食调味",
+  "aliases": [],
+  "per100": {
+   "kcal": 884,
+   "protein": 0.0,
+   "fat": 100.0,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "勺",
+    "g": 10.0
+   }
+  ],
+  "usda": 171413
+ },
+ {
+  "code": "cooking-oil",
+  "name": "花生油",
+  "category": "零食调味",
+  "aliases": [
+   "食用油",
+   "油"
+  ],
+  "per100": {
+   "kcal": 884,
+   "protein": 0.0,
+   "fat": 100.0,
+   "carb": 0.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "勺",
+    "g": 10.0
+   }
+  ],
+  "usda": 171410
+ },
+ {
+  "code": "sugar",
+  "name": "白糖",
+  "category": "零食调味",
+  "aliases": [
+   "糖",
+   "砂糖"
+  ],
+  "per100": {
+   "kcal": 387,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carb": 100.0,
+   "fiber": 0.0
+  },
+  "units": [
+   {
+    "u": "勺",
+    "g": 10.0
+   }
+  ],
+  "usda": 169655
+ },
+ {
+  "code": "honey",
+  "name": "蜂蜜",
+  "category": "零食调味",
+  "aliases": [],
+  "per100": {
+   "kcal": 304,
+   "protein": 0.3,
+   "fat": 0.0,
+   "carb": 82.4,
+   "fiber": 0.2
+  },
+  "units": [
+   {
+    "u": "勺",
+    "g": 20.0
+   }
+  ],
+  "usda": 169640
+ },
+ {
+  "code": "soy-sauce",
+  "name": "酱油",
+  "category": "零食调味",
+  "aliases": [
+   "生抽"
+  ],
+  "per100": {
+   "kcal": 53,
+   "protein": 8.1,
+   "fat": 0.6,
+   "carb": 4.9,
+   "fiber": 0.8
+  },
+  "units": [
+   {
+    "u": "勺",
+    "g": 15.0
+   }
+  ],
+  "usda": 174277
+ },
+ {
+  "code": "dark-chocolate",
+  "name": "黑巧克力",
+  "category": "零食调味",
+  "aliases": [
+   "巧克力"
+  ],
+  "per100": {
+   "kcal": 598,
+   "protein": 7.8,
+   "fat": 42.6,
+   "carb": 45.9,
+   "fiber": 10.9
+  },
+  "units": [
+   {
+    "u": "块",
+    "g": 10.0
+   }
+  ],
+  "usda": 170273
+ },
+ {
+  "code": "cookies",
+  "name": "曲奇饼干",
+  "category": "零食调味",
+  "aliases": [
+   "曲奇"
+  ],
+  "per100": {
+   "kcal": 492,
+   "protein": 4.9,
+   "fat": 22.6,
+   "carb": 68.2,
+   "fiber": 1.7
+  },
+  "units": [
+   {
+    "u": "块",
+    "g": 15.0
+   }
+  ],
+  "usda": 174954
+ },
+ {
+  "code": "soda-crackers",
+  "name": "苏打饼干",
+  "category": "零食调味",
+  "aliases": [
+   "饼干"
+  ],
+  "per100": {
+   "kcal": 418,
+   "protein": 9.5,
+   "fat": 8.6,
+   "carb": 74.0,
+   "fiber": 2.8
+  },
+  "units": [
+   {
+    "u": "包",
+    "g": 30.0
+   }
+  ],
+  "usda": 172746
+ },
+ {
+  "code": "potato-chips",
+  "name": "薯片",
+  "category": "零食调味",
+  "aliases": [],
+  "per100": {
+   "kcal": 532,
+   "protein": 6.4,
+   "fat": 34.0,
+   "carb": 53.8,
+   "fiber": 3.1
+  },
+  "units": [
+   {
+    "u": "包",
+    "g": 40.0
+   }
+  ],
+  "usda": 169677
+ },
+ {
+  "code": "ice-cream",
+  "name": "冰淇淋",
+  "category": "零食调味",
+  "aliases": [
+   "雪糕"
+  ],
+  "per100": {
+   "kcal": 207,
+   "protein": 3.5,
+   "fat": 11.0,
+   "carb": 23.6,
+   "fiber": 0.7
+  },
+  "units": [
+   {
+    "u": "球",
+    "g": 70.0
+   }
+  ],
+  "usda": 167575
+ },
+ {
+  "code": "sponge-cake",
+  "name": "蛋糕",
+  "category": "零食调味",
+  "aliases": [
+   "海绵蛋糕"
+  ],
+  "per100": {
+   "kcal": 290,
+   "protein": 5.4,
+   "fat": 2.7,
+   "carb": 61.0,
+   "fiber": 0.5
+  },
+  "units": [
+   {
+    "u": "块",
+    "g": 60.0
+   }
+  ],
+  "usda": 172706
+ }
+]
