@@ -257,8 +257,8 @@ function watchRestTimer() {
   setInterval(() => {
     const r = getState().wRest;
     if (!r || r.buzz || Date.now() < r.end) return;
-    haptic('strong');
-    setTimeout(() => haptic('strong'), 600);
+    haptic('alert');
+    setTimeout(() => haptic('alert'), 600);
     notify('休息结束', '开始下一组');
     setState({ wRest: { ...r, buzz: true } });
   }, 500);

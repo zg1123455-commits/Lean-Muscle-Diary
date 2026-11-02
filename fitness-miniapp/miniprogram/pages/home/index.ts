@@ -30,7 +30,7 @@ interface HomeUi { statusOpen: boolean; waterOpen: boolean }
 
 function buildView(s: AppState, ui: HomeUi) {
   const F = { ...DEFAULT_FEATURES, ...(s.feat || {}) }, d = currentPlan(s), info = dayCalc(s), T = dailyTargets(s);
-  const done = s.wSets.reduce((a, x) => a + x.length, 0), all = d.ex.reduce((a, e) => a + e.n, 0), totals = mealTotals(s), steps = s.body.steps || 0;
+  const done = s.wSets.reduce((a, x) => a + x.length, 0), all = d.ex.reduce((a, e) => a + e.n, 0), totals = mealTotals(s), steps = s.body.steps || 0, stepGoal = s.profile.stepGoal || 8000;
   const ck = s.ck || { done: false }, g = { ...s.game, ...normalize(s.game) };
 
   // 三环：训练组数、蛋白质（饮食记录开着时）、步数（快速记录开着时）
@@ -38,7 +38,7 @@ function buildView(s: AppState, ui: HomeUi) {
   const ringData: [string, number, string, string][] = [
     ['训练', s.wFin ? 1 : done / all, `${done}/${all}`, '组'],
     ...(F.diet ? [['蛋白质', totals.p / T.p, `${totals.p}/${T.p}`, 'g'] as [string, number, string, string]] : []),
-    ...(F.quick ? [['步数', steps / 8000, steps ? `${thousands(steps)}/8k` : '点我同步', ''] as [string, number, string, string]] : [])
+    ...(F.quick ? [['步数', steps / stepGoal, steps ? `${steps}/${stepGoal}` : '点我同步', steps ? '步' : ''] as [string, number, string, string]] : [])
   ];
   const rings = ringData.map(([l, p, v, u], i) => {
     const r = 54 - i * 13, c = 2 * Math.PI * r;

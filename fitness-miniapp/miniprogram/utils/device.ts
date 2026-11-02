@@ -2,16 +2,11 @@
 const prefs = { vibrate: true, sound: true };
 
 /**
- * 振动反馈，只用在训练中（训练页、训练页的数字键盘、组间休息到点）；其他页面点按不振动。只用短振动，按操作的分量分四档：
- *   faint  微弱：加减重量 / 次数、数字键、选感受
- *   soft   中弱：跳过、下一个动作、确认数字、删除 / 撤销、热身完成
- *   firm   中强：完成一组
- *   strong 强：完成训练、组间休息到点（重 + 中两下，间隔 110ms）
+ * 振动反馈：只用系统最轻的一下马达（用户明确不要中、重振动和连振，重振动在手机上像整个屏幕在抖）。
+ * alert 只给组间休息到点用：手机可能放在一边，要能感觉到，用中等一下。
  */
-export type HapticLevel = 'faint' | 'soft' | 'firm' | 'strong';
-const HAPTIC_PATTERN: Record<HapticLevel, ('light' | 'medium' | 'heavy')[]> = {
-  faint: ['light'], soft: ['medium'], firm: ['heavy'], strong: ['heavy', 'medium']
-};
+export type HapticLevel = 'faint' | 'soft' | 'firm' | 'strong' | 'alert';
+const HAPTIC_TYPE: Record<HapticLevel, 'light' | 'medium'> = { faint: 'light', soft: 'light', firm: 'light', strong: 'light', alert: 'medium' };
 let lastHapticAt = 0;
 export function haptic(level: HapticLevel): void {
   if (!prefs.vibrate) return;
@@ -19,7 +14,7 @@ export function haptic(level: HapticLevel): void {
   const now = Date.now();
   if (now - lastHapticAt < 60) return;
   lastHapticAt = now;
-  HAPTIC_PATTERN[level].forEach((type, i) => setTimeout(() => wx.vibrateShort({ type, fail() {} }), i * 110));
+  wx.vibrateShort({ type: HAPTIC_TYPE[level], fail() {} });
 }
 
 let audio: WechatMiniprogram.InnerAudioContext | null = null;

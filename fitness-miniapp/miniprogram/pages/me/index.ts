@@ -17,6 +17,7 @@ import { setSheet } from '../../utils/tab-bar';
 
 const SHEETS = ['goalSheet', 'pad.show', 'noticeSheet'];
 const NOTICE_CACHE = 'fit-notices';
+const STEP_GOAL = [1000, 50000];
 const NOTICE_READ = 'fit-notice-read';
 
 /** 公告列表 → 页面数据：最新一条（置顶优先）显示在公告栏，有没看过的显示红点 */
@@ -46,12 +47,13 @@ function buildView(s: AppState, busy: boolean) {
     uSub: '已登录 · 记录已同步到云端', loginTxt: busy ? '登录中…' : '微信一键登录',
     loginD: u.out ? '已退出登录，记录只存在这台手机里' : '不登录也能用，记录存在这台手机里。登录后可用 AI，记录同步到云端',
     goal: T.g[1], target: `蛋白质 ${T.p} g · 热量 ${thousands(T.kcal)} kcal`,
+    stepsTxt: `每天步数目标 ${p.stepGoal || 8000} 步`,
     prof: `${p.sex} · ${oneDecimal(p.height)} cm · ${oneDecimal(p.weight)} kg · ${oneDecimal(p.age)} 岁`,
     rows: rows.map(([k, l, v, fg]) => ({ k, l, v, fg: fg || C.n500 })),
     // 目标弹层
     goals: GOALS.map(([k, l, d]) => { const on = p.goal === k; return { k, l, d, eff: GOAL_EFFECT[k], bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.text, bg: on ? accentAlpha(10) : 'transparent' }; }),
     sexes: ['男', '女'].map(x => ({ l: x, bd: p.sex === x ? C.accent : C.divider, fg: p.sex === x ? C.accent200 : C.text })),
-    fields: Object.entries(PROFILE_FIELDS).map(([k, [l, uu, d]]) => ({ k, l, u: uu, d, v: (p as any)[k] == null ? '—' : oneDecimal((p as any)[k]) })),
+    fields: [...Object.entries(PROFILE_FIELDS), ['stepGoal', ['每天步数目标', '步', 0]] as [string, [string, string, number]]].map(([k, [l, uu, d]]) => ({ k, l, u: uu, d, v: (p as any)[k] == null ? '—' : k === 'stepGoal' ? String(p.stepGoal || 8000) : oneDecimal((p as any)[k]) })),
     sheetTarget: `蛋白质 ${T.p} g · 热量 ${thousands(T.kcal)} kcal`,
     targetWhy: `蛋白质 = 体重的斤数（${oneDecimal(p.weight * 2)} 斤）；热量按「${T.g[1]}」${T.g[3] > 0 ? '小幅盈余' : T.g[3] < 0 ? '适度缺口' : '持平'}`,
     iconPerson: C.n400
@@ -142,6 +144,8 @@ Page(storePage({
     this.setData({ pad: { show: true, key: 'profile.' + k, label: l, unit: u, value: (getState().profile as any)[k], decimal: d > 0 } });
   },
   onPadConfirm(e: WechatMiniprogram.CustomEvent) {
+    const v = e.detail.value as number | null;
+    if (this.data.pad.key === 'profile.stepGoal' && (v == null || v < STEP_GOAL[0] || v > STEP_GOAL[1])) { notify('步数目标超出范围', `填 ${STEP_GOAL[0]} 到 ${STEP_GOAL[1]} 之间的数`); return; }
     setNumber(this.data.pad.key, this.data.pad.label, e.detail.value);
     this.setData({ 'pad.show': false });
   },

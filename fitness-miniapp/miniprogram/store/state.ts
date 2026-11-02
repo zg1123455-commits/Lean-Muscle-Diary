@@ -18,7 +18,7 @@ export interface Body {
   water: number; weight: number | null; bf: number | null; steps: number | null; sleep: number | null; cardio: number | null;
   waist: number | null; chest: number | null; arm: number | null; neck?: number | null; hip?: number | null;
 }
-export interface Profile { sex: '男' | '女'; height: number; weight: number; age: number; goal: string }
+export interface Profile { sex: '男' | '女'; height: number; weight: number; age: number; goal: string; stepGoal: number }
 /** 积分、连续周、提醒、休息周、不适标记 */
 export interface Game {
   xp: number; weeks: number; best: number; cards?: number; settled?: string; restWks?: string[];
@@ -155,7 +155,7 @@ export function initialState(): AppState {
   return {
     privacy: false, onboarded: false, obStep: 0,
     user: { logged: false, nick: '', avatar: null },
-    profile: { sex: '男', height: 175, weight: 65.2, age: 26, goal: 'cut' },
+    profile: { sex: '男', height: 175, weight: 65.2, age: 26, goal: 'cut', stepGoal: 8000 },
     api: { mode: 'builtin', url: 'https://api.deepseek.com', key: '', model: 'deepseek-flash' },
     quota: { day: '', used: 0 },
     feat: { ...DEFAULT_FEATURES }, remoteFeat: {},

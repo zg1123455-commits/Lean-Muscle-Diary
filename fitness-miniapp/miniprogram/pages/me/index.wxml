@@ -34,6 +34,7 @@
       <view class="goal-row"><text class="goal-v">{{goal}}</text><text class="goal-edit">修改 ›</text></view>
       <text class="goal-target">{{target}}</text>
       <text class="goal-prof">{{prof}}</text>
+      <text class="goal-prof">{{stepsTxt}}</text>
     </view>
 
     <view class="rows">
@@ -51,7 +52,7 @@
   <!-- 目标与身体数据 -->
   <view wx:if="{{goalSheet}}" class="sheet-wrap">
     <view class="sheet-mask" bindtap="onGoalClose"></view>
-    <view class="sheet gs">
+    <view class="sheet sheet-scroll gs">
       <text class="sheet-title">目标与身体数据</text>
       <view class="gs-goals">
         <view wx:for="{{goals}}" wx:key="k" class="gs-goal" style="border-color:{{item.bd}};background:{{item.bg}}" data-k="{{item.k}}" bindtap="onPickGoal">
