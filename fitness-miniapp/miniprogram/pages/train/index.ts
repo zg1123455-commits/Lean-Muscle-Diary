@@ -6,7 +6,8 @@ import { awardXp, notify, pickToday } from '../../store/actions';
 import { records } from '../../store/records';
 import { swapExercise } from '../../store/plan';
 import type { AppState, WorkSet } from '../../store/state';
-import { aiName, aiReady, askAi, parseJson } from '../../services/ai';
+import { aiName, aiReady, askAi, needLogin, parseJson } from '../../services/ai';
+import { goLogin } from '../../services/boot';
 import { findIn } from '../../services/catalog';
 import { DEFAULT_FEATURES, FEELS, TIPS, TIPS_DEF } from '../../utils/constants';
 import { C, accentAlpha, textAlpha } from '../../utils/colors';
@@ -289,6 +290,7 @@ Page(storePage({
   async onAskProg() {
     const s = getState(), c = currentInput(s, this.ui.wW, this.ui.wR, aiName()), e = c.e, P = c.t.P;
     if (!P || this.ui.progBusy) return;
+    if (needLogin(s)) { goLogin(); return; }
     const [w, r] = e.last, B = s.body, q = s.qc || {}, hh = records.hist[e.name];
     this.setUi({ progBusy: true });
     try {
@@ -400,6 +402,7 @@ Page(storePage({
   },
   async onAskAi() {
     if (this.ui.aiBusy) return;
+    if (needLogin()) { goLogin(); return; }
     const s = getState(), ex = currentPlan(s).ex;
     const sum = ex.map((e, i) => { const sets = s.wSets[i] || [], w = sets.length ? Math.max(...sets.map(x => x.w)) : e.last[0]; return `${e.name}：${sets.map(x => `${x.w || '自重'}kg×${x.r}`).join('，') || '未做'}（上次 ${e.last[0]}kg×${e.last[1].join('/')}，目标 ${e.lo}–${e.hi} 下；${equipNote(e, w)}；本地规则建议：${nextTarget(e, sets)}）`; }).join('\n');
     this.setUi({ aiBusy: true });
@@ -424,6 +427,7 @@ Page(storePage({
   onSwapClose() { setSheet(this, { swap: false }, SHEETS); },
   async onSwapAsk() {
     const s = getState(), e = currentPlan(s).ex[s.wEx], [w, r] = e.last, bw = s.body.weight || s.profile.weight || 65;
+    if (needLogin(s)) { goLogin(); return; }
     if (!aiReady(s) || s.offline) { this.ui.swapAi = { for: e.name, err: s.offline ? '网络断开' : 'AI 未配置' }; this.renderSwap(); return; }
     this.ui.swapAi = { for: e.name, busy: true };
     this.renderSwap();
@@ -448,7 +452,7 @@ Page(storePage({
         busy,
         sub: `${e.name} 上次 ${e.last[0] ? oneDecimal(e.last[0]) + ' kg' : '自重'}${lr.length ? ' × ' + lr.join('·') : ''}。下面是同样练到${e.big ? '这个部位的大动作' : '这个部位'}、你现在能用的替代。`,
         by: busy ? 'AI 正在按你的动作和记录找替代、算重量…' : A && A.list ? `AI 推荐 · ${aiName(s)} · 重量按你上次的表现换算` : A && A.err ? `AI 没连上（${A.err}），先按本地规则估算` : '本地规则估算',
-        canAsk: !busy && aiReady(s) && !s.offline,
+        canAsk: !busy && (aiReady(s) || needLogin(s)) && !s.offline,
         list: list.map((x: { n: string; w: number; r: number; nt: string; why: string }) => ({ n: x.n, w: x.w, label: x.w ? `${oneDecimal(x.w)} kg × ${x.r}${x.nt ? ' · ' + x.nt : ''}` : `${x.nt || '自重'} × ${x.r}`, why: x.why }))
       }
     });

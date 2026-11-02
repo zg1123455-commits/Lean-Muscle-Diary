@@ -1,5 +1,7 @@
 // 意见反馈：文字 + 选填联系方式；勾选后附带本机最近的操作日志（services/oplog.ts），提交到后台「意见反馈」
 import { submitFeedback } from '../../services/auth';
+import { goLogin } from '../../services/boot';
+import { getState } from '../../store/index';
 import { recentOplog } from '../../services/oplog';
 
 Page({
@@ -17,6 +19,7 @@ Page({
   async onSubmit() {
     const d = this.data;
     if (!d.canSend || d.busy) return;
+    if (!getState().user.logged) { goLogin(); return; }
     this.setData({ busy: true });
     try {
       await submitFeedback(d.content.trim(), d.contact.trim(), d.withLog ? recentOplog() : null);

@@ -6,7 +6,8 @@ import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
-import { aiName, aiReady, askAi, isBuiltin } from '../../services/ai';
+import { aiAfter, aiName, aiReady, askAi, isBuiltin, needLogin } from '../../services/ai';
+import { goLogin } from '../../services/boot';
 import { buildChart } from '../../utils/chart';
 import { C, chipColors } from '../../utils/colors';
 import { GOALS, REPORT_RANGES } from '../../utils/constants';
@@ -120,13 +121,13 @@ function buildView(s: AppState, ui: ProgressUi) {
     const ready = aiReady(s), rs = ui.sheet, rsDays = rs ? daysBetween(fromIso(rs.from), fromIso(rs.to)) + 1 : 0;
     Object.assign(v, {
       rTitle: r.title, rDate: r.date,
-      rSrc: rep ? `${aiName(s)} · 刚刚生成` : `按${live ? '今天' : '这段时间'}的记录汇总 · ${ready ? '点下方按钮让 AI 给建议' : '配置 AI 后可给建议'}`,
+      rSrc: rep ? `${aiName(s)} · 刚刚生成` : `按${live ? '今天' : '这段时间'}的记录汇总 · ${ready ? '点下方按钮让 AI 给建议' : `${aiAfter(s)}可给建议`}`,
       rRanges: REPORT_RANGES.map(([k, l]) => ({ k, l, ...chipColors(s.rRange === k, C.n400) })),
       rCustom: s.rRange === 'custom' ? r.l : '自定义', ...customRangeChip(s.rRange === 'custom'),
       rStats: live ? live.stats : ['训练', '日均蛋白质', r.days === 1 ? '体重' : '体重变化'].map((l, i) => ({ l, v: sum[0][i] })),
       rSecs: (rep || (live ? live.secs : sum[1])).map(([h, t]) => ({ h, t })),
       rErr: ui.err,
-      rBtn: ready ? (ui.busy ? '分析中…' : `分析${r.l}的数据`) : isBuiltin(s) ? '今天的免费次数用完了' : '先配置 AI 接口',
+      rBtn: ready ? (ui.busy ? '分析中…' : `分析${r.l}的数据`) : needLogin(s) ? '登录后让 AI 分析' : isBuiltin(s) ? '今天的免费次数用完了' : '先配置 AI 接口',
       // 自定义区间弹层
       rsFrom: rs ? rs.from : '', rsTo: rs ? rs.to : '', rMin: records.reportStart(), rMax: toIso(today()),
       rsFromTxt: rs ? rs.from.replace(/-/g, '/') : '', rsToTxt: rs ? rs.to.replace(/-/g, '/') : '',
@@ -230,6 +231,7 @@ Page(storePage({
   },
   async onAnalyze() {
     const s = getState();
+    if (needLogin(s)) { goLogin(); return; }
     if (!aiReady(s)) { if (!isBuiltin(s)) wx.navigateTo({ url: '/pages/ai-service/index' }); return; }
     if (this.ui.busy) return;
     this.ui.busy = true;

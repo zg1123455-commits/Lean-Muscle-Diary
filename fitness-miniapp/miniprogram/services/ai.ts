@@ -33,11 +33,15 @@ export const getDailyFree = () => dailyFree;
 
 export const isBuiltin = (s: AppState = getState()) => (s.api.mode || 'builtin') === 'builtin';
 export const quotaUsed = (s: AppState = getState()) => { const q = s.quota || { day: '', used: 0 }; return q.day === new Date().toDateString() ? q.used : 0; };
-/** AI 现在能不能用：内置看今天的次数，自带看有没有 Key */
-export const aiReady = (s: AppState = getState()) => (isBuiltin(s) ? quotaUsed(s) < dailyFree : !!s.api.key);
+/** 内置 AI 走我们的服务器，要先登录；自带 Key 不用 */
+export const needLogin = (s: AppState = getState()) => isBuiltin(s) && !s.user.logged;
+/** AI 现在能不能用：内置看登录和今天的次数，自带看有没有 Key */
+export const aiReady = (s: AppState = getState()) => (isBuiltin(s) ? !!s.user.logged && quotaUsed(s) < dailyFree : !!s.api.key);
+/** AI 不可用时怎么说：「登录后」或「配置 AI 后」 */
+export const aiAfter = (s: AppState = getState()) => (needLogin(s) ? '登录后' : '配置 AI 后');
 export const aiName = (s: AppState = getState()) => (isBuiltin(s) ? '内置 AI' : modelName(s.api.model));
 export const aiLabel = (s: AppState = getState()) =>
-  (isBuiltin(s) ? `内置 · 今天剩 ${Math.max(0, dailyFree - quotaUsed(s))} 次` : s.api.key ? modelName(s.api.model) + ' · 已配置' : '自带 Key · 未配置') + (s.api.thinking ? ' · 思考' : '');
+  (needLogin(s) ? '内置 · 登录后可用' : isBuiltin(s) ? `内置 · 今天剩 ${Math.max(0, dailyFree - quotaUsed(s))} 次` : s.api.key ? modelName(s.api.model) + ' · 已配置' : '自带 Key · 未配置') + (s.api.thinking ? ' · 思考' : '');
 
 /** 调 AI，返回纯文本（去掉 Markdown） */
 export async function askAi(req: AiRequest): Promise<string> {
@@ -51,6 +55,7 @@ export async function askAiRaw(req: AiRequest): Promise<string> {
 }
 
 async function builtin(req: AiRequest): Promise<string> {
+  if (needLogin()) throw new Error('登录后才能用内置 AI');
   const used = quotaUsed();
   if (used >= dailyFree) throw new Error(`今天的 ${dailyFree} 次免费额度用完了，明天 0 点恢复`);
   const msgs: { role: string; content: string | { type: string; text?: string; fileId?: string }[] }[] = [];

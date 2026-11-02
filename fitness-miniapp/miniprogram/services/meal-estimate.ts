@@ -1,6 +1,6 @@
 // 饮食估算：交给 AI 逐样拆开（每样的份量和营养），程序相加得到这一餐；话里提到食物库里有的食物时，把它的每 100 克营养值作为参考一起发过去。
 // AI 不可用时才按食物库粗估，并在来源里写明
-import { aiReady, askAi, parseJson } from './ai';
+import { aiAfter, aiReady, askAi, parseJson } from './ai';
 import { cachedCatalog } from './catalog';
 import { MEAL_SLOTS } from '../utils/constants';
 import { localEstimate, macrosOf, sumEstimates } from '../utils/nutrition';
@@ -57,6 +57,6 @@ export async function estimateMeal(text: string, slot: string, many: boolean): P
     if (!items.length) throw new Error('empty');
     return mergeItems(items, `AI 估算 · ${items.length} 样`);
   } catch (e) {
-    return [{ slot, text: text.slice(0, 200), by: aiReady() ? 'AI 没连上 · 按食物库粗估' : '按食物库粗估 · 配置 AI 后更准', items: [], ...localEstimate(text, cachedCatalog('food')) }];
+    return [{ slot, text: text.slice(0, 200), by: aiReady() ? 'AI 没连上 · 按食物库粗估' : `按食物库粗估 · ${aiAfter()}更准`, items: [], ...localEstimate(text, cachedCatalog('food')) }];
   }
 }

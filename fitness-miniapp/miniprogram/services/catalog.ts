@@ -1,5 +1,5 @@
-// 资料库：动作库、食物库。后台维护，按版本号下发；本机缓存一份，没网或还没登录时用缓存（新装没缓存时为空，页面按内置常量兜底）
-import { api } from './request';
+// 资料库：动作库、食物库。后台维护，按版本号下发；本机缓存一份，没网时用缓存（公开内容，没登录也能拉）（新装没缓存时为空，页面按内置常量兜底）
+import { publicApi } from './request';
 
 export interface ExerciseInfo {
   code: string; name: string; category: string; aliases: string[];
@@ -28,7 +28,7 @@ export function loadCatalog<K extends Kind>(kind: K): Promise<Kinds[K][]> {
   if (!fresh[kind]) {
     cachedCatalog(kind);
     const ver = mem[kind]?.ver || '';
-    fresh[kind] = api<{ ver: string; list: Kinds[K][] | null }>('GET', `/api/catalog/${kind}?ver=${encodeURIComponent(ver)}`)
+    fresh[kind] = publicApi<{ ver: string; list: Kinds[K][] | null }>('GET', `/api/catalog/${kind}?ver=${encodeURIComponent(ver)}`)
       .then(r => {
         if (r.list) {
           (mem as any)[kind] = { ver: r.ver, list: r.list };

@@ -11,14 +11,14 @@ Page(storePage({
   data: { rows: [], msg: '' } as Record<string, any>,
 
   render() {
-    const logged = !!getState().user.logged;
+    const logged = !!getState().user.logged, agreed = getState().privacy;
     update(this as any, {
       rows: [
         ['privacy', '隐私政策', '我们收集什么、怎么用'],
         ['terms', '用户协议', '使用规则和免责说明'],
-        ['revoke', '撤回隐私授权', '撤回后需要重新同意才能使用'],
+        ...(agreed ? [['revoke', '撤回隐私授权', '撤回后退出登录，记录只留在手机里']] : []),
         ...(logged ? [['logout', '退出登录', '本机记录保留，云端数据不变']] : []),
-        ['delete', '注销账号', '7 天后永久删除云端全部数据']
+        ...(logged ? [['delete', '注销账号', '7 天后永久删除云端全部数据']] : [])
       ].map(([k, l, d]) => ({ k, l, d }))
     });
   },
@@ -44,13 +44,14 @@ Page(storePage({
     if (k === 'privacy' || k === 'terms') { openDoc(k); return; }
     if (k === 'revoke') {
       wx.showModal({
-        title: '撤回隐私授权', content: '撤回后需要重新同意隐私政策才能继续使用。已记录的数据不会删除。', confirmText: '撤回',
+        title: '撤回隐私授权', content: '撤回后会退出登录，不再同步到云端，AI 也不能用；手机里的记录还能继续用。再次同意并登录即可恢复。', confirmText: '撤回',
         success: r => {
           if (!r.confirm) return;
-          revokePrivacy().catch(() => {});
           clearOplog();
-          setState({ privacy: false });
-          wx.reLaunch({ url: '/pages/privacy/index' });
+          revokePrivacy().catch(() => {}).then(() => signOut()).catch(() => {}).then(() => {
+            setState({ privacy: false });
+            wx.reLaunch({ url: '/pages/home/index' });
+          });
         }
       });
       return;

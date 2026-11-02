@@ -4,7 +4,8 @@ import { notify } from '../../store/actions';
 import { DIARY_MAX, DIARY_TAGS, MOODS, newDiaryId, removeDiary, saveDiary, tidyDiary } from '../../store/diary';
 import { records } from '../../store/records';
 import type { DiaryRecord } from '../../store/records';
-import { aiReady } from '../../services/ai';
+import { aiReady, needLogin } from '../../services/ai';
+import { goLogin } from '../../services/boot';
 import { C, chipColors } from '../../utils/colors';
 import { DEFAULT_FEATURES } from '../../utils/constants';
 import { fromIso, labelWithWeekday, todayIso } from '../../utils/date';
@@ -59,6 +60,7 @@ Page({
   async onTidy(e: WechatMiniprogram.TouchEvent) {
     const d = records.diary.find(x => x.clientId === e.currentTarget.dataset.id);
     if (!d || this.data.busy) return;
+    if (needLogin()) { goLogin(); return; }
     if (!aiReady()) { notify('还没配置 AI', '在「我的 → AI 服务」里设置后再整理'); return; }
     this.setData({ busy: d.clientId });
     this.render();

@@ -4,7 +4,8 @@ import { getState, setState } from '../../store/index';
 import { storePage, update } from '../../store/connect';
 import { notify } from '../../store/actions';
 import type { AppState } from '../../store/state';
-import { aiReady, askAi, isBuiltin, parseJson } from '../../services/ai';
+import { aiReady, askAi, isBuiltin, needLogin, parseJson } from '../../services/ai';
+import { goLogin } from '../../services/boot';
 import { agreePrivacy } from '../../services/auth';
 import { C } from '../../utils/colors';
 import { HEALTH_ADJ, HEALTH_ITEMS } from '../../utils/constants';
@@ -58,6 +59,7 @@ Page(storePage({
   render() { update(this as any, buildView(getState(), this.ui.busy)); },
 
   async onUpload() {
+    if (needLogin()) { goLogin(); return; }
     if (!aiReady()) { notify('AI 暂时不能用', isBuiltin() ? '今天的免费次数用完了' : '先在「AI 服务」里配置'); return; }
     if (!(await askConsent())) return;
     pickImages(3, { title: '拍体检报告' }).then(paths => this.readReport(paths)).catch(() => { /* 取消或已提示原因 */ });

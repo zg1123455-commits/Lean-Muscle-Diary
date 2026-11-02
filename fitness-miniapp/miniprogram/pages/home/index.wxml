@@ -6,6 +6,15 @@
       <text class="t-title">今天</text>
     </view>
 
+    <!-- 没做过引导：可选，不点也能用 -->
+    <view wx:if="{{setup}}" class="ck-card" bindtap="onSetup" hover-class="ck-card-press" hover-stay-time="100">
+      <view class="ck-card-txt">
+        <text class="ck-card-t">设置你的目标</text>
+        <text class="ck-card-sub">填身高体重，算出每天该吃多少。现在用的是默认值</text>
+      </view>
+      <view class="ck-card-btn">去设置</view>
+    </view>
+
     <!-- 打卡 -->
     <view wx:if="{{ckCard}}" class="ck-card" bindtap="onCheckinOpen" hover-class="ck-card-press" hover-stay-time="100">
       <view class="ck-card-txt">

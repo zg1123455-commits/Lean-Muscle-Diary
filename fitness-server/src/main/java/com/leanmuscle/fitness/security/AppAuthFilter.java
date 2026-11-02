@@ -35,8 +35,10 @@ import java.util.Set;
 public class AppAuthFilter extends OncePerRequestFilter {
     /** 请求属性：当前会话 ID（退出登录用） */
     public static final String ATTR_SESSION_ID = "fitness.sid";
-    /** 无需登录的接口（公告是公开内容，未登录也能看） */
+    /** 无需登录的接口（公告是公开内容，未登录也能看；动作库、食物库见 PUBLIC_PREFIX） */
     private static final Set<String> PUBLIC = Set.of("/api/auth/wx-login", "/api/auth/refresh", "/api/config/bootstrap", "/api/notices");
+    /** 无需登录的路径前缀：动作库、食物库是公开资料，审核要求未登录也能体验 */
+    private static final String PUBLIC_PREFIX = "/api/catalog/";
     /** 登录了但还没同意隐私时也能调的接口（同意、撤回、注销、退出） */
     private static final Set<String> NO_CONSENT = Set.of("/api/privacy/consents", "/api/privacy/consents/revoke", "/api/account/deletion", "/api/auth/logout");
     private static final int MAX_JSON = 64 * 1024;
@@ -60,7 +62,7 @@ public class AppAuthFilter extends OncePerRequestFilter {
         try {
             String ip = IpUtils.of(req), path = req.getRequestURI();
             if (!rateLimiter.tryAcquire("ip:" + ip, perMinute("rate.ip", 300), 60)) throw BizException.of(ErrorCode.TOO_MANY_REQUESTS);
-            if (PUBLIC.contains(path)) {
+            if (PUBLIC.contains(path) || path.startsWith(PUBLIC_PREFIX)) {
                 chain.doFilter(req, res);
                 return;
             }

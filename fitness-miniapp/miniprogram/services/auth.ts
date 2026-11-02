@@ -38,10 +38,13 @@ let autoLogin = () => true;
 export function setAutoLoginGuard(fn: () => boolean) { autoLogin = fn; }
 setAuthLostHandler(() => (autoLogin() ? silentLogin() : Promise.reject(new ApiError(401, '请先登录'))));
 
-/** 需要登录的操作前调用：没有会话时静默登录；用户主动退出过则提示先登录 */
+/** 用户点登录并同意条款后调用：没有会话时走微信登录 */
+export async function loginNow() { if (!getSession()) await silentLogin(); }
+
+/** 需要登录的操作前调用：同意过且没退出时静默登录；其他情况（没登录过、主动退出过）提示先登录，不会替用户登录 */
 export async function ensureLogin() {
   if (getSession()) return;
-  if (!autoLogin()) throw new ApiError(401, '请先在「我的」里登录');
+  if (!autoLogin()) throw new ApiError(401, '请先登录');
   await silentLogin();
 }
 

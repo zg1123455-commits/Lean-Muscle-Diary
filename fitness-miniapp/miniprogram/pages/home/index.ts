@@ -5,7 +5,7 @@ import { notify, setGame, setNumber } from '../../store/actions';
 import { applyStatusOption, statusRows } from '../../store/status';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
-import { shareCard } from '../../services/boot';
+import { goLogin, shareCard } from '../../services/boot';
 import { BODY_FIELDS, DEFAULT_FEATURES, isSimple, RING_COLORS, RING_TRACKS, WD } from '../../utils/constants';
 import { checkinNow } from '../../store/checkin';
 import { askCalendarOnce } from '../../services/calendar';
@@ -31,7 +31,7 @@ interface HomeUi { statusOpen: boolean; waterOpen: boolean }
 function buildView(s: AppState, ui: HomeUi) {
   const F = { ...DEFAULT_FEATURES, ...(s.feat || {}) }, d = currentPlan(s), info = dayCalc(s), T = dailyTargets(s);
   const done = s.wSets.reduce((a, x) => a + x.length, 0), all = d.ex.reduce((a, e) => a + e.n, 0), totals = mealTotals(s), steps = s.body.steps || 0;
-  const ck = s.ck || { done: false }, g = { ...s.game, ...normalize(s.game) }, home = s.privacy && s.onboarded;
+  const ck = s.ck || { done: false }, g = { ...s.game, ...normalize(s.game) };
 
   // 三环：训练组数、蛋白质（饮食记录开着时）、步数（快速记录开着时）
   const simple = isSimple(F);
@@ -71,13 +71,14 @@ function buildView(s: AppState, ui: HomeUi) {
 
   return {
     date: homeDate(),
-    ckCard: home && !ck.done,
+    setup: !s.onboarded,
+    ckCard: !ck.done,
     ckTitle: simple ? '今天打卡' : info.rest ? '休息日 · 记一下状态也算打卡' : '今天怎么样？',
     ckSub: simple ? `本周已打卡 ${checkinsThisWeek(s.ckDays)} 天 · 点一下就打卡，练完也会自动打卡` : `本周已打卡 ${checkinsThisWeek(s.ckDays)} 天 · 记一下状态，或练完自动打卡`,
     ckBtn: simple ? '打卡' : '去打卡',
     ckEdit: !simple,
     simple,
-    ckDone: home && !!ck.done,
+    ckDone: !!ck.done,
     ckDoneText: `今天已打卡 · 本周 ${checkinsThisWeek(s.ckDays)} 天`,
     banner,
     title: info.rest ? `今天休息 · 下次${WD[info.next as number]}练${d.day}` : `今天练${d.day}`,
@@ -114,10 +115,6 @@ Page(storePage({
 
   onLoad() {
     this.ui = { statusOpen: false, waterOpen: false };
-    const s = getState();
-    // 还没同意隐私 / 没做完引导：先去对应页面
-    if (!s.privacy) { wx.reLaunch({ url: '/pages/privacy/index' }); return; }
-    if (!s.onboarded) { wx.reLaunch({ url: '/pages/onboard/index' }); return; }
   },
   onShow() {
     syncSteps('auto').catch(e => console.warn('步数同步失败', e));
@@ -130,6 +127,7 @@ Page(storePage({
   onRing(e: WechatMiniprogram.TouchEvent) {
     if (e.currentTarget.dataset.l !== '步数') return;
     haptic('faint');
+    if (!getState().user.logged) { goLogin(); return; }
     wx.showLoading({ title: '同步微信步数' });
     syncSteps('tap')
       .then(n => { wx.hideLoading(); notify('已同步微信运动', `今天 ${thousands(n || 0)} 步`); })
@@ -157,6 +155,8 @@ Page(storePage({
   onStart() { wx.switchTab({ url: '/pages/train/index' }); },
   onDiet() { wx.switchTab({ url: '/pages/diet/index' }); },
   onPlan() { wx.navigateTo({ url: '/pages/plan/index' }); },
+  /** 引导不强制：想让目标更准时自己点进去 */
+  onSetup() { wx.navigateTo({ url: '/pages/onboard/index' }); },
   onChat() { wx.navigateTo({ url: '/pages/chat/index' }); },
 
   // ── 今天状态

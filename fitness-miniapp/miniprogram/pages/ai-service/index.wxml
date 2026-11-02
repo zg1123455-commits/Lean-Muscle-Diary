@@ -7,7 +7,7 @@
       </view>
     </view>
     <block wx:if="{{built}}">
-      <text class="intro">由我们提供，不用注册任何平台，打开就能用。训练点评、饮食估算、每周报告各算一次。</text>
+      <text class="intro">由我们提供，不用注册任何平台，微信登录后就能用。训练点评、饮食估算、每周报告各算一次。</text>
       <view class="quota">
         <view class="quota-row"><text class="quota-l">今天已用</text><text>{{quota}}</text></view>
         <view class="bar"><view class="bar-fill quota-fill" style="width:{{quotaPct}}%"></view></view>

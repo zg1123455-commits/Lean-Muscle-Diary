@@ -5,7 +5,7 @@ import { storePage, update } from '../../store/connect';
 import { addMeal, mealCheer, notify } from '../../store/actions';
 import { records } from '../../store/records';
 import type { AppState } from '../../store/state';
-import { aiReady, askAi, parseJson } from '../../services/ai';
+import { aiAfter, aiReady, askAi, needLogin, parseJson } from '../../services/ai';
 import { DEFAULT_FEATURES, MEAL_SLOTS } from '../../utils/constants';
 import { C } from '../../utils/colors';
 import { haptic, persistImage, pickImages } from '../../utils/device';
@@ -15,6 +15,7 @@ import { dailyTargets, FIBER_GOAL, mealTotals, nextSlot } from '../../utils/nutr
 import { mealClientId } from '../../services/record-sync';
 import { removeMealPhoto, updateMealPhoto } from '../../utils/meal-photos';
 import { MEAL_ITEMS_ASK, MEAL_REC_SYS } from '../../utils/prompts';
+import { goLogin } from '../../services/boot';
 import { estimateMeal, mergeItems, parseItems } from '../../services/meal-estimate';
 import { setSheet } from '../../utils/tab-bar';
 import { currentPlan } from '../../utils/training';
@@ -50,7 +51,7 @@ function buildView(s: AppState, ui: DietUi) {
     slots: MEAL_SLOTS.map(x => ({ l: x, bd: s.mealSlot === x ? C.accent : 'transparent', fg: s.mealSlot === x ? C.accent200 : C.n400 })),
     slot: s.mealSlot,
     btn: ui.busy ? '估算中…' : '记下',
-    hint: ui.photoBusy ? '正在识别照片…' : aiReady(s) ? '写吃了什么，AI 估算蛋白质和热量。' : '写吃了什么。还没配置 AI，先用本地食物表粗估，配置后更准。',
+    hint: ui.photoBusy ? '正在识别照片…' : aiReady(s) ? '写吃了什么，AI 估算蛋白质和热量。' : '写吃了什么。AI 还不能用，先用本地食物表粗估，配置后更准。',
     favs: records.favorites.slice(0, 3).map((f, i) => ({ f, i })).filter(({ f }, n, a) => f[1] && a.findIndex(x => x.f[1] === f[1]) === n).map(({ f: [tag, text, p, k], i }) => ({ i, tag, t: text, p: `${p} g`, k: `${k} kcal` })),
     recSlot: ui.recSlot || nx,
     recSlots: MEAL_SLOTS.map(l => { const on = l === (ui.recSlot || nx); return { l, bd: on ? C.accent : C.divider, fg: on ? C.accent200 : C.n400 }; }),
@@ -157,6 +158,7 @@ Page(storePage({
   },
   /** 拍照：直接识别成一条记录 */
   onSheetPhoto() {
+    if (needLogin()) { goLogin(); return; }
     pickImages(1, { title: '拍这一餐', save: getState().game.mealSave !== false }).then(async ([tmp]) => {
       const path = persistImage(tmp);
       this.ui.photoBusy = true;
@@ -170,7 +172,7 @@ Page(storePage({
         setSheet(this, { mealSheet: false }, SHEETS);
         addMeal(m.text, m.p, m.kcal, m.by, slot, { fat: m.fat, carb: m.carb, fiber: m.fiber, photo: path });
       } catch (e) {
-        notify('没认出来', aiReady() ? '换个角度重拍，或者手动输入' : '配置 AI 后才能识别照片');
+        notify('没认出来', aiReady() ? '换个角度重拍，或者手动输入' : `${aiAfter()}才能识别照片`);
       }
       this.ui.photoBusy = false;
         this.render();
@@ -203,7 +205,7 @@ Page(storePage({
       });
       list = parseJson<any[]>(txt, 'array').slice(0, 3).map(x => [x.name, Math.round(x.p), Math.round(x.kcal), x.why]);
     } catch (e) {
-      by = aiReady() ? 'AI 失败 · 本地推荐' : '本地推荐 · 配置 AI 后按你的口味推荐';
+      by = aiReady() ? 'AI 失败 · 本地推荐' : `本地推荐 · ${aiAfter()}按你的口味推荐`;
       list = localRecs(s.recSeen, rp, rk);
     }
     this.ui.recBusy = false;

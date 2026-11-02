@@ -89,7 +89,7 @@ function syncRecords(s: AppState) {
   const p = prev;
   prev = { wFin: s.wFin, sess: s.sess, meals: s.meals };
   syncBody(s);
-  if (!p || !s.privacy) return;
+  if (!p) return;
   let changed = false;
   if (s.wFin && !p.wFin) {
     const w = todayWorkout(s);
@@ -132,7 +132,7 @@ function syncRecords(s: AppState) {
 
 /** 当天身体数据：只提交今天确认或改过的项（沿用的上次数值不算今天的测量）；越界的数值不提交 */
 function syncBody(s: AppState) {
-  if (!s.privacy || !s.body) return;
+  if (!s.body) return;
   const base = s.bodyBase || {}, q = s.qc || {}, boot = cachedBoot() || (wx.getStorageSync('fit-boot') as any) || {}, lim = boot.limits || {};
   const dto: BodyRecord = {
     date: s.day, water: s.body.water || null, energy: q.energy != null ? q.energy : null, supp: s.supp || null,

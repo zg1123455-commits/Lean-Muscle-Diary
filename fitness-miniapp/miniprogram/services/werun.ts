@@ -27,7 +27,7 @@ export function syncSteps(mode: 'tap' | 'auto'): Promise<number | null> {
 
 async function doSync(mode: 'tap' | 'auto'): Promise<number | null> {
   if (mode === 'auto' && Date.now() - lastSync < 5 * 60 * 1000) return null;
-  if (!getState().user.logged) return null;
+  if (!getState().user.logged) { if (mode === 'tap') throw new Error('登录后才能同步微信步数'); return null; }
   if (mode === 'auto') {
     const set = await promisify<WechatMiniprogram.GetSettingSuccessCallbackResult>(o => wx.getSetting(o)).catch(() => null);
     const auth = set ? set.authSetting['scope.werun'] : undefined;

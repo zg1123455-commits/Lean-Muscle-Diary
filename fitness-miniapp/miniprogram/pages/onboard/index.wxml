@@ -1,5 +1,5 @@
 <view class="page">
-  <nav-bar/>
+  <nav-bar back="{{true}}"/>
   <view class="page-body body">
     <view class="top">
       <view class="bars">

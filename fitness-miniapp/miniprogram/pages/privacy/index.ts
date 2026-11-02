@@ -1,14 +1,14 @@
-// 登录页（首次打开 / 撤回授权后）：品牌 + 微信一键登录 + 协议勾选（默认不勾选）。
+// 登录页（用户点了需要登录的功能，或在「我的」里点登录时才来）：品牌 + 微信一键登录 + 协议勾选（默认不勾选）。
 // 没勾选点登录 → 弹窗请用户阅读并选择「同意并登录」；勾选或弹窗同意 → 同时完成微信隐私授权 → 微信登录 → 记录同意 → 进入。
-// 「不同意并退出」退出小程序。条款全文：隐私政策 / 用户协议在本页弹层展示（后台配置了网页地址时打开网页），隐私保护指引用微信官方页面。
-import { getState, setState } from '../../store/index';
+// 「暂不登录」返回，不影响继续使用。条款全文：隐私政策 / 用户协议在本页弹层展示（后台配置了网页地址时打开网页），隐私保护指引用微信官方页面。
 import { notify } from '../../store/actions';
 import { cachedBoot } from '../../services/auth';
-import { afterConsent, openDoc } from '../../services/boot';
+import { afterConsent, openDoc, signOut } from '../../services/boot';
 import { PRIVACY_ITEMS, TERMS_ITEMS } from '../../utils/constants';
 import { C } from '../../utils/colors';
 
-const enter = () => wx.reLaunch({ url: getState().onboarded ? '/pages/home/index' : '/pages/onboard/index' });
+/** 回到点登录之前的页面 */
+const back = () => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/index' }) });
 /** 后台配置了真实网页地址（不是占位）才打开网页 */
 const hasWebDoc = (k: 'privacy' | 'terms') => { const b = cachedBoot(), u = b && b.docs ? b.docs[k] : ''; return !!u && !/example\.com/.test(u); };
 
@@ -24,7 +24,7 @@ Page({
     doc: '',
     docTitle: '',
     docItems: [] as { t: string; d: string }[],
-    /** 登录失败的原因：可以重试，或先不登录进入 */
+    /** 登录失败的原因：可以重试，或先不登录返回 */
     failed: '',
     checkColor: C.onAccent
   },
@@ -44,20 +44,17 @@ Page({
     this.setData({ checked: true, ask: false, busy: true, failed: '' });
     try {
       await afterConsent(true);
-      setState({ privacy: true });
-      enter();
+      notify('登录成功', '记录正在同步');
+      back();
     } catch (e) {
       const msg = (e as Error).message || '网络不太好';
+      await signOut().catch(() => {}); // 没走完（同意没记上）：不留半登录状态
       this.setData({ busy: false, failed: msg });
       notify('登录失败', msg);
     }
   },
-  /** 登录失败时：先不登录，记录只存在手机里，之后可在「我的」里登录 */
-  onSkip() {
-    setState(s => ({ privacy: true, user: { ...s.user, logged: false, out: true } }));
-    enter();
-  },
-  onRefuse() { wx.exitMiniProgram({ fail: () => notify('请手动关闭小程序', '不同意的话无法使用') }); },
+  /** 暂不登录：回去继续用，记录只存在手机里 */
+  onLater() { back(); },
 
   onDoc(e: WechatMiniprogram.TouchEvent) {
     const k = e.currentTarget.dataset.k as 'privacy' | 'terms' | 'contract';

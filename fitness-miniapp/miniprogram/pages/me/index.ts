@@ -7,7 +7,7 @@ import type { AppState } from '../../store/state';
 import { aiLabel, aiReady } from '../../services/ai';
 import { listNotices, saveProfile } from '../../services/auth';
 import type { Notice } from '../../services/auth';
-import { signIn, signOut, loadRecords, shareCard } from '../../services/boot';
+import { goLogin, signIn, signOut, loadRecords, shareCard } from '../../services/boot';
 import { C, accentAlpha } from '../../utils/colors';
 import { DEFAULT_FEATURES, FEATS, GOAL_EFFECT, GOALS, PROFILE_FIELDS, WD } from '../../utils/constants';
 import { persistImage } from '../../utils/device';
@@ -44,7 +44,7 @@ function buildView(s: AppState, busy: boolean) {
   return {
     logged: !!u.logged, nick: u.nick || '', avatar: u.avatar || '', init: (u.nick || '我').slice(0, 1),
     uSub: '已登录 · 记录已同步到云端', loginTxt: busy ? '登录中…' : '微信一键登录',
-    loginD: u.out ? '已退出登录，记录只存在这台手机里' : '登录后记录同步到云端，换手机也不丢',
+    loginD: u.out ? '已退出登录，记录只存在这台手机里' : '不登录也能用，记录存在这台手机里。登录后可用 AI，记录同步到云端',
     goal: T.g[1], target: `蛋白质 ${T.p} g · 热量 ${thousands(T.kcal)} kcal`,
     prof: `${p.sex} · ${oneDecimal(p.height)} cm · ${oneDecimal(p.weight)} kg · ${oneDecimal(p.age)} 岁`,
     rows: rows.map(([k, l, v, fg]) => ({ k, l, v, fg: fg || C.n500 })),
@@ -93,6 +93,8 @@ Page(storePage({
   // ── 登录与资料
   async onLogin() {
     if (this.ui.busy) return;
+    // 没同意过条款：去登录页看条款、自己选择；同意过（只是退出了）直接登录
+    if (!getState().privacy) { goLogin(); return; }
     this.ui.busy = true;
     this.render();
     try {

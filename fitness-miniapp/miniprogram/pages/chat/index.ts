@@ -4,7 +4,8 @@ import { getState, setState } from '../../store/index';
 import { appendChat, currentChat, newChat } from '../../store/chat';
 import { storePage, update } from '../../store/connect';
 import type { AppState } from '../../store/state';
-import { aiLabel, askAi } from '../../services/ai';
+import { aiLabel, askAi, needLogin } from '../../services/ai';
+import { goLogin } from '../../services/boot';
 import { C } from '../../utils/colors';
 import { CHAT_SUGGESTIONS, CHAT_TERMS, GOALS, MEDICAL_RE } from '../../utils/constants';
 import { dailyTargets, mealTotals } from '../../utils/nutrition';
@@ -48,6 +49,7 @@ Page(storePage({
   async send(q: string) {
     const text = String(q || '').trim(), s = getState();
     if (!text || this.ui.busy) return;
+    if (needLogin(s)) { this.ui.text = text; this.setData({ text }); goLogin(); return; }
     const id = Date.now(), warn = MEDICAL_RE.test(text);
     const cur = currentChat(), hist = (cur ? cur.msgs : []).filter(m => !m.err).slice(-6).map(m => ({ role: (m.role === 'user' ? 'user' : 'assistant') as 'user' | 'assistant', content: m.t }));
     this.ui.text = '';

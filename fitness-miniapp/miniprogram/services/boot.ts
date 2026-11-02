@@ -16,6 +16,7 @@ import * as auth from './auth';
 import { DEEPSEEK_MODELS, setDailyFree } from './ai';
 import { config } from './config';
 import { loadCatalog } from './catalog';
+import { setSession } from './request';
 import { cacheRecords, loadCachedRecords, onRecordsChanged, resetBaseline, startRecordSync } from './record-sync';
 import * as queue from './sync-queue';
 
@@ -87,7 +88,7 @@ export function start(): void {
   // 协议改版后要求重新同意
   let agreed = 0;
   try { agreed = Number(wx.getStorageSync(POLICY_KEY)) || 0; } catch (e) { /* 首次 */ }
-  if (s.privacy && agreed < config.policyVersion) patch.privacy = false;
+  if (s.privacy && agreed < config.policyVersion) { patch.privacy = false; patch.user = { ...s.user, logged: false }; setSession(null); }
   const cur = { ...s, ...patch };
   if (cur.day !== todayIso()) Object.assign(patch, rollover(cur));
   Object.assign(patch, derived({ ...cur, ...patch }));
@@ -105,7 +106,11 @@ export function start(): void {
   watchCloudSnapshot();
   setInterval(checkDay, 60000);
   flushStreakNote();
+  // 动作库、食物库和启动配置是公开内容，没登录也能用；只有同意过的老用户才自动登录
+  loadCatalog('exercise');
+  loadCatalog('food');
   if (getState().privacy) afterConsent(false).catch(e => console.warn('自动登录失败，先用本机数据', e));
+  else loadBoot();
 }
 
 /** 跨天检查（app.onShow 和每分钟） */
@@ -131,21 +136,26 @@ function applyBoot(b: auth.Bootstrap) {
   if (b.props) setClientProps(b.props);
 }
 
-// 用户在「我的」里主动退出后，不再自动登录
-auth.setAutoLoginGuard(() => !getState().user.out);
+// 没同意过，或在「我的」里主动退出后，不自动登录
+auth.setAutoLoginGuard(() => getState().privacy && !getState().user.out);
 
 /**
  * 登录：wx.login 拿 code → 后端换 openid、签发会话 → 标记已登录 → 同步头像昵称。
- * 隐私页「同意」、「我的」页「微信一键登录」、已同意的老用户启动时都走这里。失败抛出原因。
+ * 登录页「同意」、「我的」页重新登录、已同意的老用户启动时都走这里。失败抛出原因。
  */
 export async function signIn(): Promise<void> {
   setState(s => ({ user: { ...s.user, out: false } }));
-  await auth.ensureLogin();
+  await auth.loginNow();
   setState(s => ({ user: { ...s.user, logged: true, out: false } }));
   syncProfile();
 }
 
 /** 退出登录：作废服务端会话；本机记录保留，之后不再自动登录 */
+/** 打开登录页（用户点了需要登录的功能时）；登录页可以取消返回 */
+export function goLogin(): void {
+  wx.navigateTo({ url: '/pages/privacy/index' });
+}
+
 export async function signOut(): Promise<void> {
   await auth.logout();
   setState({ user: { logged: false, nick: '', avatar: null, out: true } });
@@ -177,7 +187,18 @@ export async function afterConsent(record: boolean): Promise<void> {
   if (record) {
     await auth.agreePrivacy('basic');
     wx.setStorageSync(POLICY_KEY, config.policyVersion);
+    setState({ privacy: true });
   }
+  await loadBoot();
+  if (getState().user.logged) {
+    loadCatalog('exercise');
+    loadCatalog('food');
+    await loadRecords();
+  }
+}
+
+/** 拉启动配置（公开接口，没登录也能拉）；失败只记日志，先用本地默认 */
+async function loadBoot(): Promise<void> {
   try {
     const b = await auth.bootstrap();
     wx.setStorageSync(BOOT_KEY, b);
@@ -187,11 +208,6 @@ export async function afterConsent(record: boolean): Promise<void> {
     setState(st => ({ remoteFeat: b.features || {}, feat: { ...st.feat, ...Object.fromEntries(off.map(k => [k, false])) } }));
   } catch (e) {
     console.warn('启动配置获取失败，先用本地默认', e);
-  }
-  if (getState().user.logged) {
-    loadCatalog('exercise');
-    loadCatalog('food');
-    await loadRecords();
   }
 }
 

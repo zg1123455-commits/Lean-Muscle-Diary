@@ -1,7 +1,7 @@
 // 拍照记餐：选照片 / 拍照 → 上传 → AI 认出每样食物、估算份量和蛋白质 → 可以删掉认错的 → 记入这一餐
 import { addMeal } from '../../store/actions';
 import { getState } from '../../store/index';
-import { aiName, aiReady, askAi, parseJson } from '../../services/ai';
+import { aiAfter, aiName, aiReady, askAi, parseJson } from '../../services/ai';
 import { C } from '../../utils/colors';
 import { persistImage, pickImages } from '../../utils/device';
 import { MEAL_ITEMS_ASK } from '../../utils/prompts';
@@ -62,7 +62,7 @@ Component({
         if (!items.length) throw new Error('empty');
         by = '拍照识别 · ' + aiName();
       } catch (e) {
-        by = aiReady() ? '没认出来，重拍一张或手动输入' : '配置 AI 后才能识别照片';
+        by = aiReady() ? '没认出来，重拍一张或手动输入' : `${aiAfter()}才能识别照片`;
       }
       await wait;
       clearInterval(self.stT);
