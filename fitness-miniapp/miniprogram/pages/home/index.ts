@@ -169,7 +169,7 @@ Page(storePage({
     if (intent === 'pain') setSheet(this, { pain: true }, SHEETS);
   },
   onPain() { setSheet(this, { pain: true }, SHEETS); },
-  onDiary() { wx.navigateTo({ url: '/pages/diary/index?new=1' }); },
+  onDiary() { wx.navigateTo({ url: '/pages/diary-edit/index' }); },
   onPainClose() { setSheet(this, { pain: false }, SHEETS); },
 
   // ── 每周测量

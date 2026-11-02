@@ -28,7 +28,8 @@
     "pages/foods/index",
     "pages/meal-album/index",
     "pages/diet-report/index",
-    "pages/diary/index"
+    "pages/diary/index",
+    "pages/diary-edit/index"
   ],
   "tabBar": {
     "custom": true,

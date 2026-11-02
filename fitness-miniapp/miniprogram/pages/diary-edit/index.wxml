@@ -1,0 +1,9 @@
+<view class="wrap" style="padding-bottom:{{kb}}px">
+  <nav-bar title="{{title}}" back="{{true}}"/>
+  <textarea class="ta" value="{{init}}" bindinput="onText" bindkeyboardheightchange="onKeyboard" focus="{{focus}}" maxlength="{{max}}" placeholder="今天卧推状态不错，左肩有点酸；昨晚只睡了 5 小时…" placeholder-class="ph" adjust-position="{{false}}" hold-keyboard="{{true}}" show-confirm-bar="{{false}}" disable-default-padding="{{true}}"/>
+  <view class="tools {{kb ? '' : 'safe'}}">
+    <view wx:for="{{moods}}" wx:key="i" class="mood {{item.on ? 'on' : ''}}" data-i="{{item.i}}" bindtap="onMood">{{item.e}}</view>
+    <view class="save" bindtap="onSave" hover-class="press" hover-stay-time="100">保存</view>
+  </view>
+  <toast/>
+</view>

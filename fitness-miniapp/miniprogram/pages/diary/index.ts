@@ -1,20 +1,18 @@
 // 手记：随手记训练感受和身体状态（按月分组、按标签筛选）；写完可以让 AI 整理成标签、一句总结和一条建议
 import { getState } from '../../store/index';
 import { notify } from '../../store/actions';
-import { DIARY_MAX, DIARY_TAGS, MOODS, newDiaryId, removeDiary, saveDiary, tidyDiary } from '../../store/diary';
+import { DIARY_TAGS, MOODS, removeDiary, tidyDiary } from '../../store/diary';
 import { records } from '../../store/records';
-import type { DiaryRecord } from '../../store/records';
 import { aiReady, needLogin } from '../../services/ai';
 import { goLogin } from '../../services/boot';
 import { C, chipColors } from '../../utils/colors';
 import { DEFAULT_FEATURES } from '../../utils/constants';
-import { fromIso, labelWithWeekday, todayIso } from '../../utils/date';
+import { fromIso, labelWithWeekday } from '../../utils/date';
 import { haptic } from '../../utils/device';
 
 Page({
-  data: { tag: '', tags: [] as any[], groups: [] as any[], empty: '', editing: null as null | { id: string; text: string; mood: number | null; isNew: boolean }, moods: [] as any[], max: DIARY_MAX, busy: '' },
+  data: { tag: '', tags: [] as any[], groups: [] as any[], empty: '', busy: '' },
 
-  onLoad(q: Record<string, string>) { if (q.new) this.onNew(); },
   onShow() { this.render(); },
 
   render() {
@@ -30,32 +28,14 @@ Page({
     this.setData({
       tags: ['', ...DIARY_TAGS].map(t => ({ t, l: t || '全部', ...chipColors(t === tag, C.n400) })),
       groups: Object.keys(months).map(m => ({ m, l: `${+m.slice(0, 4)} 年 ${+m.slice(5)} 月`, items: months[m] })),
-      empty: records.diary.length ? (list.length ? '' : '这个标签下还没有手记') : '记一句今天练得怎么样、睡得好不好、哪里酸。写多了回头看，能看出自己的规律。',
-      moods: MOODS.map((e, i) => ({ i, e, on: this.data.editing ? this.data.editing.mood === i : false }))
+      empty: records.diary.length ? (list.length ? '' : '这个标签下还没有手记') : '记一句今天练得怎么样、睡得好不好、哪里酸。写多了回头看，能看出自己的规律。'
     });
   },
   onTag(e: WechatMiniprogram.TouchEvent) { this.setData({ tag: e.currentTarget.dataset.t }); this.render(); },
 
-  // ── 写 / 改
-  onNew() { this.setData({ editing: { id: newDiaryId(), text: '', mood: null, isNew: true } }); this.render(); },
-  onEdit(e: WechatMiniprogram.TouchEvent) {
-    const d = records.diary.find(x => x.clientId === e.currentTarget.dataset.id);
-    if (d) { this.setData({ editing: { id: d.clientId, text: d.text, mood: d.mood, isNew: false } }); this.render(); }
-  },
-  onText(e: WechatMiniprogram.Input) { this.setData({ 'editing.text': e.detail.value }); },
-  onMood(e: WechatMiniprogram.TouchEvent) { const i = Number(e.currentTarget.dataset.i); this.setData({ 'editing.mood': this.data.editing!.mood === i ? null : i }); haptic('faint'); this.render(); },
-  onCancel() { this.setData({ editing: null }); },
-  /** 保存；改了正文时之前的 AI 整理作废 */
-  onSave() {
-    const ed = this.data.editing!, text = ed.text.trim();
-    if (!text) { notify('写点什么', '一句话也行'); return; }
-    const old = records.diary.find(x => x.clientId === ed.id), same = old && old.text === text;
-    const d: DiaryRecord = { clientId: ed.id, date: old ? old.date : todayIso(), text, mood: ed.mood, tags: same ? old!.tags : [], summary: same ? old!.summary : null, advice: same ? old!.advice : null };
-    saveDiary(d);
-    haptic('faint');
-    this.setData({ editing: null });
-    this.render();
-  },
+  // ── 写 / 改（单独一页）
+  onNew() { wx.navigateTo({ url: '/pages/diary-edit/index' }); },
+  onEdit(e: WechatMiniprogram.TouchEvent) { wx.navigateTo({ url: `/pages/diary-edit/index?id=${encodeURIComponent(e.currentTarget.dataset.id)}` }); },
 
   async onTidy(e: WechatMiniprogram.TouchEvent) {
     const d = records.diary.find(x => x.clientId === e.currentTarget.dataset.id);

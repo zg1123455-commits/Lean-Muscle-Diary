@@ -25,12 +25,5 @@
     <text class="priv">手记保存在手机里并同步到我们的服务器；点「AI 整理」时只把这一条正文发给 AI 服务商。注销账号时删除。</text>
   </view>
 
-  <view wx:if="{{editing}}" class="mask" bindtap="onCancel"></view>
-  <view wx:if="{{editing}}" class="sheet">
-    <text class="s-t">{{editing.isNew ? '写一条手记' : '改手记'}}</text>
-    <textarea class="ta" value="{{editing.text}}" bindinput="onText" maxlength="{{max}}" focus="{{editing.isNew}}" placeholder="今天卧推状态不错，左肩有点酸；昨晚只睡了 5 小时…" placeholder-class="ph" show-confirm-bar="{{false}}" cursor-spacing="120"/>
-    <view class="moods"><text class="m-l">心情</text><view wx:for="{{moods}}" wx:key="i" class="mood {{item.on ? 'on' : ''}}" data-i="{{item.i}}" bindtap="onMood">{{item.e}}</view></view>
-    <view class="s-btns"><view class="s-cancel" bindtap="onCancel">取消</view><view class="s-save" bindtap="onSave">保存</view></view>
-  </view>
   <toast/>
 </view>
