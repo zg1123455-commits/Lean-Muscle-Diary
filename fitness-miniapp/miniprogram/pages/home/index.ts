@@ -120,6 +120,9 @@ Page(storePage({
     let tipOff = false;
     try { tipOff = !!wx.getStorageSync(LOGIN_TIP_OFF); } catch (e) { /* 首次 */ }
     this.ui = { statusOpen: false, waterOpen: false, tipOff };
+    // 第一次打开先到登录页，选「登录」或「不登录」
+    const s = getState();
+    if (!s.privacy && !s.welcomed) wx.reLaunch({ url: '/pages/privacy/index' });
   },
   onShow() {
     syncSteps('auto').catch(e => console.warn('步数同步失败', e));

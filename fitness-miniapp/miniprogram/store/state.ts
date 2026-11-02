@@ -50,6 +50,8 @@ export interface AppState {
   // ── 账号与授权
   privacy: boolean;
   onboarded: boolean;
+  /** 第一次打开时在登录页选过（登录 / 不登录） */
+  welcomed: boolean;
   obStep: number;
   /** logged：已登录（有服务端会话）；out：用户在「我的」里主动退出，之后不再自动登录，直到再点登录 */
   user: { logged: boolean; nick: string; avatar: string | null; out?: boolean };
@@ -137,7 +139,7 @@ export interface AppState {
 
 /** 保存到手机里的字段 */
 export const PERSIST_KEYS: (keyof AppState)[] = [
-  'privacy', 'onboarded', 'obStep', 'user', 'profile', 'api', 'quota', 'feat',
+  'privacy', 'onboarded', 'welcomed', 'obStep', 'user', 'profile', 'api', 'quota', 'feat',
   'day', 'body', 'bodyBase', 'supp', 'qc', 'meals', 'mealId', 'mealSlot', 'recs', 'recBy', 'recSeen', 'ck', 'ckDays',
   'plan', 'sched', 'dayIdx', 'pick', 'wEx', 'wSets', 'wFin', 'wAI', 'wu', 'wuSkip', 'nxDec', 'prog', 'progAI', 'rej', 'rirSeen',
   'hxTracked', 'hEx', 'hxRg', 'bwRg', 'prRg', 'report', 'rRange', 'rFrom', 'rTo',
@@ -153,7 +155,7 @@ export const emptySets = (): WorkSet[][] => Array.from({ length: 12 }, () => [])
 export function initialState(): AppState {
   const quick = records.quickRanges(), streak = records.weekStreak(), tracked = Object.keys(records.hist);
   return {
-    privacy: false, onboarded: false, obStep: 0,
+    privacy: false, onboarded: false, welcomed: false, obStep: 0,
     user: { logged: false, nick: '', avatar: null },
     profile: { sex: '男', height: 175, weight: 65.2, age: 26, goal: 'cut', stepGoal: 8000 },
     api: { mode: 'builtin', url: 'https://api.deepseek.com', key: '', model: 'deepseek-flash' },

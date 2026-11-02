@@ -34,3 +34,5 @@
 .item { display: flex; flex-direction: column; gap: 4px; padding: var(--space-3) 0; }
 .item-t { font-size: 15px; font-weight: 500; }
 .item-d { font-size: 13px; line-height: 1.65; color: var(--color-neutral-400); }
+
+.guest-note { align-self: center; text-align: center; font-size: 12px; line-height: 1.6; color: var(--color-neutral-500); }

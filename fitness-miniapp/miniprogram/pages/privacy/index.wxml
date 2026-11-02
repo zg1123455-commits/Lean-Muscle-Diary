@@ -1,9 +1,9 @@
 <view class="page">
-  <nav-bar back="{{true}}"/>
+  <nav-bar back="{{canBack}}"/>
   <view class="hero">
     <image class="logo" src="/assets/logo.png" mode="aspectFill"/>
     <text class="brand">薄肌日记</text>
-    <text class="slogan">登录后可使用 AI 建议，记录同步到云端，换手机也不丢</text>
+    <text class="slogan">记训练、算饮食、看进步，AI 按你的记录给建议</text>
   </view>
 
   <view class="foot">
@@ -13,6 +13,8 @@
     </view>
     <button wx:if="{{checked}}" class="btn-primary login plain-btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgree" hover-class="press" hover-stay-time="100" disabled="{{busy}}">{{busy ? '登录中…' : failed ? '重试登录' : '微信一键登录'}}</button>
     <view wx:else class="btn-primary login" bindtap="onNeedCheck" hover-class="press" hover-stay-time="100">微信一键登录</view>
+    <view class="btn-outline login" bindtap="onLater" hover-class="press-light" hover-stay-time="100">不登录，直接使用</view>
+    <text class="guest-note">不登录也能用，记录只存在这台手机；登录后可用 AI，记录同步到云端。</text>
 
     <view class="agree {{shake ? 'shake' : ''}}">
       <view class="box {{checked ? 'box-on' : ''}}" bindtap="onCheck" hover-stop-propagation>
@@ -26,7 +28,6 @@
         <text bindtap="onCheck">，同意通过微信登录获取你的微信身份标识</text>
       </view>
     </view>
-    <text class="refuse" bindtap="onLater">暂不登录，继续使用</text>
   </view>
 
   <!-- 没勾选时点登录：请用户确认 -->

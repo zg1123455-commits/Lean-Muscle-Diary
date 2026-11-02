@@ -1,20 +1,29 @@
-// 登录页（用户点了需要登录的功能，或在「我的」里点登录时才来）：品牌 + 微信一键登录 + 协议勾选（默认不勾选）。
+// 登录页（第一次打开，或点了需要登录的功能时）：两个选择都放在这里，不登录也能用。品牌 + 微信一键登录 + 协议勾选（默认不勾选）。
 // 没勾选点登录 → 弹窗请用户阅读并选择「同意并登录」；勾选或弹窗同意 → 同时完成微信隐私授权 → 微信登录 → 记录同意 → 进入。
 // 「暂不登录」返回，不影响继续使用。条款全文：隐私政策 / 用户协议在本页弹层展示（后台配置了网页地址时打开网页），隐私保护指引用微信官方页面。
 import { notify } from '../../store/actions';
+import { getState, setState } from '../../store/index';
 import { cachedBoot } from '../../services/auth';
 import { afterConsent, openDoc, signOut } from '../../services/boot';
 import { PRIVACY_ITEMS, TERMS_ITEMS } from '../../utils/constants';
 import { C } from '../../utils/colors';
 
-/** 回到点登录之前的页面 */
-const back = () => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/index' }) });
+/** 从别的页面来的回原页面；第一次打开时去引导（可跳过）或首页 */
+const back = () => {
+  const first = getCurrentPages().length < 2;
+  setState({ welcomed: true });
+  if (!first) wx.navigateBack();
+  else if (getState().onboarded) wx.switchTab({ url: '/pages/home/index' });
+  else wx.reLaunch({ url: '/pages/onboard/index' });
+};
 /** 后台配置了真实网页地址（不是占位）才打开网页 */
 const hasWebDoc = (k: 'privacy' | 'terms') => { const b = cachedBoot(), u = b && b.docs ? b.docs[k] : ''; return !!u && !/example\.com/.test(u); };
 
 Page({
   data: {
     checked: false,
+    /** 第一次打开时没有上一页，不显示返回 */
+    canBack: false,
     busy: false,
     /** 没勾选就点登录：弹窗确认 */
     ask: false,
@@ -29,6 +38,7 @@ Page({
     checkColor: C.onAccent
   },
 
+  onLoad() { this.setData({ canBack: getCurrentPages().length > 1 }); },
   onCheck() { this.setData({ checked: !this.data.checked, shake: false }); },
 
   /** 没勾选时点「微信一键登录」 */
