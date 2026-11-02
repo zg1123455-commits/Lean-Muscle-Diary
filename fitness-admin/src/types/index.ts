@@ -14,6 +14,22 @@ export interface LoginResult { token: string; me: AdminProfile }
 export interface AiStats { calls: number; failures: number; failureRate: number; tokens: number }
 export interface Dashboard { usersTotal: number; usersBanned: number; usersDeleting: number; dau: number; wau: number; ai: AiStats }
 
+/** 用户分析（见后端 AnalyticsVO）；带 Prev 的是上一个相同长度周期的值 */
+export interface AnalyticsDay { date: string; dau: number; wau: number; newUsers: number; workout: number; meal: number; body: number; diary: number; ai: number; [k: string]: string | number }
+export interface Analytics {
+  days: number;
+  summary: { usersTotal: number; newUsers: number; newUsersPrev: number; dau: number; dauPrev: number; wau: number; wauPrev: number; mau: number; mauPrev: number; stickiness: number; stickinessPrev: number; participation: number; participationPrev: number; uses: number; usesPrev: number; avgUses: number; avgUsesPrev: number; aiCalls: number; aiFailRate: number };
+  daily: AnalyticsDay[];
+  features: { key: string; name: string; users: number; pct: number; uses: number; [k: string]: string | number }[];
+  frequency: { label: string; users: number; [k: string]: string | number }[];
+  retention: { week: string; size: number; weeks: (number | null)[] }[];
+  hours: { weekday: number; hour: number; uses: number; [k: string]: number }[];
+  funnel: { name: string; users: number }[];
+  aiScenes: { scene: string; name: string; calls: number; failures: number; avgMs: number; [k: string]: string | number }[];
+  topExercises: { name: string; users: number; sets: number; [k: string]: string | number }[];
+  topUsers: { id: string; nickname: string | null; activeDays: number; uses: number; lastDate: string }[];
+}
+
 /** 小程序用户：status 0 正常 1 封禁 2 注销冷静期 3 已注销 */
 export interface AppUser { id: string; openid: string; nickname: string | null; avatarFileId: string | null; status: number; createdAt: string; lastLoginAt: string | null; deletionRequestedAt: string | null }
 export interface UserOverview {
