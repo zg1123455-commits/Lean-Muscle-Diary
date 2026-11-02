@@ -6,6 +6,12 @@
       <text class="t-title">今天</text>
     </view>
 
+    <!-- 未登录提示：不打断，点了才去登录，可以关掉 -->
+    <view wx:if="{{loginTip}}" class="login-tip">
+      <text class="login-tip-t" bindtap="onLoginTip">未登录，记录只存在这台手机 · <text class="login-tip-go">登录同步 ›</text></text>
+      <view class="login-tip-x" bindtap="onLoginTipClose">×</view>
+    </view>
+
     <!-- 没做过引导：可选，不点也能用 -->
     <view wx:if="{{setup}}" class="ck-card" bindtap="onSetup" hover-class="ck-card-press" hover-stay-time="100">
       <view class="ck-card-txt">

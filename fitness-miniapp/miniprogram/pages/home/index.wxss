@@ -97,3 +97,8 @@
 .photo-go { flex: none; font-size: 12px; color: var(--color-neutral-400); }
 .photo-btn { flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 var(--space-3); border: 1px solid var(--color-accent); border-radius: 18px; color: var(--color-accent-200); font-size: 13px; line-height: normal; }
 .photo-btn-press { background: rgba(174,245,18,0.12); }
+
+.login-tip { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; padding-left: var(--space-3); border-radius: var(--radius-md); background: rgba(233,233,237,0.06); }
+.login-tip-t { flex: 1; min-width: 0; font-size: 12px; color: var(--color-neutral-400); }
+.login-tip-go { color: var(--color-accent-200); }
+.login-tip-x { flex: none; width: 40px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--color-neutral-500); line-height: normal; }

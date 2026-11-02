@@ -25,8 +25,10 @@ import { haptic } from '../../utils/device';
 const SHEETS = ['checkin', 'pain', 'weeklySheet', 'bodyFat', 'pad.show'];
 
 const WEEKLY_KEYS = ['bf', 'waist', 'chest', 'arm'];
+/** 用户关掉过「未登录」提示 */
+const LOGIN_TIP_OFF = 'fit-login-tip-off';
 
-interface HomeUi { statusOpen: boolean; waterOpen: boolean }
+interface HomeUi { statusOpen: boolean; waterOpen: boolean; tipOff: boolean }
 
 function buildView(s: AppState, ui: HomeUi) {
   const F = { ...DEFAULT_FEATURES, ...(s.feat || {}) }, d = currentPlan(s), info = dayCalc(s), T = dailyTargets(s);
@@ -72,6 +74,7 @@ function buildView(s: AppState, ui: HomeUi) {
   return {
     date: homeDate(),
     setup: !s.onboarded,
+    loginTip: !s.user.logged && !ui.tipOff,
     ckCard: !ck.done,
     ckTitle: simple ? '今天打卡' : info.rest ? '休息日 · 记一下状态也算打卡' : '今天怎么样？',
     ckSub: simple ? `本周已打卡 ${checkinsThisWeek(s.ckDays)} 天 · 点一下就打卡，练完也会自动打卡` : `本周已打卡 ${checkinsThisWeek(s.ckDays)} 天 · 记一下状态，或练完自动打卡`,
@@ -114,7 +117,9 @@ Page(storePage({
   ui: null as any,
 
   onLoad() {
-    this.ui = { statusOpen: false, waterOpen: false };
+    let tipOff = false;
+    try { tipOff = !!wx.getStorageSync(LOGIN_TIP_OFF); } catch (e) { /* 首次 */ }
+    this.ui = { statusOpen: false, waterOpen: false, tipOff };
   },
   onShow() {
     syncSteps('auto').catch(e => console.warn('步数同步失败', e));
@@ -155,6 +160,13 @@ Page(storePage({
   onStart() { wx.switchTab({ url: '/pages/train/index' }); },
   onDiet() { wx.switchTab({ url: '/pages/diet/index' }); },
   onPlan() { wx.navigateTo({ url: '/pages/plan/index' }); },
+  /** 未登录提示：点了才去登录，也可以关掉不再显示 */
+  onLoginTip() { goLogin(); },
+  onLoginTipClose() {
+    this.ui.tipOff = true;
+    try { wx.setStorageSync(LOGIN_TIP_OFF, 1); } catch (e) { /* 下次还显示 */ }
+    this.render();
+  },
   /** 引导不强制：想让目标更准时自己点进去 */
   onSetup() { wx.navigateTo({ url: '/pages/onboard/index' }); },
   onChat() { wx.navigateTo({ url: '/pages/chat/index' }); },
