@@ -18,7 +18,7 @@
         <view class="login-txt"><text class="login-t">未登录</text><text class="login-d">{{loginD}}</text></view>
       </view>
       <view class="btn-primary login-btn" bindtap="onLogin" hover-class="press" hover-stay-time="100">{{loginTxt}}</view>
-      <text class="login-note">只获取微信身份标识用于登录。头像和昵称由你自己选择填写，可以不填。</text>
+      <text class="login-note">没登录时记录只存在这台手机，删除小程序会一起清空，可以在「数据与账号」里备份到文件。登录只获取微信身份标识，头像和昵称可以不填。</text>
     </view>
 
     <!-- 公告栏：有公告时显示最新一条，点开看全部 -->

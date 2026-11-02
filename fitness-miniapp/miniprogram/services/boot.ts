@@ -211,10 +211,12 @@ async function loadBoot(): Promise<void> {
   }
 }
 
-/** 先把本机没发出去的发完，再以服务端记录为准刷新 */
+/** 先把本机没发出去的发完，再以服务端记录为准刷新；没发完（未登录时攒了很多、被限流）过一分钟接着发 */
+let loadRetry = 0;
 export async function loadRecords(): Promise<void> {
   try {
     const r = await queue.loadAll();
+    loadRetry = 0;
     records.setAll(r);
     records.ready = true;
     cacheRecords();
@@ -237,6 +239,7 @@ export async function loadRecords(): Promise<void> {
     flushStreakNote();
   } catch (e) {
     console.warn('记录拉取失败，先用本机缓存', e);
+    if (queue.pending() && loadRetry++ < 30) setTimeout(loadRecords, 65000);
   }
 }
 

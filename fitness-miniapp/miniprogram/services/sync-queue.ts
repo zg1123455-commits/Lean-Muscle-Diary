@@ -2,6 +2,7 @@
 // 写操作先进本地队列（存储里持久化），有网时按顺序发送；断网、小程序被关掉都不会丢，下次打开继续发。
 // 服务端按客户端 ID 幂等，重复发送不会重复记录。
 import { api, getSession, ApiError } from './request';
+import { readLocal, writeLocal } from './local-file';
 
 import type { BodyRecord as BodyDayDto, DiaryRecord as DiaryDto, MealRecord as MealDto, WorkoutRecord as WorkoutDto } from '../store/records';
 
@@ -15,9 +16,11 @@ type Op =
   | { k: 'diaryDel'; key: string; cid: string };
 
 const QKEY = 'fit-queue';
-let queue: Op[] = (() => { try { return wx.getStorageSync(QKEY) || []; } catch (e) { return []; } })();
+let queue: Op[] = readLocal<Op[]>('fit-queue', QKEY) || [];
 let flushing: Promise<void> | null = null;
-const save = () => { try { wx.setStorageSync(QKEY, queue); } catch (e) {} };
+const save = () => { writeLocal('fit-queue', QKEY, queue); };
+/** 还有多少条没发出去 */
+export const pending = () => queue.length;
 
 /** 同一条记录只保留最后一次操作（例如先存「估算中」再更新数值、或新增后又删除） */
 function enqueue(op: Op) {
@@ -70,6 +73,8 @@ export function flush(): Promise<void> {
 /** 拉取全部记录（训练、身体、手记 400 天；饮食 35 天，用于「常吃」和报告） */
 export async function loadAll() {
   await flush();
+  // 没发完（限流、断网）时不拉：用服务端的不完整数据盖掉本机，刚记的会看不到
+  if (queue.length) throw new Error('还有记录没传完');
   const [workouts, meals, body, diary] = await Promise.all([
     api<WorkoutDto[]>('GET', '/api/workouts?days=400'),
     api<MealDto[]>('GET', '/api/meals?days=35'),

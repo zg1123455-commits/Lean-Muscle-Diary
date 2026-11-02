@@ -1,7 +1,7 @@
 // 导出与备份：导出 Excel 可打开的 CSV（全部训练、饮食、身体记录）、备份到 JSON 文件、从备份恢复
 import { getState, setState } from '../store/index';
 import { records } from '../store/records';
-import type { BodyRecord, MealRecord, WorkoutRecord } from '../store/records';
+import type { BodyRecord, DiaryRecord, MealRecord, WorkoutRecord } from '../store/records';
 import { PERSIST_KEYS, RECORD_KEYS } from '../store/state';
 import type { AppState } from '../store/state';
 import { BODY_FIELDS } from '../utils/constants';
@@ -32,7 +32,7 @@ export function exportBackup(): string {
   const s = getState(), prefs: Record<string, unknown> = {};
   PERSIST_KEYS.filter(k => !RECORD_KEYS.includes(k)).forEach(k => { prefs[k] = s[k]; });
   prefs.api = { ...s.api, key: '' };
-  const data = { v: 2, at: todayIso(), prefs, records: { workouts: records.workouts, meals: records.meals, body: records.body } };
+  const data = { v: 2, at: todayIso(), prefs, records: { workouts: records.workouts, meals: records.meals, body: records.body, diary: records.diary } };
   exportFile(`健身助手备份-${todayIso()}.json`, JSON.stringify(data));
   return '备份已生成，发到「文件传输助手」或保存到手机。备份里不含 API Key，恢复后需要重新填。';
 }
@@ -44,17 +44,19 @@ export function importBackup(text: string): string {
   const prefs = j.prefs as Partial<AppState>, keep = getState();
   PERSIST_KEYS.forEach(k => { if (RECORD_KEYS.includes(k)) delete (prefs as any)[k]; });
   prefs.api = { ...keep.api, ...(prefs.api || {}), key: keep.api.key };
-  const R = j.records as { workouts: WorkoutRecord[]; meals: MealRecord[]; body: BodyRecord[] };
-  const hasW = new Set(records.workouts.map(w => w.clientId)), hasM = new Set(records.meals.map(m => m.clientId)), hasB = new Set(records.body.map(b => b.date));
+  const R = j.records as { workouts: WorkoutRecord[]; meals: MealRecord[]; body: BodyRecord[]; diary?: DiaryRecord[] };
+  const hasW = new Set(records.workouts.map(w => w.clientId)), hasM = new Set(records.meals.map(m => m.clientId)), hasB = new Set(records.body.map(b => b.date)), hasD = new Set(records.diary.map(d => d.clientId));
   const nw = (R.workouts || []).filter(w => w && w.clientId && !hasW.has(w.clientId));
   const nm = (R.meals || []).filter(m => m && m.clientId && !hasM.has(m.clientId));
   const nb = (R.body || []).filter(b => b && b.date && !hasB.has(b.date));
-  records.setAll({ workouts: [...records.workouts, ...nw], meals: [...records.meals, ...nm], body: [...records.body, ...nb] });
+  const nd = (R.diary || []).filter(d => d && d.clientId && !hasD.has(d.clientId));
+  records.setAll({ workouts: [...records.workouts, ...nw], meals: [...records.meals, ...nm], body: [...records.body, ...nb], diary: [...records.diary, ...nd] });
   nw.forEach(w => queue.saveWorkout(w));
   nm.forEach(m => queue.saveMeal(m));
   nb.forEach(b => queue.saveBody(b));
+  nd.forEach(d => queue.saveDiary(d));
   cacheRecords();
   setState(prefs);
   refreshDerived();
-  return `已从备份恢复 · 新增 ${nw.length} 次训练、${nm.length} 条饮食、${nb.length} 天身体数据`;
+  return `已从备份恢复 · 新增 ${nw.length} 次训练、${nm.length} 条饮食、${nb.length} 天身体数据、${nd.length} 条手记`;
 }

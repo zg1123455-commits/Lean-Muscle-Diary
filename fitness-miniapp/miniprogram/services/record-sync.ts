@@ -12,6 +12,7 @@ import { thisMonday, toIso } from '../utils/date';
 import { clampInt } from '../utils/format';
 import { currentPlan, kcalOf } from '../utils/training';
 import { cachedBoot } from './auth';
+import { readLocal, writeLocal } from './local-file';
 import * as queue from './sync-queue';
 
 const CACHE_KEY = 'fit-records';
@@ -31,7 +32,7 @@ export const DEVICE_ID = (() => {
 /** 启动时先用本机缓存的记录（离线也能看到自己的历史） */
 export function loadCachedRecords(): void {
   try {
-    const c = wx.getStorageSync(CACHE_KEY);
+    const c = readLocal<any>('fit-records', CACHE_KEY);
     if (c && c.workouts) { records.setAll(c); records.ready = true; }
   } catch (e) { /* 没有缓存 */ }
 }
@@ -40,9 +41,15 @@ let cacheTimer: number | null = null;
 export function cacheRecords(): void {
   if (cacheTimer != null) clearTimeout(cacheTimer);
   cacheTimer = setTimeout(() => {
-    cacheTimer = null;
-    try { wx.setStorageSync(CACHE_KEY, { workouts: records.workouts, meals: records.meals, body: records.body, diary: records.diary }); } catch (e) { /* 存储满了，下次登录从服务端拉 */ }
+    flushRecords();
   }, 500) as unknown as number;
+}
+/** 立即写入（小程序切到后台时调用） */
+export function flushRecords(): void {
+  if (cacheTimer == null) return;
+  clearTimeout(cacheTimer);
+  cacheTimer = null;
+  writeLocal('fit-records', CACHE_KEY, { workouts: records.workouts, meals: records.meals, body: records.body, diary: records.diary });
 }
 
 export const mealClientId = (m: Meal): string => (typeof m.id === 'string' ? m.id : `${DEVICE_ID}-m${m.id}`);
